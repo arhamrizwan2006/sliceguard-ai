@@ -1,44 +1,39 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Handshake, LogOut, History, Store, Globe, Layers } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import {
-  COUNTRY_OPTIONS,
-  COUNTRY_TO_CURRENCY,
-  isValidCountry,
-  type CountryCode,
-  type CurrencyCode,
-} from "@/lib/currency";
+  BarChart3,
+  History,
+  Home,
+  LogIn,
+  LogOut,
+  Menu,
+  Printer,
+  Search,
+  Settings,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
-export interface NavUser {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified?: boolean;
-  country?: string | null;
-  currency?: string | null;
-}
+const LINKS = [
+  { href: "/inspect", label: "Inspect", icon: Search },
+  { href: "/printers", label: "Printers", icon: Printer },
+  { href: "/history", label: "History", icon: History },
+  { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings },
+] as const;
 
-function inferCountryFromUser(user: NavUser | null): CountryCode {
-  if (user?.country && isValidCountry(user.country)) {
-    return user.country;
-  }
-  const match = COUNTRY_OPTIONS.find((opt) => opt.currency === user?.currency);
-  return match ? match.country : "PK";
-}
-
-export function Navbar({ user }: { user: NavUser | null }) {
+export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState<CountryCode>(() =>
-    inferCountryFromUser(user)
-  );
-  const [savingPref, setSavingPref] = useState(false);
-  const [prefError, setPrefError] = useState<string | null>(null);
+
+  const user = session?.user ?? null;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -51,170 +46,94 @@ export function Navbar({ user }: { user: NavUser | null }) {
     }
   }
 
-  async function handleRegionChange(nextCountry: CountryCode) {
-    const prevCountry = selectedCountry;
-    const nextCurrency: CurrencyCode = COUNTRY_TO_CURRENCY[nextCountry];
-    setSelectedCountry(nextCountry);
-    setPrefError(null);
-    setSavingPref(true);
-
-    try {
-      const res = await fetch("/api/user/preferences", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          country: nextCountry,
-          currency: nextCurrency,
-        }),
-      });
-
-      if (!res.ok) {
-        setSelectedCountry(prevCountry);
-        const data = await res.json().catch(() => null);
-        setPrefError(data?.error || "Could not update region.");
-        return;
-      }
-
-      router.refresh();
-    } catch {
-      setSelectedCountry(prevCountry);
-      setPrefError("Network error updating region.");
-    } finally {
-      setSavingPref(false);
-    }
+  function linkClass(href: string) {
+    const active = pathname === href || pathname?.startsWith(`${href}/`);
+    return `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+      active
+        ? "bg-orange-50 text-orange-700"
+        : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
+    }`;
   }
 
-  const isVerifiedUser = Boolean(user && user.emailVerified !== false);
-
   return (
-    <header className="border-b border-[#E5E7EB] bg-white sticky top-0 z-30">
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 text-[#111827] hover:opacity-90 transition-opacity shrink-0"
-        >
-          <span className="w-8 h-8 rounded-lg bg-[#F97316] text-white flex items-center justify-center shadow-sm">
-            <Handshake className="w-4 h-4" aria-hidden="true" />
+    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="SliceGuard AI home">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="font-headline text-headline-sm text-[#111827]">
-            HaggleLab
-          </span>
+          <span className="text-lg font-bold text-zinc-900">SliceGuard AI</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6" aria-label="Primary">
-          <Link
-            href="/"
-            className={`font-label text-label-lg transition-colors flex items-center gap-1.5 ${
-              pathname === "/" || pathname?.startsWith("/listing")
-                ? "text-[#F97316]"
-                : "text-[#4B5563] hover:text-[#111827]"
-            }`}
-          >
-            <Store className="w-4 h-4" aria-hidden="true" />
-            Marketplace
-          </Link>
-          <Link
-            href="/my-listings"
-            className={`font-label text-label-lg transition-colors flex items-center gap-1.5 ${
-              pathname?.startsWith("/my-listings")
-                ? "text-[#F97316]"
-                : "text-[#4B5563] hover:text-[#111827]"
-            }`}
-          >
-            <Layers className="w-4 h-4" aria-hidden="true" />
-            My Listings
-          </Link>
-          <Link
-            href="/history"
-            className={`font-label text-label-lg transition-colors flex items-center gap-1.5 ${
-              pathname?.startsWith("/history") || pathname?.startsWith("/results")
-                ? "text-[#F97316]"
-                : "text-[#4B5563] hover:text-[#111827]"
-            }`}
-          >
-            <History className="w-4 h-4" aria-hidden="true" />
-            Session History
-          </Link>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          {LINKS.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className={linkClass(href)}>
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          {isVerifiedUser && (
-            <div className="flex items-center gap-1.5">
-              <label className="sr-only" htmlFor="navbar-region-switcher">
-                Region and Currency
-              </label>
-              <div className="relative flex items-center">
-                <Globe
-                  className="w-3.5 h-3.5 text-[#6B7280] absolute left-2.5 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <select
-                  id="navbar-region-switcher"
-                  value={selectedCountry}
-                  disabled={savingPref}
-                  onChange={(e) =>
-                    handleRegionChange(e.target.value as CountryCode)
-                  }
-                  title="Switch display country & currency for new negotiations"
-                  className="bg-[#F9FAFB] text-[#111827] border border-[#E5E7EB] hover:border-[#D1D5DB] rounded-lg pl-7 pr-2.5 py-1.5 font-mono text-mono-sm focus:border-[#F97316] focus:outline-none disabled:opacity-60 cursor-pointer"
-                >
-                  {COUNTRY_OPTIONS.map((opt) => (
-                    <option key={opt.country} value={opt.country}>
-                      {opt.country} · {opt.currency}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          <Link
-            href="/my-listings"
-            className="md:hidden inline-flex items-center justify-center bg-[#F9FAFB] text-[#4B5563] border border-[#E5E7EB] hover:text-[#111827] px-2.5 py-1.5 rounded-lg font-label text-label-sm"
-          >
-            My Items
-          </Link>
-          <Link
-            href="/history"
-            className="md:hidden inline-flex items-center justify-center bg-[#F9FAFB] text-[#4B5563] border border-[#E5E7EB] hover:text-[#111827] px-2.5 py-1.5 rounded-lg font-label text-label-sm"
-          >
-            History
-          </Link>
-
+        <div className="flex items-center gap-2">
           {user ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden lg:inline-flex items-center bg-[#F9FAFB] border border-[#E5E7EB] px-3 py-1.5 rounded-full font-body text-body-sm text-[#4B5563]">
+            <>
+              <span className="hidden max-w-40 truncate rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-600 lg:inline-flex">
                 {user.name || user.email}
               </span>
               <button
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className="inline-flex items-center justify-center gap-1.5 bg-white text-[#111827] border border-[#E5E7EB] hover:bg-[#F3F4F6] px-3.5 py-1.5 rounded-lg font-label text-label-md transition-colors duration-state-change disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50"
               >
-                <LogOut className="w-4 h-4 text-[#4B5563]" aria-hidden="true" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">
-                  {signingOut ? "Signing Out..." : "Sign Out"}
+                  {signingOut ? "Signing out…" : "Sign out"}
                 </span>
               </button>
-            </div>
+            </>
           ) : (
             <Link
               href="/auth"
-              className="inline-flex items-center justify-center bg-[#F97316] hover:bg-[#EA580C] text-white px-4 py-1.5 rounded-lg font-label text-label-md transition-colors duration-state-change"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
             >
-              Sign In
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Sign in
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="inline-flex items-center justify-center rounded-lg border border-zinc-200 p-2 text-zinc-700 hover:bg-zinc-100 md:hidden"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
-      {prefError && (
-        <div
-          role="alert"
-          className="bg-[#FEF2F2] border-t border-[#FECACA] text-[#991B1B] text-center py-1 px-4 font-body text-body-sm"
-        >
-          {prefError}
-        </div>
+
+      {open && (
+        <nav className="border-t border-zinc-200 bg-white px-4 py-3 md:hidden" aria-label="Mobile">
+          <Link href="/" onClick={() => setOpen(false)} className={linkClass("/")}>
+            <Home className="h-4 w-4" aria-hidden="true" />
+            Home
+          </Link>
+          <div className="mt-1 flex flex-col gap-1">
+            {LINKS.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                className={linkClass(href)}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
       )}
     </header>
   );
