@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-source-code-pro: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #F7F8FA;
+    color: #111827;
+  }
+}

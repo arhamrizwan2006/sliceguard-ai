@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" role="img" aria-label="PlayStation 5 Disc Edition">
+  <rect width="440" height="300" fill="#EFF6FF"/>
+  <path d="M168 48 C184 48 186 226 172 226 L154 226 C158 140 156 48 168 48 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><rect x="174" y="52" width="44" height="174" rx="4" fill="#111827"/><path d="M222 48 C236 48 242 140 246 226 L224 226 C216 226 214 48 222 48 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><line x1="177" y1="62" x2="177" y2="170" stroke="#3B82F6" stroke-width="3"/><rect x="262" y="168" width="74" height="44" rx="18" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/><circle cx="282" cy="188" r="6" fill="#111827"/><circle cx="316" cy="188" r="6" fill="#111827"/>
+  <rect x="20" y="246" width="400" height="38" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#E5E7EB"/>
+  <text x="34" y="264" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#111827">PlayStation 5 Disc Edition</text>
+  <text x="34" y="278" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">825GB · 2x DualSense Controllers</text>
+  <circle cx="404" cy="265" r="5" fill="#2563EB"/>
+</svg>

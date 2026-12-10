@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" role="img" aria-label="Refurbished iPhone 15 Pro">
+  <rect width="440" height="300" fill="#FFF7ED"/>
+  <rect x="168" y="40" width="104" height="198" rx="18" fill="#57534E" stroke="#F97316" stroke-width="3"/><rect x="176" y="50" width="88" height="178" rx="12" fill="#FAFAF9"/><rect x="184" y="58" width="40" height="40" rx="10" fill="#E7E5E4" stroke="#78716C" stroke-width="2"/><circle cx="195" cy="70" r="6" fill="#292524"/><circle cx="195" cy="87" r="6" fill="#292524"/><circle cx="212" cy="78" r="6" fill="#292524"/>
+  <rect x="20" y="246" width="400" height="38" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#E5E7EB"/>
+  <text x="34" y="264" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#111827">Refurbished iPhone 15 Pro</text>
+  <text x="34" y="278" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">256GB · Natural Titanium</text>
+  <circle cx="404" cy="265" r="5" fill="#F97316"/>
+</svg>

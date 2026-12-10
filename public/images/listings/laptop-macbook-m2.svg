@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" role="img" aria-label="MacBook Air M2 13-inch">
+  <rect width="440" height="300" fill="#EFF6FF"/>
+  <rect x="108" y="52" width="224" height="138" rx="10" fill="#1E293B" stroke="#475569" stroke-width="3"/><rect x="116" y="60" width="208" height="122" rx="4" fill="#DBEAFE"/><path d="M90 190 L350 190 L364 214 L76 214 Z" fill="#334155"/><rect x="184" y="198" width="72" height="10" rx="2" fill="#1E293B"/>
+  <rect x="20" y="246" width="400" height="38" rx="8" fill="#FFFFFF" fill-opacity="0.92" stroke="#E5E7EB"/>
+  <text x="34" y="264" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#111827">MacBook Air M2 13-inch</text>
+  <text x="34" y="278" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">8GB Unified · 256GB SSD · Midnight</text>
+  <circle cx="404" cy="265" r="5" fill="#2563EB"/>
+</svg>
