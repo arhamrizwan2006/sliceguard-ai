@@ -19,7 +19,9 @@ function round2(value: number): number {
 }
 
 function getParam(code: string, letter: string): number | null {
-  const match = code.match(new RegExp(`\\b${letter}(-?\\d+(?:\\.\\d+)?)`, "i"));
+  const match = code.match(
+    new RegExp(`(?:^|[^A-Z])${letter}(-?\\d+(?:\\.\\d+)?)`, "i")
+  );
   if (!match) {
     return null;
   }

@@ -1,107 +1,59 @@
-CREATE TABLE IF NOT EXISTS schema_migrations (
-  id TEXT PRIMARY KEY,
-  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+-- SliceGuard AI PostgreSQL Schema (Neon)
+-- Preserves Better Auth's existing "user", "session", "account", and "verification" tables.
 
-CREATE TABLE IF NOT EXISTS scenarios (
-  id TEXT PRIMARY KEY,
+ALTER TABLE "user"
+  ADD COLUMN IF NOT EXISTS default_filament TEXT NOT NULL DEFAULT 'PLA',
+  ADD COLUMN IF NOT EXISTS speed_unit TEXT NOT NULL DEFAULT 'mm/min';
+
+CREATE TABLE IF NOT EXISTS printer_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  listing_title TEXT NOT NULL,
-  condition TEXT NOT NULL,
-  description TEXT NOT NULL,
-  persona TEXT NOT NULL,
-  config JSONB NOT NULL,
-  active BOOLEAN NOT NULL DEFAULT TRUE,
+  nozzle_mm NUMERIC(3,2) NOT NULL DEFAULT 0.40,
+  hotend_max_c INTEGER NOT NULL DEFAULT 260,
+  bed_max_c INTEGER NOT NULL DEFAULT 100,
+  build_x_mm INTEGER NOT NULL DEFAULT 220,
+  build_y_mm INTEGER NOT NULL DEFAULT 220,
+  build_z_mm INTEGER NOT NULL DEFAULT 250,
+  notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE scenarios
-  ADD COLUMN IF NOT EXISTS asking_price_pkr INTEGER,
-  ADD COLUMN IF NOT EXISTS floor_price_pkr INTEGER,
-  ADD COLUMN IF NOT EXISTS display_prices JSONB NOT NULL DEFAULT '{}'::jsonb,
-  ADD COLUMN IF NOT EXISTS category TEXT,
-  ADD COLUMN IF NOT EXISTS defects JSONB NOT NULL DEFAULT '[]'::jsonb,
-  ADD COLUMN IF NOT EXISTS missing_accessories JSONB NOT NULL DEFAULT '[]'::jsonb,
-  ADD COLUMN IF NOT EXISTS image_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
-  ADD COLUMN IF NOT EXISTS image_url TEXT NULL,
-  ADD COLUMN IF NOT EXISTS seller_name TEXT,
-  ADD COLUMN IF NOT EXISTS seller_joined TEXT,
-  ADD COLUMN IF NOT EXISTS created_by_user_id TEXT NULL,
-  ADD COLUMN IF NOT EXISTS is_custom BOOLEAN NOT NULL DEFAULT FALSE;
-
-CREATE TABLE IF NOT EXISTS negotiation_sessions (
-  id UUID PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS print_analyses (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
-  scenario_id TEXT NOT NULL REFERENCES scenarios(id),
-  status TEXT NOT NULL,
-  list_price INTEGER NOT NULL,
-  reservation_price INTEGER NOT NULL,
-  current_ask INTEGER NOT NULL,
-  flexibility_bps INTEGER NOT NULL,
-  patience INTEGER NOT NULL DEFAULT 100,
-  max_rounds INTEGER NOT NULL DEFAULT 6,
-  current_round INTEGER NOT NULL DEFAULT 0,
-  started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  expires_at TIMESTAMPTZ NOT NULL,
-  last_turn_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  ended_at TIMESTAMPTZ,
-  final_offer INTEGER,
-  deal_score INTEGER,
-  process_score INTEGER,
-  final_result JSONB,
-  CONSTRAINT chk_reservation_positive CHECK (reservation_price > 0),
-  CONSTRAINT chk_reservation_below_list CHECK (reservation_price < list_price),
-  CONSTRAINT chk_ask_above_reservation CHECK (current_ask >= reservation_price),
-  CONSTRAINT chk_list_positive CHECK (list_price > 0),
-  CONSTRAINT chk_patience_range CHECK (patience BETWEEN 0 AND 100),
-  CONSTRAINT chk_current_round_range CHECK (current_round BETWEEN 0 AND 6),
-  CONSTRAINT chk_max_rounds CHECK (max_rounds = 6),
-  CONSTRAINT chk_status_valid CHECK (status IN ('active', 'deal', 'walked_away', 'expired'))
+  printer_id UUID REFERENCES printer_profiles(id) ON DELETE SET NULL,
+  file_name TEXT NOT NULL,
+  filament_type TEXT NOT NULL CHECK (filament_type IN ('PLA','PETG','ABS','ASA','TPU')),
+  parsed_telemetry JSONB NOT NULL,
+  photo_data_url TEXT,
+  risk_score INTEGER NOT NULL CHECK (risk_score BETWEEN 0 AND 100),
+  risk_level TEXT NOT NULL CHECK (risk_level IN ('low','medium','high','critical')),
+  diagnosis_summary TEXT NOT NULL,
+  failure_modes JSONB NOT NULL,
+  slicer_fixes JSONB NOT NULL,
+  model_version TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE negotiation_sessions
-  ADD COLUMN IF NOT EXISTS timed_challenge BOOLEAN NOT NULL DEFAULT FALSE,
-  ADD COLUMN IF NOT EXISTS display_currency TEXT NOT NULL DEFAULT 'PKR',
-  ADD COLUMN IF NOT EXISTS fx_rate_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb;
-
-CREATE TABLE IF NOT EXISTS rounds (
-  id UUID PRIMARY KEY,
-  session_id UUID NOT NULL REFERENCES negotiation_sessions(id) ON DELETE CASCADE,
-  round_number INTEGER NOT NULL,
-  request_id UUID NOT NULL,
-  offer_amount INTEGER NOT NULL,
-  tactic TEXT NOT NULL,
-  classification TEXT NOT NULL,
-  seller_response TEXT NOT NULL,
-  counteroffer INTEGER,
-  patience_after INTEGER NOT NULL,
-  ask_after INTEGER NOT NULL,
-  event_flags JSONB NOT NULL DEFAULT '{}'::jsonb,
-  response_json JSONB NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT chk_round_number_range CHECK (round_number BETWEEN 1 AND 6),
-  CONSTRAINT chk_offer_positive CHECK (offer_amount > 0),
-  CONSTRAINT chk_tactic_valid CHECK (tactic IN ('none', 'justify_value', 'split_difference', 'walk_away_bluff', 'cite_flaw')),
-  CONSTRAINT uq_session_round UNIQUE (session_id, round_number),
-  CONSTRAINT uq_session_request UNIQUE (session_id, request_id)
+CREATE TABLE IF NOT EXISTS analysis_feedback (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  analysis_id UUID UNIQUE NOT NULL REFERENCES print_analyses(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  was_accurate BOOLEAN NOT NULL,
+  actual_outcome TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE rounds DROP CONSTRAINT IF EXISTS chk_tactic_valid;
-ALTER TABLE rounds ADD CONSTRAINT chk_tactic_valid
-  CHECK (tactic IN ('none', 'justify_value', 'split_difference', 'walk_away_bluff', 'cite_flaw'));
+CREATE TABLE IF NOT EXISTS daily_usage (
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  usage_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  request_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, usage_date)
+);
 
-ALTER TABLE "user"
-  ADD COLUMN IF NOT EXISTS country TEXT,
-  ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'PKR';
+CREATE INDEX IF NOT EXISTS idx_printers_user
+  ON printer_profiles (user_id, created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_negotiation_sessions_user_started
-  ON negotiation_sessions (user_id, started_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_rounds_session_round
-  ON rounds (session_id, round_number);
-
-CREATE INDEX IF NOT EXISTS idx_scenarios_active
-  ON scenarios (active);
-
-CREATE INDEX IF NOT EXISTS idx_scenarios_custom_owner
-  ON scenarios (is_custom, created_by_user_id);
+CREATE INDEX IF NOT EXISTS idx_analyses_user
+  ON print_analyses (user_id, created_at DESC);
