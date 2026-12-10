@@ -60,7 +60,7 @@ export async function GET() {
   }
 }
 
-export async function PATCH(request: Request) {
+async function handleUpdatePreferences(request: Request) {
   const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -106,10 +106,18 @@ export async function PATCH(request: Request) {
       },
     });
   } catch (error) {
-    console.error("PATCH /api/user/preferences failed:", error);
+    console.error("UPDATE /api/user/preferences failed:", error);
     return NextResponse.json(
       { error: "Failed to update user preferences." },
       { status: 500 }
     );
   }
+}
+
+export async function PATCH(request: Request) {
+  return handleUpdatePreferences(request);
+}
+
+export async function POST(request: Request) {
+  return handleUpdatePreferences(request);
 }

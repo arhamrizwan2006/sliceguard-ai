@@ -1,9 +1,8 @@
-import { APIError, betterAuth } from "better-auth";
+import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { headers } from "next/headers";
 import nodemailer from "nodemailer";
-import { isValidCountryCurrencyPair } from "./currency";
 import { pool } from "./db";
 
 const trustedOrigins = [
@@ -24,7 +23,7 @@ async function sendOtpViaGmail(email: string, otp: string, type: string) {
         "Email delivery is unavailable: GMAIL_USER or GMAIL_APP_PASSWORD is not configured."
       );
     }
-    console.info(`[HaggleLab Dev OTP] type=${type} email=${email} code=${otp}`);
+    console.info(`[SliceGuard AI Dev OTP] type=${type} email=${email} code=${otp}`);
     return;
   }
 
@@ -38,13 +37,13 @@ async function sendOtpViaGmail(email: string, otp: string, type: string) {
 
   const subject =
     type === "email-verification"
-      ? "Your HaggleLab 6-digit verification code"
-      : "Your HaggleLab security code";
+      ? "Your SliceGuard AI 6-digit verification code"
+      : "Your SliceGuard AI security code";
 
-  const text = `Your HaggleLab verification code is ${otp}. It expires in 10 minutes.`;
+  const text = `Your SliceGuard AI verification code is ${otp}. It expires in 10 minutes.`;
 
   await transporter.sendMail({
-    from: `HaggleLab <${gmailUser}>`,
+    from: `SliceGuard AI <${gmailUser}>`,
     to: email,
     subject,
     text,
@@ -60,57 +59,6 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     requireEmailVerification: true,
-  },
-  user: {
-    additionalFields: {
-      country: {
-        type: "string",
-        required: false,
-        input: true,
-      },
-      currency: {
-        type: "string",
-        required: false,
-        defaultValue: "PKR",
-        input: true,
-      },
-    },
-  },
-  databaseHooks: {
-    user: {
-      create: {
-        before: async (user) => {
-          const rawCountry =
-            typeof user.country === "string" ? user.country.trim() : "";
-          const rawCurrency =
-            typeof user.currency === "string" ? user.currency.trim() : "";
-
-          if (!rawCountry && !rawCurrency) {
-            return {
-              data: {
-                ...user,
-                country: "PK",
-                currency: "PKR",
-              },
-            };
-          }
-
-          if (!isValidCountryCurrencyPair(rawCountry, rawCurrency)) {
-            throw new APIError("BAD_REQUEST", {
-              message: "Invalid or mismatched country and currency pair.",
-            });
-          }
-
-          return {
-            data: {
-              ...user,
-              country: rawCountry,
-              currency: rawCurrency,
-            },
-          };
-        },
-      },
-    },
   },
   advanced: {
     useSecureCookies: process.env.NODE_ENV === "production",

@@ -78,7 +78,7 @@ export async function GET() {
     const feedbackAccuracyPct =
       totalFeedbackCount > 0
         ? Math.round((accurateCount / totalFeedbackCount) * 100)
-        : 0;
+        : null;
 
     return NextResponse.json({
       totalAnalyses,

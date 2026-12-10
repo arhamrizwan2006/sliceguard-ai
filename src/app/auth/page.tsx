@@ -3,18 +3,12 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Handshake, Loader2, MailCheck } from "lucide-react";
+import { Loader2, MailCheck, ShieldCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import {
-  COUNTRY_OPTIONS,
-  COUNTRY_TO_CURRENCY,
-  type CountryCode,
-} from "@/lib/currency";
 
 function AuthFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const scenarioParam = searchParams.get("scenario");
   const nextParam = searchParams.get("next");
   const verifyParam = searchParams.get("verify");
 
@@ -25,7 +19,6 @@ function AuthFormInner() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [country, setCountry] = useState<CountryCode>("PK");
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -47,19 +40,6 @@ function AuthFormInner() {
   }, [verifyParam, activeSession, step]);
 
   async function handlePostAuthRedirect() {
-    if (scenarioParam) {
-      const res = await fetch("/api/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scenarioId: scenarioParam, timedChallenge: false }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        router.push(`/negotiate/${data.session.id}`);
-        router.refresh();
-        return;
-      }
-    }
     router.push(nextParam || "/");
     router.refresh();
   }
@@ -129,15 +109,13 @@ function AuthFormInner() {
 
         await handlePostAuthRedirect();
       } else {
-        const trimmedName = name.trim() || normalizedEmail.split("@")[0] || "Negotiator";
-        const selectedCurrency = COUNTRY_TO_CURRENCY[country];
+        const trimmedName =
+          name.trim() || normalizedEmail.split("@")[0] || "Maker";
 
         const res = await authClient.signUp.email({
           email: normalizedEmail,
           password,
           name: trimmedName,
-          country,
-          currency: selectedCurrency,
         });
 
         if (res.error) {
@@ -149,7 +127,9 @@ function AuthFormInner() {
         setOtpEmail(normalizedEmail);
         setOtpCode("");
         setStep("verify-otp");
-        setNotice("Account created. Enter the 6-digit verification code sent to your email.");
+        setNotice(
+          "Account created. Enter the 6-digit verification code sent to your email."
+        );
         setSubmitting(false);
       }
     } catch {
@@ -188,7 +168,10 @@ function AuthFormInner() {
           password,
         });
         if (loginRes.error) {
-          setError(loginRes.error.message || "Email verified. Please sign in to continue.");
+          setError(
+            loginRes.error.message ||
+              "Email verified. Please sign in to continue."
+          );
           setStep("credentials");
           setIsSignIn(true);
           setSubmitting(false);
@@ -226,25 +209,21 @@ function AuthFormInner() {
     }
   }
 
-  const selectedCurrency = COUNTRY_TO_CURRENCY[country];
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F8FA] px-4 py-8">
       <div className="w-full max-w-md flex flex-col gap-6">
-        {/* Brand Mark */}
         <Link
           href="/"
           className="flex items-center justify-center gap-2.5 text-[#111827] hover:opacity-90 transition-opacity"
         >
           <span className="w-9 h-9 rounded-lg bg-[#F97316] text-white flex items-center justify-center shadow-sm">
-            <Handshake className="w-5 h-5" aria-hidden="true" />
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </span>
           <span className="font-headline text-headline-md text-[#111827]">
-            HaggleLab
+            SliceGuard AI
           </span>
         </Link>
 
-        {/* Auth Card */}
         <main className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm">
           {step === "verify-otp" ? (
             <>
@@ -257,7 +236,10 @@ function AuthFormInner() {
                 </h1>
                 <p className="font-body text-body-md text-[#4B5563]">
                   Enter the 6-digit code sent to{" "}
-                  <span className="text-[#111827] font-semibold">{otpEmail}</span>.
+                  <span className="text-[#111827] font-semibold">
+                    {otpEmail}
+                  </span>
+                  .
                 </p>
               </header>
 
@@ -279,7 +261,10 @@ function AuthFormInner() {
                 </div>
               )}
 
-              <form onSubmit={handleVerifyOtpSubmit} className="flex flex-col gap-4">
+              <form
+                onSubmit={handleVerifyOtpSubmit}
+                className="flex flex-col gap-4"
+              >
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-[#4B5563]">
                     6-Digit Verification Code
@@ -306,9 +291,14 @@ function AuthFormInner() {
                   className="w-full inline-flex items-center justify-center gap-2 bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="w-4 h-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
-                  <span>{submitting ? "Verifying..." : "Verify & Continue"}</span>
+                  <span>
+                    {submitting ? "Verifying..." : "Verify & Continue"}
+                  </span>
                 </button>
               </form>
 
@@ -339,11 +329,12 @@ function AuthFormInner() {
               <header className="flex flex-col gap-1 text-center">
                 <h1 className="font-headline text-headline-md text-[#111827]">
                   {isSignIn
-                    ? "Sign in to HaggleLab"
-                    : "Create your HaggleLab account"}
+                    ? "Sign in to SliceGuard AI"
+                    : "Create your SliceGuard AI account"}
                 </h1>
                 <p className="font-body text-body-md text-[#4B5563]">
-                  Save your negotiation sessions and track Deal Score progress.
+                  Inspect G-code files, manage printer profiles, and track print
+                  risk.
                 </p>
               </header>
 
@@ -356,46 +347,25 @@ function AuthFormInner() {
                 </div>
               )}
 
-              <form onSubmit={handleCredentialsSubmit} className="flex flex-col gap-4">
+              <form
+                onSubmit={handleCredentialsSubmit}
+                className="flex flex-col gap-4"
+              >
                 {!isSignIn && (
-                  <>
-                    <label className="flex flex-col gap-1">
-                      <span className="font-label text-label-md text-[#4B5563]">
-                        Name
-                      </span>
-                      <input
-                        type="text"
-                        required
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Alex Mercer"
-                        className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-label text-label-md text-[#4B5563]">
-                          Country &amp; Currency
-                        </span>
-                        <span className="font-mono text-mono-sm text-[#059669] bg-[#ECFDF5] px-2 py-0.5 rounded-full">
-                          {selectedCurrency}
-                        </span>
-                      </div>
-                      <select
-                        value={country}
-                        onChange={(e) => setCountry(e.target.value as CountryCode)}
-                        className="bg-[#F9FAFB] text-[#111827] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
-                      >
-                        {COUNTRY_OPTIONS.map((opt) => (
-                          <option key={opt.country} value={opt.country}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </>
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-md text-[#4B5563]">
+                      Name
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Alex Mercer"
+                      className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
+                    />
+                  </label>
                 )}
 
                 <label className="flex flex-col gap-1">
@@ -408,7 +378,7 @@ function AuthFormInner() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@hagglelab.com"
+                    placeholder="you@example.com"
                     className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
                   />
                 </label>
@@ -421,7 +391,9 @@ function AuthFormInner() {
                     type="password"
                     required
                     minLength={8}
-                    autoComplete={isSignIn ? "current-password" : "new-password"}
+                    autoComplete={
+                      isSignIn ? "current-password" : "new-password"
+                    }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={
@@ -437,7 +409,10 @@ function AuthFormInner() {
                   className="w-full inline-flex items-center justify-center gap-2 bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors mt-1 disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="w-4 h-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
                   <span>
                     {submitting
@@ -480,7 +455,7 @@ function AuthFormInner() {
             href="/"
             className="font-body text-body-sm text-[#4B5563] hover:text-[#111827]"
           >
-            ← Back to Marketplace
+            ← Back to SliceGuard AI
           </Link>
         </div>
       </div>
