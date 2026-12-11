@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Box,
+  Compass,
   Flame,
   Loader2,
   Pencil,
@@ -457,6 +459,13 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
                         <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
                       </button>
                     )}
+                    <Link
+                      href={`/advisor?printerId=${encodeURIComponent(p.id)}`}
+                      className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-1.5 text-xs font-semibold text-[#EA580C] transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50"
+                    >
+                      <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                      Open in DfAM Advisor →
+                    </Link>
                   </div>
                 </li>
               );

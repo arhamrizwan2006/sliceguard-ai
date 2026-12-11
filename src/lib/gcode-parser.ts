@@ -1,3 +1,23 @@
+export const FILAMENT_DENSITY_G_CM3: Record<string, number> = {
+  PLA: 1.24,
+  PETG: 1.27,
+  ABS: 1.04,
+  ASA: 1.07,
+  TPU: 1.21,
+};
+
+const FILAMENT_RADIUS_MM = 1.75 / 2;
+const FILAMENT_AREA_MM2 = Math.PI * FILAMENT_RADIUS_MM * FILAMENT_RADIUS_MM;
+
+export function estimateFilamentWeightGrams(
+  extrudedFilamentMm: number,
+  filamentType = "PLA"
+): number {
+  const density = FILAMENT_DENSITY_G_CM3[filamentType.toUpperCase()] ?? 1.24;
+  const volumeCm3 = (Math.max(0, extrudedFilamentMm) * FILAMENT_AREA_MM2) / 1000;
+  return round2(volumeCm3 * density);
+}
+
 export interface GcodeTelemetry {
   slicerHeader: string | null;
   lineCount: number;
@@ -17,6 +37,9 @@ export interface GcodeTelemetry {
   minRetractionMm: number | null;
   maxRetractionMm: number | null;
   hasAutoBedLeveling: boolean;
+  extrudedFilamentMm?: number;
+  estimatedWeightGrams?: number;
+  peakVolumetricFlowMm3s?: number;
 }
 
 function round2(value: number): number {
@@ -38,13 +61,21 @@ function sortedUnique(values: number[]): number[] {
   return [...new Set(values)].sort((a, b) => a - b);
 }
 
-export function parseGcodeText(rawText: string): GcodeTelemetry {
+export function parseGcodeText(
+  rawText: string,
+  filamentType = "PLA"
+): GcodeTelemetry {
   const lines = rawText === "" ? [] : rawText.split(/\r\n|\r|\n/);
 
   let slicerHeader: string | null = null;
   let maxZHeightMm = 0;
   let lastX: number | null = null;
   let lastY: number | null = null;
+  let lastE = 0;
+  let lastFeedMmMin = 0;
+  let isRelativeExtrusion = false;
+  let extrudedFilamentMm = 0;
+  let peakVolumetricFlowMm3s = 0;
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -84,6 +115,24 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
     // Code before the first ";" — comments cannot hold commands.
     const code = line.split(";")[0].trim();
     if (code === "") {
+      continue;
+    }
+
+    if (/^M82(?![0-9.])/i.test(code)) {
+      isRelativeExtrusion = false;
+      continue;
+    }
+
+    if (/^M83(?![0-9.])/i.test(code)) {
+      isRelativeExtrusion = true;
+      continue;
+    }
+
+    if (/^G92(?![0-9.])/i.test(code)) {
+      const resetE = getParam(code, "E");
+      if (resetE !== null) {
+        lastE = resetE;
+      }
       continue;
     }
 
@@ -133,8 +182,38 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
       const e = getParam(code, "E");
       const f = getParam(code, "F");
       const hasXY = x !== null || y !== null;
+      if (f !== null && f > 0) {
+        lastFeedMmMin = f;
+      }
 
-      if (e !== null && e > 0 && hasXY) {
+      const deltaE =
+        e === null ? 0 : isRelativeExtrusion ? e : e - lastE;
+
+      if (hasXY && deltaE > 0 && deltaE <= 100) {
+        extrudedFilamentMm += deltaE;
+
+        const targetX = x ?? lastX;
+        const targetY = y ?? lastY;
+        if (lastX !== null && lastY !== null && targetX !== null && targetY !== null) {
+          const dx = targetX - lastX;
+          const dy = targetY - lastY;
+          const distMm = Math.hypot(dx, dy);
+          const feedMmS = (f !== null && f > 0 ? f : lastFeedMmMin) / 60;
+          if (distMm > 0.05 && feedMmS > 0) {
+            const timeSec = distMm / feedMmS;
+            const flowMm3s = (deltaE * FILAMENT_AREA_MM2) / timeSec;
+            if (flowMm3s > peakVolumetricFlowMm3s && flowMm3s <= 120) {
+              peakVolumetricFlowMm3s = flowMm3s;
+            }
+          }
+        }
+      }
+
+      if (e !== null) {
+        lastE = isRelativeExtrusion ? lastE + e : e;
+      }
+
+      if (hasXY && deltaE > 0) {
         for (const px of [lastX, x]) {
           if (px !== null && px >= -500 && px <= 1500) {
             if (px < minX) minX = px;
@@ -182,6 +261,7 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
 
   const hasXBounds = Number.isFinite(minX) && Number.isFinite(maxX) && maxX >= minX;
   const hasYBounds = Number.isFinite(minY) && Number.isFinite(maxY) && maxY >= minY;
+  const totalExtrudedMm = round2(extrudedFilamentMm);
 
   return {
     slicerHeader,
@@ -208,5 +288,11 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
         ? Math.max(...retractionDistances)
         : null,
     hasAutoBedLeveling,
+    extrudedFilamentMm: totalExtrudedMm,
+    estimatedWeightGrams: estimateFilamentWeightGrams(
+      totalExtrudedMm,
+      filamentType
+    ),
+    peakVolumetricFlowMm3s: round2(peakVolumetricFlowMm3s),
   };
 }

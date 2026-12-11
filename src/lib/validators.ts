@@ -48,6 +48,9 @@ export const GcodeTelemetrySchema = z.object({
   minRetractionMm: z.number().nonnegative().nullable(),
   maxRetractionMm: z.number().nonnegative().nullable(),
   hasAutoBedLeveling: z.boolean(),
+  extrudedFilamentMm: z.number().nonnegative().optional(),
+  estimatedWeightGrams: z.number().nonnegative().optional(),
+  peakVolumetricFlowMm3s: z.number().nonnegative().optional(),
 }) satisfies z.ZodType<GcodeTelemetry>;
 
 export const PrinterInputSchema = z.object({

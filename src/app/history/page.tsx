@@ -6,6 +6,7 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  Compass,
   Flame,
   Gauge,
   History,
@@ -395,12 +396,21 @@ export default function HistoryPage() {
         title="Inspection history"
         description={`${total} matching inspection${total === 1 ? "" : "s"}. Filter by severity, sort by risk, and inspect saved telemetry.`}
         rightSlot={
-          <Link
-            href="/inspect"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#DC2626]"
-          >
-            New inspection
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/advisor"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+            >
+              <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+              DfAM Advisor
+            </Link>
+            <Link
+              href="/inspect"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626] sm:text-sm"
+            >
+              New inspection
+            </Link>
+          </div>
         }
       />
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  Compass,
   History,
   Home,
   LogIn,
@@ -20,6 +21,7 @@ import { authClient } from "@/lib/auth-client";
 
 const LINKS = [
   { href: "/inspect", label: "Inspect", icon: Search },
+  { href: "/advisor", label: "Advisor", icon: Compass },
   { href: "/printers", label: "Printers", icon: Printer },
   { href: "/history", label: "History", icon: History },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3 },

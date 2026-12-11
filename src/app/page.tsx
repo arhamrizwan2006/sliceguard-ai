@@ -7,8 +7,10 @@ import {
   AlertOctagon,
   ArrowRight,
   BarChart3,
+  Box,
   Camera,
   CheckCircle2,
+  Compass,
   FileUp,
   Flame,
   Info,
@@ -347,17 +349,25 @@ export default function HomePage() {
               <div className="animate-fade-slide-up anim-delay-300 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/inspect"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#DC2626] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626]"
                 >
                   Inspect a G-code file
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/advisor"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                >
+                  <Compass className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
+                  Project &amp; Filament Advisor
                 </Link>
 
                 {!sessionPending && user ? (
                   <>
                     <Link
                       href="/dashboard"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/50 hover:shadow-md"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#EA580C]/50"
                     >
                       <BarChart3
                         className="h-4 w-4 text-[#EA580C]"
@@ -365,7 +375,7 @@ export default function HomePage() {
                       />
                       Open Dashboard
                     </Link>
-                    <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-800">
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
                       <CheckCircle2
                         className="h-3.5 w-3.5 text-emerald-600"
                         aria-hidden="true"
@@ -376,7 +386,7 @@ export default function HomePage() {
                 ) : (
                   <Link
                     href="/auth"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/50 hover:shadow-md"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#EA580C]/50"
                   >
                     Sign in / Create account
                   </Link>
@@ -578,6 +588,59 @@ export default function HomePage() {
                 </div>
               </aside>
             </div>
+          </div>
+        </section>
+
+        {/* Two Core Engineering Pillars */}
+        <section aria-label="Core workflows" className="py-6 sm:py-8">
+          <div className="grid gap-4 md:grid-cols-2">
+            <article className={`${CARD_SURFACE} flex flex-col justify-between p-6`}>
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
+                  <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                  Post-Slice Verification
+                </span>
+                <h2 className="mt-3 text-lg font-bold text-slate-950">
+                  3D G-Code Pre-Flight Inspector
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Preview extruded vs. travel toolpaths in interactive 3D, inspect print weight &amp; volumetric flow physics, enforce deterministic thermal guardrails, and download a safe patched <span className="font-mono">.gcode</span> file.
+                </p>
+              </div>
+              <div className="mt-4 pt-2">
+                <Link
+                  href="/inspect"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
+                >
+                  Open 3D G-Code Inspector
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+
+            <article className={`${CARD_SURFACE} flex flex-col justify-between p-6`}>
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
+                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                  Pre-Slice Planning
+                </span>
+                <h2 className="mt-3 text-lg font-bold text-slate-950">
+                  Project &amp; Filament DfAM Advisor
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Match polymers (PLA, PETG, ABS, ASA, TPU) and saved printer hardware to outdoor UV, heat, or load constraints using Gemini 3.5 Flash-Lite or NVIDIA Nemotron 3 Super, then copy baseline slicer presets.
+                </p>
+              </div>
+              <div className="mt-4 pt-2">
+                <Link
+                  href="/advisor"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
+                >
+                  Open Project &amp; Filament Advisor
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
           </div>
         </section>
 

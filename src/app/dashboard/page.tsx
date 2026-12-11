@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Bar,
   BarChart,
@@ -19,10 +20,12 @@ import {
   AlertTriangle,
   BarChart3,
   CheckCircle2,
+  Compass,
   Flame,
   Gauge,
   Loader2,
   PieChart as PieChartIcon,
+  Search,
 } from "lucide-react";
 import { InnerPageShell, PageHeroHeader } from "@/components/InnerPageShell";
 
@@ -180,6 +183,24 @@ export default function DashboardPage() {
         badgeIcon={<Flame className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Dashboard"
         description="Your inspections, thermal risk distribution, daily quota, and feedback accuracy at a glance."
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/advisor"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+            >
+              <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+              DfAM Advisor
+            </Link>
+            <Link
+              href="/inspect"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              Inspect G-Code
+            </Link>
+          </div>
+        }
       />
 
         {error && (
