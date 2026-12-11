@@ -24,7 +24,7 @@ import {
   Loader2,
   PieChart as PieChartIcon,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { InnerPageShell, PageHeroHeader } from "@/components/InnerPageShell";
 
 type Stats = {
   totalAnalyses: number;
@@ -135,7 +135,7 @@ function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
 }
 
 const HOVER_CARD_CLASS =
-  "rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-500/40";
+  "rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-500/40";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -174,27 +174,18 @@ export default function DashboardPage() {
   const hasAnyAnalyses = (stats?.totalAnalyses ?? 0) > 0;
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-zinc-900">
-      <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Dashboard</h1>
-            <p className="mt-1 text-sm text-zinc-600 sm:text-base">
-              Your inspections, thermal risk distribution, daily quota, and
-              feedback accuracy at a glance.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-            Thermal Telemetry Analytics
-          </span>
-        </header>
+    <InnerPageShell maxWidthClass="max-w-6xl">
+      <PageHeroHeader
+        badge="Thermal Telemetry Analytics"
+        badgeIcon={<Flame className="h-3.5 w-3.5" aria-hidden="true" />}
+        title="Dashboard"
+        description="Your inspections, thermal risk distribution, daily quota, and feedback accuracy at a glance."
+      />
 
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-800"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {error}
@@ -202,90 +193,95 @@ export default function DashboardPage() {
         )}
 
         {loading ? (
-          <p className="mt-4 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white p-5 text-sm text-zinc-600">
+          <p className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 p-5 text-sm text-slate-600 shadow-sm backdrop-blur-sm">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{" "}
             Loading dashboard…
           </p>
         ) : stats ? (
           <>
             <section
-              className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
+              className="animate-fade-slide-up anim-delay-100 mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
               aria-label="Summary"
             >
               <div className={HOVER_CARD_CLASS}>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-zinc-500">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-slate-500">
                     Total inspections
                   </p>
-                  <Activity className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                    <Activity className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
                   {stats.totalAnalyses}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">Saved pre-flight audits</p>
+                <p className="mt-1 text-xs text-slate-500">Saved pre-flight audits</p>
               </div>
 
               <div className={HOVER_CARD_CLASS}>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-zinc-500">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-slate-500">
                     Average risk score
                   </p>
-                  <Gauge className="h-4 w-4 text-red-600" aria-hidden="true" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <Gauge className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
                   {stats.avgRiskScore}
-                  <span className="text-sm font-normal text-zinc-400"> / 100</span>
+                  <span className="text-sm font-normal text-slate-400"> / 100</span>
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">Across all sliced runs</p>
+                <p className="mt-1 text-xs text-slate-500">Across all sliced runs</p>
               </div>
 
               <div className={HOVER_CARD_CLASS}>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-zinc-500">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-slate-500">
                     Daily AI quota
                   </p>
-                  <Flame className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <Flame className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
                   {stats.dailyQuotaUsed} / {stats.dailyQuotaLimit}
                 </p>
                 <div
-                  className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-200"
+                  className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-100"
                   role="progressbar"
                   aria-valuenow={quotaPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
                 >
                   <div
-                    className="h-full bg-gradient-to-r from-[#EA580C] to-[#DC2626] transition-all duration-300"
+                    className="animate-shimmer-bar h-full rounded-full bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#DC2626] transition-all duration-500"
                     style={{ width: `${quotaPct}%` }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">{quotaPct}% used today</p>
+                <p className="mt-1 text-xs text-slate-500">{quotaPct}% used today</p>
               </div>
 
               <div className={HOVER_CARD_CLASS}>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-zinc-500">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-slate-500">
                     Feedback accuracy
                   </p>
-                  <CheckCircle2
-                    className="h-4 w-4 text-emerald-600"
-                    aria-hidden="true"
-                  />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
                   {stats.feedbackAccuracyPct === null
                     ? "—"
                     : `${stats.feedbackAccuracyPct}%`}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {stats.totalFeedbackCount} feedback responses
                 </p>
               </div>
             </section>
 
-            <section className="mt-6 grid gap-4 lg:grid-cols-2">
+            <section className="animate-fade-slide-up anim-delay-200 mt-6 grid gap-4 lg:grid-cols-2">
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between">
                   <h2 className="font-semibold text-zinc-900">
@@ -453,7 +449,6 @@ export default function DashboardPage() {
             </section>
           </>
         ) : null}
-      </main>
-    </div>
+    </InnerPageShell>
   );
 }

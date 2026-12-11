@@ -20,7 +20,8 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { InnerPageShell, PageHeroHeader } from "@/components/InnerPageShell";
+import { RiskGaugeSvg } from "@/components/AuditVisuals";
 
 type FailureMode = {
   mode: string;
@@ -283,7 +284,7 @@ const FILTER_PILLS = [
 ] as const;
 
 const HOVER_CARD_CLASS =
-  "rounded-xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-500/40";
+  "rounded-2xl border border-slate-200/80 bg-white/85 backdrop-blur-sm shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-500/40";
 
 export default function HistoryPage() {
   const [items, setItems] = useState<AnalysisRecord[]>([]);
@@ -387,32 +388,27 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-zinc-900">
-      <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              Inspection history
-            </h1>
-            <p className="mt-1 text-sm text-zinc-600 sm:text-base">
-              {total} matching inspection{total === 1 ? "" : "s"}. Filter by
-              severity, sort by risk, and inspect saved telemetry.
-            </p>
-          </div>
+    <InnerPageShell maxWidthClass="max-w-5xl">
+      <PageHeroHeader
+        badge="Saved pre-flight ledger"
+        badgeIcon={<History className="h-3.5 w-3.5" aria-hidden="true" />}
+        title="Inspection history"
+        description={`${total} matching inspection${total === 1 ? "" : "s"}. Filter by severity, sort by risk, and inspect saved telemetry.`}
+        rightSlot={
           <Link
             href="/inspect"
             className="inline-flex items-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#DC2626]"
           >
             New inspection
           </Link>
-        </header>
+        }
+      />
 
-        {/* Summary Strip */}
-        <section
-          aria-label="Audit summary"
-          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
-        >
+      {/* Summary Strip */}
+      <section
+        aria-label="Audit summary"
+        className="animate-fade-slide-up anim-delay-100 mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
           <div className={`${HOVER_CARD_CLASS} p-4`}>
             <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
               <span>Total Audits</span>
@@ -459,7 +455,7 @@ export default function HistoryPage() {
         </section>
 
         {/* Search, Quick-Filter Pills & Sort */}
-        <section className="mt-5 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="animate-fade-slide-up anim-delay-200 mt-5 rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-sm backdrop-blur-sm">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -557,7 +553,7 @@ export default function HistoryPage() {
           </div>
         ) : (
           <ul className="mt-4 space-y-3">
-            {items.map((a) => {
+            {items.map((a, idx) => {
               const style = getRiskStyles(a.riskLevel);
               const slicer = shortenSlicer(a.telemetry?.slicerHeader);
               const hotendLabel = a.telemetry?.hotendTempsC.length
@@ -578,7 +574,8 @@ export default function HistoryPage() {
               return (
                 <li
                   key={a.id}
-                  className={`${HOVER_CARD_CLASS} ${style.accentBorder} p-4 sm:p-5`}
+                  style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
+                  className={`animate-fade-slide-up ${HOVER_CARD_CLASS} ${style.accentBorder} p-4 sm:p-5`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -626,12 +623,21 @@ export default function HistoryPage() {
                       </p>
                     </div>
 
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${style.badge}`}
-                    >
-                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                      {a.riskScore} / 100 · {style.label}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <RiskGaugeSvg
+                        score={a.riskScore}
+                        level={a.riskLevel}
+                        size={44}
+                        strokeWidth={5}
+                        animateOnMount={false}
+                      />
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${style.badge}`}
+                      >
+                        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                        {style.label}
+                      </span>
+                    </div>
                   </div>
 
                   {a.telemetry && (
@@ -726,7 +732,6 @@ export default function HistoryPage() {
             Next
           </button>
         </div>
-      </main>
 
       {selected && (
         <div
@@ -991,6 +996,6 @@ export default function HistoryPage() {
           </div>
         </div>
       )}
-    </div>
+    </InnerPageShell>
   );
 }

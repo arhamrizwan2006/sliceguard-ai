@@ -48,6 +48,37 @@
   animation-delay: 400ms;
 }
 
+.anim-delay-500 {
+  animation-delay: 500ms;
+}
+
+@keyframes shimmerBar {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-shimmer-bar {
+  background-size: 200% 100%;
+  animation: shimmerBar 2.2s linear infinite;
+}
+
+@keyframes nozzleTravel {
+  0%, 100% {
+    transform: translateX(0%);
+  }
+  50% {
+    transform: translateX(85%);
+  }
+}
+
+.animate-nozzle-travel {
+  animation: nozzleTravel 1.8s ease-in-out infinite;
+}
+
 .bg-engineering-grid {
   background-image:
     linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
@@ -56,7 +87,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-slide-up {
+  .animate-fade-slide-up,
+  .animate-shimmer-bar,
+  .animate-nozzle-travel {
     animation: none;
   }
 }
