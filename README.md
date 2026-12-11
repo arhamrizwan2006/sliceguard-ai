@@ -17,6 +17,7 @@
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#safety-guardrail"><strong>Safety Guardrail</strong></a> ·
   <a href="#benchmark"><strong>Benchmark</strong></a> ·
+  <a href="#screenshots"><strong>Screenshots</strong></a> ·
   <a href="#repository-tree"><strong>Repository Tree</strong></a> ·
   <a href="#local-setup"><strong>Local Setup</strong></a> ·
   <a href="#docs--deliverables"><strong>Docs &amp; Deliverables</strong></a>
@@ -119,7 +120,12 @@ SliceGuardAI/
 │   └── assets/
 │       ├── footer.svg
 │       ├── header.svg
-│       └── report-print.css
+│       ├── report-print.css
+│       └── screenshots/
+│           ├── auth.png
+│           ├── home-guardrail.png
+│           ├── home.png
+│           └── inspect.png
 ├── scripts/
 │   ├── eval-benchmark.ts
 │   └── eval-results.json
@@ -178,6 +184,20 @@ SliceGuardAI/
 
 ---
 
+## Application Screenshots
+
+Live UI previews captured directly from [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
+
+| Landing Hero & Safe PLA Preview (`/`) | Over-Temp 280 °C ABS Critical Guardrail (`/`) |
+|---|---|
+| ![SliceGuard AI Home Safe Preview](docs/assets/screenshots/home.png) | ![SliceGuard AI Over-Temp Guardrail Preview](docs/assets/screenshots/home-guardrail.png) |
+
+| Pre-Flight G-Code Dropzone & Inspector (`/inspect`) | Password Toggle & OTP Reset Auth (`/auth`) |
+|---|---|
+| ![SliceGuard AI Inspect Workspace](docs/assets/screenshots/inspect.png) | ![SliceGuard AI Auth Screen](docs/assets/screenshots/auth.png) |
+
+---
+
 ## Local Setup
 
 ```bash
@@ -219,7 +239,9 @@ A verified demo account (**`Zaid`**) is seeded in the Neon PostgreSQL database f
 |---|---|
 | **Name** | `Zaid` |
 | **Email** | `ffarhamff1234@gmail.com` |
+| **Password** | Provided in course submission notes *(not stored in repository or `.env.local`)* |
 | **Email Verified** | `true` |
+| **Pre-Loaded Sample Data** | `2` printer profiles & `2` pre-flight audits |
 
 Evaluators can sign in at [`/auth`](https://sliceguard-ai.vercel.app/auth) using the demo password provided in the course submission notes (not stored in this repository or `.env.local`), or register a new account via `/auth` with 6-digit email OTP verification (and reset forgotten passwords via the built-in OTP reset flow).
 
@@ -229,14 +251,14 @@ Evaluators can sign in at [`/auth`](https://sliceguard-ai.vercel.app/auth) using
 
 | Deliverable / Document | Contents |
 |---|---|
-| [SliceGuard_AI_Final_Report.pdf](SliceGuard_AI_Final_Report.pdf) | Publication-styled 8-chapter academic final project report (14-page A4 PDF) |
+| [SliceGuard_AI_Final_Report.pdf](SliceGuard_AI_Final_Report.pdf) | Publication-styled 9-chapter + Appendix A academic final project report (19-page A4 PDF) |
 | [SliceGuard_AI_Presentation.pptx](SliceGuard_AI_Presentation.pptx) | 12-slide executive widescreen (`16:9`) presentation deck with native benchmark chart |
 | [docs/design.md](docs/design.md) | User stories (`US-01`–`US-08`), architecture diagram, schema, and API route specification |
 | [docs/user-research.md](docs/user-research.md) | Stage 1 discovery interviews (`U-01`–`U-05`) and Stage 8 live usability walkthrough (`3m 27s` avg) |
 | [docs/ai-eval.md](docs/ai-eval.md) | 25-case live `gemini-3.5-flash-lite` benchmark metrics, confusion matrix, and boundary calibration analysis |
 | [docs/test-cases.md](docs/test-cases.md) | Full `TC-01`–`TC-15` verification matrix (`15/15 PASS`, verified `2026-12-11`) |
 | [docs/ai-usage-declaration.md](docs/ai-usage-declaration.md) | Factual AI tool inventory and signed academic integrity declaration |
-| [docs/final-report.md](docs/final-report.md) | Markdown source for the 8-chapter academic final report ([print stylesheet](docs/assets/report-print.css)) |
+| [docs/final-report.md](docs/final-report.md) | Markdown source for the 9-chapter + Appendix A academic final report ([print stylesheet](docs/assets/report-print.css)) |
 
 ---
 
