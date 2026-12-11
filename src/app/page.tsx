@@ -1,134 +1,897 @@
-import Link from "next/link";
-import { ArrowRight, Camera, FileUp, ShieldCheck, Thermometer, Wind, Zap } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+"use client";
 
-const FILAMENTS = ["PLA", "PETG", "ABS", "ASA", "TPU"] as const;
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Activity,
+  AlertOctagon,
+  ArrowRight,
+  BarChart3,
+  Camera,
+  CheckCircle2,
+  FileUp,
+  Flame,
+  Info,
+  Layers,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Thermometer,
+  Wind,
+  X,
+  Zap,
+} from "lucide-react";
+import { Navbar } from "@/components/Navbar";
+import { authClient } from "@/lib/auth-client";
+
+type FilamentKey = "PLA" | "PETG" | "ABS" | "ASA" | "TPU";
+
+interface FilamentSpec {
+  code: FilamentKey;
+  chemicalName: string;
+  category: string;
+  tagline: string;
+  nozzleTempC: string;
+  bedTempC: string;
+  coolingFanPct: string;
+  retractionAndSpeed: string;
+  applications: string[];
+  failureRisks: string[];
+  sliceGuardChecks: string[];
+}
+
+const FILAMENT_SPECS: Record<FilamentKey, FilamentSpec> = {
+  PLA: {
+    code: "PLA",
+    chemicalName: "Polylactic Acid",
+    category: "Standard Biopolymer",
+    tagline: "Crisp detail, low warp, easy prototyping",
+    nozzleTempC: "190–225 °C",
+    bedTempC: "50–65 °C",
+    coolingFanPct: "75–100% (0% on Layer 1)",
+    retractionAndSpeed:
+      "2400–6000 mm/min (40–100 mm/s) · Direct-drive 0.4–1.5 mm / Bowden 3.0–6.5 mm",
+    applications: [
+      "Architectural scale models, visual prototypes, and cosplay props",
+      "Jigs, desk organizers, enclosures, and classroom STEM parts",
+      "High-detail miniatures and steep overhang geometry",
+    ],
+    failureRisks: [
+      "0% fan on overhangs causes severe curling, sagging, and poor bridging",
+      "Hotend >230 °C triggers heat creep, stringing, and nozzle clogs",
+      "Bed >70 °C softens bottom layers and causes elephant's foot",
+    ],
+    sliceGuardChecks: [
+      "Verifies M106 part-cooling fan is active for overhangs",
+      "Flags hotend spikes above safe PLA & PTFE limits",
+      "Audits retraction length to catch Bowden vs. direct-drive mismatches",
+    ],
+  },
+  PETG: {
+    code: "PETG",
+    chemicalName: "Polyethylene Terephthalate Glycol",
+    category: "Tough Functional",
+    tagline: "Chemical resistance, impact strength, low shrinkage",
+    nozzleTempC: "225–250 °C",
+    bedTempC: "70–85 °C",
+    coolingFanPct: "20–50% (0% on Layer 1)",
+    retractionAndSpeed:
+      "1800–4800 mm/min (30–80 mm/s) · Direct-drive 0.8–2.0 mm / Bowden 4.0–7.0 mm",
+    applications: [
+      "Snap-fit brackets, robotics mounts, and mechanical linkages",
+      "Water-resistant containers, electronics housings, and printer upgrades",
+      "Functional shop fixtures needing higher toughness than PLA",
+    ],
+    failureRisks: [
+      "100% cooling fan severely weakens interlayer fusion and causes delamination",
+      "Bed <65 °C risks corner lifting; >90 °C risks PEI/glass surface tearing",
+      "Printing >245–250 °C on stock PTFE-lined hotends risks PTFE degradation",
+    ],
+    sliceGuardChecks: [
+      "Checks M106 fan ceiling to prevent brittle layer delamination",
+      "Enforces printer hotend_max_c against 245–260 °C PTFE limits",
+      "Flags under-retraction and excessive speed causing blobs/stringing",
+    ],
+  },
+  ABS: {
+    code: "ABS",
+    chemicalName: "Acrylonitrile Butadiene Styrene",
+    category: "High-Heat Engineering",
+    tagline: "Rigid, heat-tolerant, acetone-smoothable",
+    nozzleTempC: "235–265 °C",
+    bedTempC: "95–110 °C",
+    coolingFanPct: "0–20% (max 25% on short bridges)",
+    retractionAndSpeed:
+      "2400–5400 mm/min (40–90 mm/s) · Direct-drive 0.5–1.5 mm / Bowden 3.5–6.0 mm",
+    applications: [
+      "Voron / enclosed printer structural parts and stepper mounts",
+      "Automotive interior clips, heat-exposed brackets, and tool handles",
+      "Durable mechanical housings requiring >85 °C thermal deflection",
+    ],
+    failureRisks: [
+      "PLA 100% fan profile left on causes immediate warping and layer splitting",
+      "Bed <90 °C leads to rapid corner detachment on medium/large footprints",
+      "High hotend temps (>260 °C) damage non-all-metal PTFE-lined throats",
+    ],
+    sliceGuardChecks: [
+      "Flags >25% cooling fan carryover from PLA profiles immediately",
+      "Deterministic guardrail enforces hotend_max_c and bed_max_c ceilings",
+      "Checks G29 bed leveling and bed temp >= 95 °C for adhesion stability",
+    ],
+  },
+  ASA: {
+    code: "ASA",
+    chemicalName: "Acrylonitrile Styrene Acrylate",
+    category: "UV / Weather Resistant",
+    tagline: "Outdoor-grade strength with UV stability",
+    nozzleTempC: "240–270 °C",
+    bedTempC: "95–110 °C",
+    coolingFanPct: "0–25%",
+    retractionAndSpeed:
+      "2400–5400 mm/min (40–90 mm/s) · Direct-drive 0.5–1.5 mm / Bowden 3.5–6.0 mm",
+    applications: [
+      "Outdoor sensor enclosures, drone/UAV mounts, and solar brackets",
+      "Automotive exterior trim and UV-exposed garden/marine hardware",
+      "High-temp structural components replacing ABS with less yellowing",
+    ],
+    failureRisks: [
+      "Excessive fan cooling (>30%) causes interlayer cracking and warping",
+      "Running 255–270 °C on stock 245–260 °C PTFE hotends risks toxic off-gassing",
+      "Printing without enclosure/G29 on tall parts causes Z-seam splits",
+    ],
+    sliceGuardChecks: [
+      "Blocks thermal limit breaches above printer hotend_max_c / bed_max_c",
+      "Inspects cooling fan percentage and bed thermal floor (95 °C+)",
+      "Checks feedrate and Z-height stability across tall toolpaths",
+    ],
+  },
+  TPU: {
+    code: "TPU",
+    chemicalName: "Thermoplastic Polyurethane",
+    category: "Flexible Elastomer",
+    tagline: "Shock-absorbing, abrasion-resistant, flexible",
+    nozzleTempC: "210–240 °C",
+    bedTempC: "30–60 °C",
+    coolingFanPct: "30–70%",
+    retractionAndSpeed:
+      "900–2400 mm/min (15–40 mm/s) · Direct-drive 0.0–0.8 mm (avoid >2 mm)",
+    applications: [
+      "Vibration dampeners, drone bumpers, phone cases, and robot tires",
+      "Flexible gaskets, cable strain-relief boots, and protective sleeves",
+      "Impact-resistant wearable straps and soft-touch grips",
+    ],
+    failureRisks: [
+      "Bowden-style 5–6.5 mm retraction causes extruder tangling and filament kinking",
+      "Print speeds >3000 mm/min (>50 mm/s) trigger buckling and under-extrusion",
+      "Excessive nozzle heat (>245 °C) degrades elastomer and causes heavy oozing",
+    ],
+    sliceGuardChecks: [
+      "Flags retraction distances >1.5 mm that jam flexible filaments",
+      "Catches high-speed PLA/PETG feedrates (>2400 mm/min) left on TPU",
+      "Checks hotend and bed envelopes for clean extrusion flow",
+    ],
+  },
+};
+
+const FILAMENT_ORDER: FilamentKey[] = ["PLA", "PETG", "ABS", "ASA", "TPU"];
+
+interface HeroScenario {
+  id: "safe" | "critical";
+  tabLabel: string;
+  fileName: string;
+  printerLabel: string;
+  filament: FilamentKey;
+  riskScore: number;
+  riskLevel: "low" | "critical";
+  hotendC: number;
+  hotendMaxC: number;
+  bedC: number;
+  bedMaxC: number;
+  fanPct: number;
+  speedMmMin: number;
+  hasG29: boolean;
+  guardrailTriggered: boolean;
+  guardrailText: string;
+  fixTitle: string;
+  fixChange: string;
+}
+
+const HERO_SCENARIOS: Record<"safe" | "critical", HeroScenario> = {
+  safe: {
+    id: "safe",
+    tabLabel: "Safe PLA Benchy • Risk 8 / Low",
+    fileName: "3dbenchy_pla_0.2mm.gcode",
+    printerLabel: "Ender-3 V2 • 260 °C Hotend / 100 °C Bed Max",
+    filament: "PLA",
+    riskScore: 8,
+    riskLevel: "low",
+    hotendC: 210,
+    hotendMaxC: 260,
+    bedC: 60,
+    bedMaxC: 100,
+    fanPct: 100,
+    speedMmMin: 3600,
+    hasG29: true,
+    guardrailTriggered: false,
+    guardrailText: "Guardrail Clear • Within Hardware Thermal Limits",
+    fixTitle: "Optimal Pre-Flight Envelope",
+    fixChange: "All temps, 100% fan, and G29 probing match PLA baseline.",
+  },
+  critical: {
+    id: "critical",
+    tabLabel: "Over-Temp 280 °C ABS • Risk 94 / Critical",
+    fileName: "voron_bracket_abs_draft.gcode",
+    printerLabel: "Ender-3 V2 • 260 °C Hotend / 100 °C Bed Max",
+    filament: "ABS",
+    riskScore: 94,
+    riskLevel: "critical",
+    hotendC: 280,
+    hotendMaxC: 260,
+    bedC: 105,
+    bedMaxC: 100,
+    fanPct: 100,
+    speedMmMin: 4800,
+    hasG29: false,
+    guardrailTriggered: true,
+    guardrailText: "Guardrail Fired • 280 °C > 260 °C Max (Critical Override)",
+    fixTitle: "PTFE Thermal Breach + 100% Fan on ABS",
+    fixChange: "Hotend 280 °C → <=255 °C · Bed 105 °C → 100 °C · Fan 100% → 10%",
+  },
+};
 
 const STEPS = [
   {
     n: "1",
     title: "Upload your G-code",
-    text: "Drop a .gcode file. SliceGuard reads it in your browser — nothing is uploaded yet.",
+    text: "Drop a .gcode file. SliceGuard reads it in your browser — raw toolpaths never leave your device.",
   },
   {
     n: "2",
-    title: "See the telemetry",
-    text: "Temps, speeds, layers, fan, retractions and max height appear at once, as clear pills.",
+    title: "Inspect live telemetry",
+    text: "Temps, mm/min + mm/s speeds, layers, fan %, retractions, and G29 bed leveling appear immediately.",
   },
   {
     n: "3",
-    title: "Get the AI audit",
-    text: "AI checks the numbers against your filament and printer, then gives a risk score and slicer fixes.",
+    title: "Get hybrid AI + guardrail audit",
+    text: "Gemini evaluates material physics against your printer limits, backed by a deterministic thermal override.",
   },
 ] as const;
 
+const CARD_SURFACE =
+  "rounded-2xl border border-slate-200/80 bg-white/85 backdrop-blur-sm shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md";
+
 export default function HomePage() {
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const [scenarioKey, setScenarioKey] = useState<"safe" | "critical">("safe");
+  const [activeFilament, setActiveFilament] = useState<FilamentKey | null>(
+    null
+  );
+
+  const user = session?.user ?? null;
+  const scenario = HERO_SCENARIOS[scenarioKey];
+  const selectedSpec = activeFilament ? FILAMENT_SPECS[activeFilament] : null;
+
+  useEffect(() => {
+    if (!activeFilament) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setActiveFilament(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeFilament]);
+
+  const hotendFillPct = Math.min(
+    100,
+    Math.round((scenario.hotendC / scenario.hotendMaxC) * 100)
+  );
+  const bedFillPct = Math.min(
+    100,
+    Math.round((scenario.bedC / scenario.bedMaxC) * 100)
+  );
+
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-zinc-900">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#F7F8FA] text-slate-900">
+      {/* Ambient Background Layer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(circle_at_top_right,rgba(234,88,12,0.14),transparent_52%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.10),transparent_48%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="bg-engineering-grid pointer-events-none fixed inset-0 -z-0 opacity-75"
+      />
+
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 sm:px-6">
-        <section className="py-10 sm:py-16">
-          <p className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Pre-flight G-code failure inspection
-          </p>
-          <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
-            Catch the failed print <span className="text-orange-600">before</span> you print it.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-zinc-600 sm:text-lg">
-            SliceGuard AI is for FDM 3D-printer owners, makers and print farms.
-            Upload a G-code file, get an AI audit in seconds, and fix the slicer
-            settings that would have wasted filament and hours.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/inspect"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#DC2626] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-            >
-              Inspect a G-code file
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/auth"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/40 hover:shadow-sm"
-            >
-              Sign in / create account
-            </Link>
+
+      <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        {/* Hero Section */}
+        <section className="py-8 sm:py-12 lg:py-14">
+          <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
+            {/* Left Column */}
+            <div className="lg:col-span-7">
+              <p className="animate-fade-slide-up inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50/95 px-3.5 py-1 text-xs font-semibold text-orange-700 shadow-sm">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Pre-flight FDM G-code failure inspection
+              </p>
+
+              <h1 className="animate-fade-slide-up anim-delay-100 mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-5xl">
+                Catch the failed print{" "}
+                <span className="bg-gradient-to-r from-[#EA580C] to-[#DC2626] bg-clip-text text-transparent">
+                  before
+                </span>{" "}
+                you print it.
+              </h1>
+
+              <div
+                className={`animate-fade-slide-up anim-delay-200 mt-5 ${CARD_SURFACE} p-5`}
+              >
+                <p className="text-base leading-relaxed text-slate-700 sm:text-lg">
+                  SliceGuard AI inspects your sliced <code>.gcode</code> in
+                  seconds—pairing browser-extracted telemetry, saved printer
+                  thermal ceilings, and Gemini diagnostics so bad slicer
+                  carry-overs never waste filament or melt a PTFE hotend.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {[
+                    "Zero Raw G-Code Upload",
+                    "5 Filament Envelopes",
+                    "Deterministic Thermal Guardrail",
+                  ].map((chip) => (
+                    <span
+                      key={chip}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/90 px-3 py-1 text-xs font-semibold text-slate-700"
+                    >
+                      <Sparkles
+                        className="h-3 w-3 text-[#EA580C]"
+                        aria-hidden="true"
+                      />
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Session-Aware CTA Row */}
+              <div className="animate-fade-slide-up anim-delay-300 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <Link
+                  href="/inspect"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#DC2626] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  Inspect a G-code file
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+
+                {!sessionPending && user ? (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/50 hover:shadow-md"
+                    >
+                      <BarChart3
+                        className="h-4 w-4 text-[#EA580C]"
+                        aria-hidden="true"
+                      />
+                      Open Dashboard
+                    </Link>
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-800">
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      Signed in as {user.name || user.email}
+                    </span>
+                  </>
+                ) : (
+                  <Link
+                    href="/auth"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/50 hover:shadow-md"
+                  >
+                    Sign in / Create account
+                  </Link>
+                )}
+              </div>
+              <p className="animate-fade-slide-up anim-delay-400 mt-3 text-xs text-slate-500 sm:text-sm">
+                Works with Cura, PrusaSlicer, OrcaSlicer, Bambu Studio, and
+                Simplify3D G-code.
+              </p>
+            </div>
+
+            {/* Right Column: Interactive Live Pre-Flight Audit Preview */}
+            <div className="animate-fade-slide-up anim-delay-200 lg:col-span-5">
+              <aside
+                aria-label="Live pre-flight audit preview"
+                className="rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-md backdrop-blur-md transition-all duration-200 hover:border-orange-500/40 hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-white">
+                      <Activity className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Live Pre-Flight Audit Preview
+                      </p>
+                      <p className="text-xs font-medium text-slate-700">
+                        {scenario.printerLabel}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Scenario Toggle */}
+                <div
+                  role="tablist"
+                  aria-label="Audit preview scenarios"
+                  className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-slate-100/90 p-1.5 sm:grid-cols-2"
+                >
+                  {(["safe", "critical"] as const).map((key) => {
+                    const item = HERO_SCENARIOS[key];
+                    const active = scenarioKey === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setScenarioKey(key)}
+                        className={`rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition-all ${
+                          active
+                            ? key === "critical"
+                              ? "bg-red-600 text-white shadow-sm"
+                              : "bg-white text-slate-900 shadow-sm"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        {item.tabLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* File & Risk Score */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-xs font-semibold text-slate-800">
+                      {scenario.fileName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Filament: <strong>{scenario.filament}</strong>
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                      scenario.riskLevel === "critical"
+                        ? "border-red-200 bg-red-100 text-red-800"
+                        : "border-emerald-200 bg-emerald-100 text-emerald-800"
+                    }`}
+                  >
+                    {scenario.riskLevel === "critical" ? (
+                      <AlertOctagon className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    Risk {scenario.riskScore} / 100 ·{" "}
+                    {scenario.riskLevel === "critical" ? "Critical" : "Low"}
+                  </span>
+                </div>
+
+                {/* Animated Temperature Bars */}
+                <div className="mt-4 space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                  <div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-700">
+                        Hotend Commanded vs. Printer Limit
+                      </span>
+                      <span
+                        className={`font-mono font-bold ${
+                          scenario.hotendC > scenario.hotendMaxC
+                            ? "text-red-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        {scenario.hotendC} °C / {scenario.hotendMaxC} °C max
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          scenario.hotendC > scenario.hotendMaxC
+                            ? "bg-gradient-to-r from-[#EA580C] to-[#DC2626]"
+                            : "bg-emerald-500"
+                        }`}
+                        style={{ width: `${hotendFillPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-700">
+                        Bed Commanded vs. Printer Limit
+                      </span>
+                      <span
+                        className={`font-mono font-bold ${
+                          scenario.bedC > scenario.bedMaxC
+                            ? "text-red-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        {scenario.bedC} °C / {scenario.bedMaxC} °C max
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          scenario.bedC > scenario.bedMaxC
+                            ? "bg-gradient-to-r from-[#EA580C] to-[#DC2626]"
+                            : "bg-emerald-500"
+                        }`}
+                        style={{ width: `${bedFillPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Telemetry Pills */}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {[
+                    ["Hotend", `${scenario.hotendC} °C`],
+                    ["Bed", `${scenario.bedC} °C`],
+                    ["Fan", `${scenario.fanPct}%`],
+                    ["G29", scenario.hasG29 ? "Yes" : "Missing"],
+                    [
+                      "Speed",
+                      `${scenario.speedMmMin} mm/min (${Math.round(
+                        scenario.speedMmMin / 60
+                      )} mm/s)`,
+                    ],
+                  ].map(([k, v]) => (
+                    <span
+                      key={k}
+                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700"
+                    >
+                      <span className="font-semibold text-slate-500">{k}:</span>{" "}
+                      {v}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Guardrail Status Badge */}
+                <div
+                  className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                    scenario.guardrailTriggered
+                      ? "border-red-300 bg-red-50 text-red-900"
+                      : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  }`}
+                >
+                  {scenario.guardrailTriggered ? (
+                    <ShieldAlert
+                      className="h-4 w-4 shrink-0 animate-pulse text-red-600"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ShieldCheck
+                      className="h-4 w-4 shrink-0 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{scenario.guardrailText}</span>
+                </div>
+
+                <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+                  <p className="font-semibold text-slate-800">
+                    {scenario.fixTitle}
+                  </p>
+                  <p className="mt-0.5 text-slate-600">{scenario.fixChange}</p>
+                </div>
+              </aside>
+            </div>
           </div>
-          <p className="mt-3 text-sm text-zinc-500">
-            No print needed to try it. Your G-code is read in the browser first.
-          </p>
         </section>
 
-        <section aria-label="How it works" className="pb-10">
-          <h2 className="text-xl font-bold sm:text-2xl">How it works — 3 steps</h2>
+        {/* How It Works */}
+        <section aria-label="How it works" className="py-6 sm:py-8">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
+                How it works — 3 steps
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Fast client-side parsing paired with hardware-aware AI
+                diagnostics.
+              </p>
+            </div>
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {STEPS.map((s) => (
-              <article
-                key={s.n}
-                className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
-              >
+              <article key={s.n} className={`${CARD_SURFACE} p-5`}>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-sm font-bold text-white shadow-sm">
                   {s.n}
                 </span>
-                <h3 className="mt-3 font-semibold">{s.title}</h3>
-                <p className="mt-1 text-sm text-zinc-600">{s.text}</p>
+                <h3 className="mt-3 font-semibold text-slate-900">{s.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {s.text}
+                </p>
               </article>
             ))}
           </div>
         </section>
 
-        <section aria-label="What it checks" className="pb-10">
-          <h2 className="text-xl font-bold sm:text-2xl">What the audit checks</h2>
+        {/* What the Audit Checks */}
+        <section aria-label="What it checks" className="py-6 sm:py-8">
+          <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
+            What the audit checks
+          </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: Thermometer, title: "Thermal", text: "Hotend and bed temps vs. your filament." },
-              { icon: Zap, title: "Speed", text: "Print and travel speeds that cause ringing or skips." },
-              { icon: Wind, title: "Cooling", text: "Fan speeds for overhangs, bridges and warping." },
-              { icon: Camera, title: "Photo (optional)", text: "Add a failed-print photo for extra context." },
+              {
+                icon: Thermometer,
+                title: "Thermal",
+                text: "Hotend & bed temps vs. filament envelope and your printer's hard thermal ceilings.",
+              },
+              {
+                icon: Zap,
+                title: "Speed & Extrusion",
+                text: "Print/travel feedrates (mm/min & mm/s) and retraction lengths to prevent skips or jams.",
+              },
+              {
+                icon: Wind,
+                title: "Cooling & Leveling",
+                text: "M106 fan % for overhangs vs. warping materials, plus G29 auto bed leveling checks.",
+              },
+              {
+                icon: Camera,
+                title: "Photo Context (optional)",
+                text: "Attach a compressed failed-print or first-layer photo for multimodal Gemini analysis.",
+              },
             ].map(({ icon: Icon, title, text }) => (
-              <article
-                key={title}
-                className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
-              >
-                <Icon className="h-5 w-5 text-[#EA580C]" aria-hidden="true" />
-                <h3 className="mt-3 font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-zinc-600">{text}</p>
+              <article key={title} className={`${CARD_SURFACE} p-5`}>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3 font-semibold text-slate-900">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {text}
+                </p>
               </article>
             ))}
           </div>
         </section>
 
-        <section aria-label="Supported filaments" className="pb-12">
-          <h2 className="text-xl font-bold sm:text-2xl">Supported filaments</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {FILAMENTS.map((f) => (
-              <span
-                key={f}
-                className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/50 hover:text-orange-800 hover:shadow-sm"
-              >
-                {f}
+        {/* Interactive Supported Filaments */}
+        <section
+          aria-label="Supported filaments"
+          className="py-6 pb-14 sm:py-8 sm:pb-16"
+        >
+          <div className={`${CARD_SURFACE} p-6 sm:p-7`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
+                  Supported filaments
+                </h2>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+                  <Info
+                    className="h-4 w-4 shrink-0 text-[#EA580C]"
+                    aria-hidden="true"
+                  />
+                  Click any filament for full material specs, applications &amp;
+                  slicer tips
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800">
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />5 Material
+                Profiles
               </span>
-            ))}
-          </div>
-          <p className="mt-4 flex items-center gap-2 text-sm text-zinc-600">
-            <FileUp className="h-4 w-4 text-orange-600" aria-hidden="true" />
-            Works with Cura, PrusaSlicer, OrcaSlicer, Bambu Studio and Simplify3D G-code.
-          </p>
-          <div className="mt-6">
-            <Link
-              href="/inspect"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-6 py-3 text-sm font-semibold text-white hover:bg-zinc-700"
-            >
-              Start an inspection
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {FILAMENT_ORDER.map((key) => {
+                const spec = FILAMENT_SPECS[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setActiveFilament(key)}
+                    className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/75 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/50 hover:bg-orange-50/60 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#EA580C]/40"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-base font-extrabold text-slate-900 group-hover:text-[#EA580C]">
+                          {spec.code}
+                        </span>
+                        <Flame
+                          className="h-4 w-4 text-orange-500 opacity-75 transition-opacity group-hover:opacity-100"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-1 text-xs font-semibold text-slate-700">
+                        {spec.chemicalName}
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Nozzle {spec.nozzleTempC} · Bed {spec.bedTempC}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C]">
+                      View specs
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
+              <p className="flex items-center gap-2 text-sm text-slate-600">
+                <FileUp
+                  className="h-4 w-4 shrink-0 text-[#EA580C]"
+                  aria-hidden="true"
+                />
+                Ready to test your sliced G-code? Pre-flight audits run in
+                seconds.
+              </p>
+              <Link
+                href="/inspect"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-md"
+              >
+                Start an inspection
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </section>
       </main>
-      <footer className="border-t border-zinc-200 bg-white py-6 text-center text-sm text-zinc-500">
+
+      <footer className="relative z-10 border-t border-slate-200/80 bg-white/80 py-6 text-center text-sm text-slate-500 backdrop-blur-sm">
         SliceGuard AI — check before you print.
       </footer>
+
+      {/* Filament Specification Modal */}
+      {selectedSpec && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="filament-modal-title"
+          onClick={() => setActiveFilament(null)}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-xs sm:items-center sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] px-2.5 py-1 text-sm font-extrabold text-white">
+                    {selectedSpec.code}
+                  </span>
+                  <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800">
+                    {selectedSpec.category}
+                  </span>
+                </div>
+                <h3
+                  id="filament-modal-title"
+                  className="mt-2 text-lg font-bold text-slate-950"
+                >
+                  {selectedSpec.chemicalName} — {selectedSpec.category}
+                </h3>
+                <p className="text-sm text-slate-600">{selectedSpec.tagline}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveFilament(null)}
+                aria-label="Close material specs"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Recommended Slicer Envelope */}
+            <section className="mt-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Recommended Slicer Envelope
+              </h4>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                  <span className="block font-medium text-slate-500">
+                    Nozzle Temp
+                  </span>
+                  <span className="mt-0.5 block text-sm font-bold text-slate-900">
+                    {selectedSpec.nozzleTempC}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                  <span className="block font-medium text-slate-500">
+                    Bed Temp
+                  </span>
+                  <span className="mt-0.5 block text-sm font-bold text-slate-900">
+                    {selectedSpec.bedTempC}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                  <span className="block font-medium text-slate-500">
+                    Cooling Fan
+                  </span>
+                  <span className="mt-0.5 block text-sm font-bold text-slate-900">
+                    {selectedSpec.coolingFanPct}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <span className="block font-medium text-slate-500">
+                  Speed &amp; Retraction Guidance
+                </span>
+                <span className="mt-0.5 block font-semibold text-slate-800">
+                  {selectedSpec.retractionAndSpeed}
+                </span>
+              </div>
+            </section>
+
+            {/* Ideal Applications */}
+            <section className="mt-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Ideal Applications &amp; Use Cases
+              </h4>
+              <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+                {selectedSpec.applications.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Common Failure Risks & SliceGuard Checks */}
+            <section className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-red-200/80 bg-red-50/60 p-3.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-red-800">
+                  Common Failure Risks
+                </h4>
+                <ul className="mt-2 space-y-1.5 text-xs text-red-950">
+                  {selectedSpec.failureRisks.map((risk) => (
+                    <li key={risk}>• {risk}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl border border-orange-200/80 bg-orange-50/70 p-3.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-orange-900">
+                  What SliceGuard Checks
+                </h4>
+                <ul className="mt-2 space-y-1.5 text-xs text-orange-950">
+                  {selectedSpec.sliceGuardChecks.map((check) => (
+                    <li key={check}>• {check}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+              <button
+                type="button"
+                onClick={() => setActiveFilament(null)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Close
+              </button>
+              <Link
+                href={`/inspect?filament=${selectedSpec.code}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#DC2626] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-95"
+              >
+                Inspect a {selectedSpec.code} G-code file →
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

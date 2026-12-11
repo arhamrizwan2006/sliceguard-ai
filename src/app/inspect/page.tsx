@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Loader2, Printer as PrinterIcon, Upload, X } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { parseGcodeText } from "@/lib/gcode-parser";
@@ -126,10 +127,23 @@ function riskBadge(level: string, score: number) {
   );
 }
 
-export default function InspectPage() {
+function parseFilamentParam(raw: string | null): FilamentType | null {
+  if (!raw) return null;
+  const upper = raw.trim().toUpperCase();
+  return (FILAMENTS as readonly string[]).includes(upper)
+    ? (upper as FilamentType)
+    : null;
+}
+
+function InspectPageInner() {
+  const searchParams = useSearchParams();
+  const filamentFromUrl = parseFilamentParam(searchParams.get("filament"));
+
   const [fileName, setFileName] = useState("");
   const [telemetry, setTelemetry] = useState<GcodeTelemetry | null>(null);
-  const [filament, setFilament] = useState<FilamentType>("PLA");
+  const [filament, setFilament] = useState<FilamentType>(
+    filamentFromUrl ?? "PLA"
+  );
   const [printers, setPrinters] = useState<Printer[]>([]);
   const [printersLoaded, setPrintersLoaded] = useState(false);
   const [printerId, setPrinterId] = useState("");
@@ -146,6 +160,12 @@ export default function InspectPage() {
   const [feedbackSaving, setFeedbackSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (filamentFromUrl) {
+      setFilament(filamentFromUrl);
+    }
+  }, [filamentFromUrl]);
 
   useEffect(() => {
     fetch("/api/printers")
@@ -566,5 +586,22 @@ export default function InspectPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function InspectPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F7F8FA] text-zinc-900">
+          <Navbar />
+          <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-zinc-600">
+            Loading inspector…
+          </div>
+        </div>
+      }
+    >
+      <InspectPageInner />
+    </Suspense>
   );
 }
