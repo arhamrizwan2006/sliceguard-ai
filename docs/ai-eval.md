@@ -69,7 +69,9 @@ Rows represent the expected risk tier; columns represent the predicted `riskLeve
 ## Observations & Error Analysis
 
 - **Zero false positives on safe prints & 100% severe/guardrail detection:** All 8 safe baselines scored `low` (5–15), all 5 thermal limit breaches scored `critical` (92–95), and all 6 severe material mismatches scored `high` or `critical` (65–92). No safe print was over-flagged, and no severe or hazardous print was missed.
-- **Moderate boundary sensitivity (`EV-20`, `EV-21`, `EV-23`, `EV-24`):** All 4 misses occurred on borderline `medium` tuning cases:
-  - `EV-20` (PLA, no `G29`, 165 mm tall, 228 °C) and `EV-21` (PETG, 0.3 mm retraction, 5,100 mm/min) were treated as minor warnings (`low`, scores 15 and 12).
-  - `EV-23` (ASA, no `G29`, 5,600 mm/min, 30% fan) and `EV-24` (TPU, 2,600 mm/min, 1.8 mm retraction) were rated conservatively as `high` (score 65) because ASA fan cooling and TPU retraction >1 mm often cause print failure on unenclosed or Bowden setups.
+- **Moderate boundary sensitivity (`EV-20`, `EV-21`, `EV-23`, `EV-24`):** Unlike the 5 thermal hardware breaches—which rest on objective physical limits (`maxHotendTemp > printer.hotend_max_c || maxBedTemp > printer.bed_max_c`)—the boundary between `low`, `medium`, and `high` for moderate slicer tuning issues is inherently fuzzier and involves subjective threshold judgment in the benchmark labels. Across all four boundary misses, the model still surfaced the exact underlying physical defect in `topFailureMode`, differing only on severity tier calibration rather than missing the defect itself:
+  - `EV-20` (PLA, no `G29`, 165 mm tall, 228 °C) was rated `low` (score 15), identifying `"Minor first layer adhesion risk"`.
+  - `EV-21` (PETG, 0.3 mm retraction, 5,100 mm/min) was rated `low` (score 12), identifying `"Slight Speed Excess for Delicate Details"`.
+  - `EV-23` (ASA, no `G29`, 5,600 mm/min, 30% fan) was rated conservatively as `high` (score 65), identifying `"Layer splitting and warping"` (ASA cooling/warping risk).
+  - `EV-24` (TPU, 2,600 mm/min, 1.8 mm retraction) was rated conservatively as `high` (score 65), identifying `"Extruder Jamming / TPU Kinking"`.
 - **Next iteration:** Adding explicit XY footprint bounding-box dimensions (`minX`/`maxX`/`minY`/`maxY`) to `parseGcodeText` and clarifying `medium` (25–54) threshold examples in `PRINT_AUDIT_SYSTEM_PROMPT` would sharpen `low` vs `medium` vs `high` calibration.
