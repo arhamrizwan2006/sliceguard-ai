@@ -1,7 +1,6 @@
 # SliceGuard AI
 
 **Live app:** https://sliceguard-ai.vercel.app
-_(Placeholder — replace with your real Vercel deployment URL after you deploy.)_
 
 Pre-flight FDM 3D-print inspection. Upload a G-code file, get an AI audit
 in seconds, and fix the slicer settings that would have wasted filament
@@ -56,8 +55,9 @@ and hours — before you print.
 
 See `docs/design.md` for user stories, the architecture diagram, the
 Neon schema, and the API route table. See `docs/ai-eval.md` for the
-25-case v1 vs v2 prompt evaluation (v1 60%, v2 92%). See
-`docs/test-cases.md` for TC-01–TC-15.
+25-case live benchmark on `gemini-3.5-flash-lite` (84.0% overall tier
+accuracy, 100.0% deterministic guardrail accuracy, 1,795 ms avg latency).
+See `docs/test-cases.md` for TC-01–TC-15.
 
 ## API routes
 
@@ -110,21 +110,34 @@ Note: `recharts` is used by the dashboard. If it is not yet in
 `npm install --no-save recharts` for the type check only, and do not
 commit `package.json` / `package-lock.json` for that install.
 
-## Test account
+## Demo & test accounts
 
-Use this account **only for local / course testing**. Create it via
-`/auth` (sign up), then verify the OTP sent to the email.
+### Seeded demo account (live deployment)
+
+A verified demo account (`Zaid`) is seeded in the Neon database for
+evaluators testing [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
+
+| Field | Value |
+|---|---|
+| Name | `Zaid` |
+| Email | `ffarhamff1234@gmail.com` |
+| Email verified | `true` |
+
+Evaluators can sign in at `/auth` using the demo password provided in
+the course submission notes (not stored in this repository or
+`.env.local`), or create a fresh account via `/auth` with email OTP
+verification.
+
+### Local test account
+
+For local testing, you can also sign up via `/auth` and verify the
+6-digit OTP logged in the dev console (when `GMAIL_USER` is unset):
 
 | Field | Value |
 |---|---|
 | Name | Test User |
 | Email | `test@sliceguard.local` |
 | Password | `Test1234!` |
-
-Change the password before any real deployment, and do not reuse it
-anywhere else. If the test account does not exist yet, sign up with
-these details on your local run — the app does not ship with a
-pre-made account in the database.
 
 ## Project structure
 

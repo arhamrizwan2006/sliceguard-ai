@@ -105,10 +105,10 @@ export default function DashboardPage() {
                 {stats.riskDistribution.length === 0 ? (
                   <p className="mt-2 text-sm text-zinc-600">No data yet.</p>
                 ) : (
-                  <div className="h-64 w-full">
+                  <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={stats.riskDistribution} dataKey="count" nameKey="level" outerRadius={90} label>
+                      <PieChart margin={{ top: 20, right: 16, bottom: 8, left: 16 }}>
+                        <Pie data={stats.riskDistribution} dataKey="count" nameKey="level" outerRadius={80} label>
                           {stats.riskDistribution.map((_, i) => (
                             <Cell key={`risk-${i}`} fill={COLORS[i % COLORS.length]} />
                           ))}

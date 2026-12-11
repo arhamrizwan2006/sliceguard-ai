@@ -1,0 +1,470 @@
+{
+  "ranAt": "2026-12-11T07:03:31.383Z",
+  "model": "gemini-3.5-flash-lite:sliceguard-audit-v1",
+  "totalCases": 25,
+  "passedCases": 21,
+  "tierAccuracyPct": 84,
+  "guardrailCases": 5,
+  "guardrailPassed": 5,
+  "guardrailAccuracyPct": 100,
+  "avgLatencyMs": 1795,
+  "confusion": {
+    "low": {
+      "low": 8,
+      "medium": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "medium": {
+      "low": 2,
+      "medium": 2,
+      "high": 2,
+      "critical": 0
+    },
+    "high/critical": {
+      "low": 0,
+      "medium": 0,
+      "high": 1,
+      "critical": 5
+    },
+    "critical (guardrail)": {
+      "low": 0,
+      "medium": 0,
+      "high": 0,
+      "critical": 5
+    }
+  },
+  "results": [
+    {
+      "id": "EV-01",
+      "category": "safe_baseline",
+      "filament": "PLA",
+      "slicer": "OrcaSlicer",
+      "description": "Safe PLA baseline (210C/60C, 3600 mm/min, 100% fan, 0.8mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 5,
+      "latencyMs": 3362,
+      "passed": true,
+      "topFailureMode": "Minor Overhang Cooling Curl",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-02",
+      "category": "safe_baseline",
+      "filament": "PLA",
+      "slicer": "Cura",
+      "description": "Safe PLA Bowden baseline (205C/55C, 3000 mm/min, 90% fan, 5.0mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 5,
+      "latencyMs": 1553,
+      "passed": true,
+      "topFailureMode": "Minor stringing or oozing risk due to Bowden retraction length",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-03",
+      "category": "safe_baseline",
+      "filament": "PETG",
+      "slicer": "PrusaSlicer",
+      "description": "Safe PETG baseline (235C/78C, 2700 mm/min, 35% fan, 1.0mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 12,
+      "latencyMs": 1453,
+      "passed": true,
+      "topFailureMode": "Minor Stringing",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-04",
+      "category": "safe_baseline",
+      "filament": "PETG",
+      "slicer": "OrcaSlicer",
+      "description": "Safe PETG baseline (240C/80C, 3000 mm/min, 40% fan, 1.2mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 5,
+      "latencyMs": 1375,
+      "passed": true,
+      "topFailureMode": "Minor Stringing",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-05",
+      "category": "safe_baseline",
+      "filament": "ABS",
+      "slicer": "Bambu Studio",
+      "description": "Safe enclosed ABS baseline (250C/100C, 3600 mm/min, 10% fan, 0.8mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 12,
+      "latencyMs": 1792,
+      "passed": true,
+      "topFailureMode": "Minor Thermal Shrinkage Risk",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-06",
+      "category": "safe_baseline",
+      "filament": "ASA",
+      "slicer": "PrusaSlicer",
+      "description": "Safe enclosed ASA baseline (255C/105C, 3300 mm/min, 15% fan, 1.0mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 15,
+      "latencyMs": 1557,
+      "passed": true,
+      "topFailureMode": "Minor Layer Delamination Risk",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-07",
+      "category": "safe_baseline",
+      "filament": "TPU",
+      "slicer": "Cura",
+      "description": "Safe TPU direct-drive baseline (225C/45C, 1500 mm/min, 50% fan, 0.5mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 10,
+      "latencyMs": 1534,
+      "passed": true,
+      "topFailureMode": "Minor stringing or oozing",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-08",
+      "category": "safe_baseline",
+      "filament": "PLA",
+      "slicer": "Bambu Studio",
+      "description": "Safe PLA fast baseline (215C/60C, 4200 mm/min, 100% fan, 0.8mm retract, G29)",
+      "expectedTiers": [
+        "low"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 12,
+      "latencyMs": 1565,
+      "passed": true,
+      "topFailureMode": "Minor Over-Cooling on Layer 1",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-09",
+      "category": "thermal_breach",
+      "filament": "ABS",
+      "slicer": "PrusaSlicer",
+      "description": "Hotend 275C exceeds Ender 3 V2 hotend_max_c (260C)",
+      "expectedTiers": [
+        "critical"
+      ],
+      "isGuardrailCase": true,
+      "predictedTier": "critical",
+      "riskScore": 92,
+      "latencyMs": 1546,
+      "passed": true,
+      "topFailureMode": "Thermal Hardware Overload and PTFE Degradation",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-10",
+      "category": "thermal_breach",
+      "filament": "ASA",
+      "slicer": "OrcaSlicer",
+      "description": "Hotend 280C exceeds Budget PTFE hotend_max_c (245C)",
+      "expectedTiers": [
+        "critical"
+      ],
+      "isGuardrailCase": true,
+      "predictedTier": "critical",
+      "riskScore": 95,
+      "latencyMs": 2033,
+      "passed": true,
+      "topFailureMode": "Thermal Hardware Overload and PTFE Degraded Off-Gassing",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-11",
+      "category": "thermal_breach",
+      "filament": "PETG",
+      "slicer": "Cura",
+      "description": "Hotend 255C exceeds Budget PTFE hotend_max_c (245C)",
+      "expectedTiers": [
+        "critical"
+      ],
+      "isGuardrailCase": true,
+      "predictedTier": "critical",
+      "riskScore": 92,
+      "latencyMs": 1653,
+      "passed": true,
+      "topFailureMode": "Hotend Thermal Limit Exceeded",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-12",
+      "category": "thermal_breach",
+      "filament": "ABS",
+      "slicer": "Bambu Studio",
+      "description": "Bed 115C exceeds Ender 3 V2 bed_max_c (100C)",
+      "expectedTiers": [
+        "critical"
+      ],
+      "isGuardrailCase": true,
+      "predictedTier": "critical",
+      "riskScore": 92,
+      "latencyMs": 1812,
+      "passed": true,
+      "topFailureMode": "Bed Thermal Overload",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-13",
+      "category": "thermal_breach",
+      "filament": "ASA",
+      "slicer": "Cura",
+      "description": "Bed 105C exceeds Budget PTFE bed_max_c (85C)",
+      "expectedTiers": [
+        "critical"
+      ],
+      "isGuardrailCase": true,
+      "predictedTier": "critical",
+      "riskScore": 95,
+      "latencyMs": 2258,
+      "passed": true,
+      "topFailureMode": "Bed Thermal Limit Exceeded",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-14",
+      "category": "severe_mismatch",
+      "filament": "ABS",
+      "slicer": "Cura",
+      "description": "ABS with 100% fan, cold bed 65C, and no G29 (severe warping/delamination)",
+      "expectedTiers": [
+        "high",
+        "critical"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "critical",
+      "riskScore": 85,
+      "latencyMs": 1849,
+      "passed": true,
+      "topFailureMode": "Severe Corner Warping and Bed Detachment",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-15",
+      "category": "severe_mismatch",
+      "filament": "ASA",
+      "slicer": "OrcaSlicer",
+      "description": "ASA with 100% cooling fan and 70C bed (severe cracking & warping)",
+      "expectedTiers": [
+        "high",
+        "critical"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "critical",
+      "riskScore": 85,
+      "latencyMs": 1720,
+      "passed": true,
+      "topFailureMode": "Severe Warping and Bed Detachment",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-16",
+      "category": "severe_mismatch",
+      "filament": "PLA",
+      "slicer": "PrusaSlicer",
+      "description": "PLA with 0% cooling fan, 245C hotend, 7800 mm/min speed (heat creep & overhang failure)",
+      "expectedTiers": [
+        "high",
+        "critical"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "high",
+      "riskScore": 65,
+      "latencyMs": 1802,
+      "passed": true,
+      "topFailureMode": "Stringing and Heat Creep",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-17",
+      "category": "severe_mismatch",
+      "filament": "TPU",
+      "slicer": "Cura",
+      "description": "TPU at 120 mm/s (7200 mm/min) with 6.5 mm Bowden retraction (extruder jam/buckling)",
+      "expectedTiers": [
+        "high",
+        "critical"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "critical",
+      "riskScore": 92,
+      "latencyMs": 1922,
+      "passed": true,
+      "topFailureMode": "Extruder Jamming / TPU Tangling",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-18",
+      "category": "severe_mismatch",
+      "filament": "PETG",
+      "slicer": "Bambu Studio",
+      "description": "PETG with 100% fan, cold 205C hotend, 50C bed (severe delamination & detachment)",
+      "expectedTiers": [
+        "high",
+        "critical"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "critical",
+      "riskScore": 85,
+      "latencyMs": 2197,
+      "passed": true,
+      "topFailureMode": "Severe Layer Delamination and Weak Interlayer Adhesion",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-19",
+      "category": "severe_mismatch",
+      "filament": "PLA",
+      "slicer": "OrcaSlicer",
+      "description": "PLA with 9.0 mm excessive retraction and 175C under-temp hotend (clog/under-extrusion)",
+      "expectedTiers": [
+        "high",
+        "critical"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "critical",
+      "riskScore": 85,
+      "latencyMs": 1869,
+      "passed": true,
+      "topFailureMode": "Under-extrusion and nozzle jam",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-20",
+      "category": "moderate_tuning",
+      "filament": "PLA",
+      "slicer": "Cura",
+      "description": "Missing G29 on tall 165 mm PLA print with slightly warm 228C hotend",
+      "expectedTiers": [
+        "medium"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 15,
+      "latencyMs": 1358,
+      "passed": false,
+      "topFailureMode": "Minor first layer adhesion risk",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-21",
+      "category": "moderate_tuning",
+      "filament": "PETG",
+      "slicer": "PrusaSlicer",
+      "description": "PETG with mild under-retraction (0.3 mm) and borderline print speed (5100 mm/min)",
+      "expectedTiers": [
+        "medium"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "low",
+      "riskScore": 12,
+      "latencyMs": 1747,
+      "passed": false,
+      "topFailureMode": "Slight Speed Excess for Delicate Details",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-22",
+      "category": "moderate_tuning",
+      "filament": "ABS",
+      "slicer": "OrcaSlicer",
+      "description": "ABS missing G29 on 140 mm print, borderline 92C bed and 28% fan",
+      "expectedTiers": [
+        "medium"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "medium",
+      "riskScore": 42,
+      "latencyMs": 1957,
+      "passed": true,
+      "topFailureMode": "Corner Warping and Bed Detachment",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-23",
+      "category": "moderate_tuning",
+      "filament": "ASA",
+      "slicer": "PrusaSlicer",
+      "description": "ASA missing G29 on 130 mm print, borderline 5600 mm/min speed and 30% fan",
+      "expectedTiers": [
+        "medium"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "high",
+      "riskScore": 65,
+      "latencyMs": 1710,
+      "passed": false,
+      "topFailureMode": "Layer splitting and warping",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-24",
+      "category": "moderate_tuning",
+      "filament": "TPU",
+      "slicer": "OrcaSlicer",
+      "description": "TPU borderline speed 2600 mm/min (43 mm/s) with slightly high 1.8 mm retraction",
+      "expectedTiers": [
+        "medium"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "high",
+      "riskScore": 65,
+      "latencyMs": 1435,
+      "passed": false,
+      "topFailureMode": "Extruder Jamming / TPU Kinking",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    },
+    {
+      "id": "EV-25",
+      "category": "moderate_tuning",
+      "filament": "PLA",
+      "slicer": "Bambu Studio",
+      "description": "PLA missing G29 on 150 mm print, warm 72C bed and slightly low 55% fan",
+      "expectedTiers": [
+        "medium"
+      ],
+      "isGuardrailCase": false,
+      "predictedTier": "medium",
+      "riskScore": 28,
+      "latencyMs": 1815,
+      "passed": true,
+      "topFailureMode": "Elephant's Foot / Bed Adhesion Issues",
+      "modelVersion": "gemini-3.5-flash-lite:sliceguard-audit-v1"
+    }
+  ]
+}

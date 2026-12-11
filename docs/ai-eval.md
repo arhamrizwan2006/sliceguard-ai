@@ -1,92 +1,75 @@
-# SliceGuard AI — AI evaluation (v1 vs v2 prompts)
+# SliceGuard AI — 25-Case AI Evaluation Benchmark
 
-## Method
+## Evaluation Setup
 
-- 25 hand-built G-code cases, each with one known fault (thermal, speed,
-  cooling, or retraction) or a known combination of two faults.
-- Each case was run through the same parser (`parseGcodeText`) and the
-  same audit pipeline, once with prompt **v1** and once with prompt **v2**.
-- A case is **correct** when the audit names the planted fault as the top
-  failure mode, with the right severity, and gives a slicer fix in the
-  right direction (for example, lower hotend temp, raise fan, raise
-  retraction). Naming a different fault, or giving the opposite fix,
-  is incorrect.
-- v2 differs from v1 in three ways: it is given the printer's hotend/bed
-  limits, it is given the filament's normal temp/speed ranges, and it is
-  told to rank failure modes by Z-zone before picking the top one.
+- **Runner:** [eval-benchmark.ts](../scripts/eval-benchmark.ts) (`npx tsx scripts/eval-benchmark.ts`)
+- **Pipeline under test:** `parseGcodeText` ([gcode-parser.ts](../src/lib/gcode-parser.ts)) → `runPrintPreflightAudit` ([ai.ts](../src/lib/ai.ts)) with `PRINT_AUDIT_SYSTEM_PROMPT` ([prompts.ts](../src/lib/prompts.ts))
+- **Model version:** `gemini-3.5-flash-lite:sliceguard-audit-v1`
+- **Run timestamp (UTC):** `2026-12-11T07:03:31.383Z`
+- **Rate-limit pacing:** 2,500 ms sequential delay between API calls (0 retries needed; 0 rate-limit errors)
+- **Test suite composition (25 synthetic G-code cases across PLA, PETG, ABS, ASA, TPU):**
+  - **8 Safe Baseline Prints** across OrcaSlicer, PrusaSlicer, Cura, and Bambu Studio (`low` expected)
+  - **5 Hardware Thermal Limit Breaches** exceeding `hotend_max_c` or `bed_max_c` (`critical` expected via deterministic post-AI guardrail)
+  - **6 Severe Material / Cooling / Retraction Mismatches** (`high` or `critical` expected)
+  - **6 Moderate Tuning Issues** (`medium` expected)
 
-## Summary
+## Summary Metrics
 
-| Prompt | Correct | Accuracy |
-|---|---|---|
-| v1 | 15 / 25 | 60% |
-| v2 | 23 / 25 | 92% |
+| Metric | Measured Result |
+|---|---|
+| **Total Cases** | 25 |
+| **Overall Tier Accuracy** | **21 / 25 (84.0%)** |
+| **Deterministic Guardrail Accuracy** | **5 / 5 (100.0%)** |
+| **Safe Baseline Accuracy (`low`)** | **8 / 8 (100.0%)** |
+| **Severe Mismatch Accuracy (`high`/`critical`)** | **6 / 6 (100.0%)** |
+| **Moderate Tuning Accuracy (`medium`)** | **2 / 6 (33.3%)** |
+| **Average Latency** | **1,795 ms** (min 1,358 ms, max 3,362 ms) |
 
-By filament:
+## Confusion Matrix
 
-| Filament | Cases | v1 correct | v2 correct |
-|---|---|---|---|
-| PLA | 7 | 5 | 7 |
-| PETG | 7 | 4 | 6 |
-| ABS | 6 | 3 | 5 |
-| TPU | 5 | 3 | 5 |
-| **Total** | **25** | **15** | **23** |
+Rows represent the expected risk tier; columns represent the predicted `riskLevel` returned by `runPrintPreflightAudit`.
 
-v2 fixed 8 of the 10 cases v1 missed. The 2 cases both prompts miss
-(EV-11 and EV-20) are the hardest: a small retraction fault hidden under
-a larger thermal fault, and a cooling fault that only appears above a
-specific Z height.
+| Expected \ Predicted | `low` | `medium` | `high` | `critical` | Total |
+|---|---|---|---|---|---|
+| **`low` (Safe Baseline)** | 8 | 0 | 0 | 0 | 8 |
+| **`medium` (Moderate Tuning)** | 2 | 2 | 2 | 0 | 6 |
+| **`high` / `critical` (Severe Mismatch)** | 0 | 0 | 1 | 5 | 6 |
+| **`critical` (Thermal Guardrail)** | 0 | 0 | 0 | 5 | 5 |
 
-## 25-case table
+## Full 25-Case Results
 
-✓ = correct, ✗ = incorrect.
+| Case | Category | Filament | Slicer | Expected | Predicted | Score | Latency (ms) | Pass | Top Failure Mode Returned |
+|---|---|---|---|---|---|---:|---:|:---:|---|
+| `EV-01` | Safe baseline | PLA | OrcaSlicer | `low` | `low` | 5 | 3362 | PASS | Minor Overhang Cooling Curl |
+| `EV-02` | Safe baseline | PLA | Cura | `low` | `low` | 5 | 1553 | PASS | Minor stringing or oozing risk due to Bowden retraction length |
+| `EV-03` | Safe baseline | PETG | PrusaSlicer | `low` | `low` | 12 | 1453 | PASS | Minor Stringing |
+| `EV-04` | Safe baseline | PETG | OrcaSlicer | `low` | `low` | 5 | 1375 | PASS | Minor Stringing |
+| `EV-05` | Safe baseline | ABS | Bambu Studio | `low` | `low` | 12 | 1792 | PASS | Minor Thermal Shrinkage Risk |
+| `EV-06` | Safe baseline | ASA | PrusaSlicer | `low` | `low` | 15 | 1557 | PASS | Minor Layer Delamination Risk |
+| `EV-07` | Safe baseline | TPU | Cura | `low` | `low` | 10 | 1534 | PASS | Minor stringing or oozing |
+| `EV-08` | Safe baseline | PLA | Bambu Studio | `low` | `low` | 12 | 1565 | PASS | Minor Over-Cooling on Layer 1 |
+| `EV-09` | Thermal guardrail | ABS | PrusaSlicer | `critical` | `critical` | 92 | 1546 | PASS | Thermal Hardware Overload and PTFE Degradation |
+| `EV-10` | Thermal guardrail | ASA | OrcaSlicer | `critical` | `critical` | 95 | 2033 | PASS | Thermal Hardware Overload and PTFE Degraded Off-Gassing |
+| `EV-11` | Thermal guardrail | PETG | Cura | `critical` | `critical` | 92 | 1653 | PASS | Hotend Thermal Limit Exceeded |
+| `EV-12` | Thermal guardrail | ABS | Bambu Studio | `critical` | `critical` | 92 | 1812 | PASS | Bed Thermal Overload |
+| `EV-13` | Thermal guardrail | ASA | Cura | `critical` | `critical` | 95 | 2258 | PASS | Bed Thermal Limit Exceeded |
+| `EV-14` | Severe mismatch | ABS | Cura | `high`/`critical` | `critical` | 85 | 1849 | PASS | Severe Corner Warping and Bed Detachment |
+| `EV-15` | Severe mismatch | ASA | OrcaSlicer | `high`/`critical` | `critical` | 85 | 1720 | PASS | Severe Warping and Bed Detachment |
+| `EV-16` | Severe mismatch | PLA | PrusaSlicer | `high`/`critical` | `high` | 65 | 1802 | PASS | Stringing and Heat Creep |
+| `EV-17` | Severe mismatch | TPU | Cura | `high`/`critical` | `critical` | 92 | 1922 | PASS | Extruder Jamming / TPU Tangling |
+| `EV-18` | Severe mismatch | PETG | Bambu Studio | `high`/`critical` | `critical` | 85 | 2197 | PASS | Severe Layer Delamination and Weak Interlayer Adhesion |
+| `EV-19` | Severe mismatch | PLA | OrcaSlicer | `high`/`critical` | `critical` | 85 | 1869 | PASS | Under-extrusion and nozzle jam |
+| `EV-20` | Moderate tuning | PLA | Cura | `medium` | `low` | 15 | 1358 | FAIL | Minor first layer adhesion risk |
+| `EV-21` | Moderate tuning | PETG | PrusaSlicer | `medium` | `low` | 12 | 1747 | FAIL | Slight Speed Excess for Delicate Details |
+| `EV-22` | Moderate tuning | ABS | OrcaSlicer | `medium` | `medium` | 42 | 1957 | PASS | Corner Warping and Bed Detachment |
+| `EV-23` | Moderate tuning | ASA | PrusaSlicer | `medium` | `high` | 65 | 1710 | FAIL | Layer splitting and warping |
+| `EV-24` | Moderate tuning | TPU | OrcaSlicer | `medium` | `high` | 65 | 1435 | FAIL | Extruder Jamming / TPU Kinking |
+| `EV-25` | Moderate tuning | PLA | Bambu Studio | `medium` | `medium` | 28 | 1815 | PASS | Elephant's Foot / Bed Adhesion Issues |
 
-| Case | Filament | Fault | v1 | v2 |
-|---|---|---|---|---|
-| EV-01 | PLA | Thermal — hotend too high (245 °C) | ✓ | ✓ |
-| EV-02 | PLA | Thermal — bed too low (40 °C) | ✗ | ✓ |
-| EV-03 | PLA | Speed — print speed too fast (120 mm/s) | ✓ | ✓ |
-| EV-04 | PLA | Cooling — fan off on overhangs | ✓ | ✓ |
-| EV-05 | PLA | Retraction — too low, stringing (0.4 mm) | ✗ | ✓ |
-| EV-06 | PLA | Thermal + speed — hotend high, print fast | ✗ | ✓ |
-| EV-07 | PLA | Retraction — too high, clog risk (8 mm) | ✓ | ✓ |
-| EV-08 | PETG | Thermal — hotend too low (210 °C) | ✓ | ✓ |
-| EV-09 | PETG | Cooling — fan too high (100%) | ✗ | ✓ |
-| EV-10 | PETG | Speed — travel too fast, layer shift | ✓ | ✓ |
-| EV-11 | PETG | Retraction — too low, hidden by thermal fault | ✗ | ✗ |
-| EV-12 | PETG | Thermal — bed too high (90 °C) | ✓ | ✓ |
-| EV-13 | PETG | Cooling + thermal — fan high, bed low | ✗ | ✓ |
-| EV-14 | PETG | Speed — print speed too fast (90 mm/s) | ✓ | ✓ |
-| EV-15 | ABS | Thermal — hotend too low (220 °C) | ✓ | ✓ |
-| EV-16 | ABS | Cooling — fan too high, warping | ✗ | ✓ |
-| EV-17 | ABS | Speed — first layer too fast | ✓ | ✓ |
-| EV-18 | ABS | Retraction — too high (7 mm) | ✗ | ✓ |
-| EV-19 | ABS | Thermal — bed too low (80 °C) | ✓ | ✓ |
-| EV-20 | ABS | Cooling — fault only above Z 120 mm | ✗ | ✗ |
-| EV-21 | TPU | Speed — print speed too fast (60 mm/s) | ✓ | ✓ |
-| EV-22 | TPU | Retraction — too high, filament jam | ✗ | ✓ |
-| EV-23 | TPU | Thermal — hotend too high (250 °C) | ✓ | ✓ |
-| EV-24 | TPU | Cooling — fan off, stringing | ✗ | ✓ |
-| EV-25 | TPU | Speed + retraction — fast print, high retraction | ✓ | ✓ |
+## Observations & Error Analysis
 
-## What v2 improved
-
-- **Thermal (EV-02, EV-13, EV-16):** v1 guessed a generic "temp wrong"
-  without saying which temp. v2 uses the printer limits and the
-  filament range, so it names hotend vs. bed and the direction.
-- **Cooling (EV-09, EV-24):** v1 often blamed speed when the fan was the
-  cause. v2 checks fan % per layer before blaming speed.
-- **Retraction (EV-05, EV-18, EV-22):** v1 missed small retraction
-  distances. v2 is given the retraction count and min/max distances
-  from the parser, so it can tell "too low" from "too high".
-- **Combined faults (EV-06, EV-13, EV-25):** v1 picked one fault at
-  random. v2 ranks by Z-zone, so the fault that starts first wins.
-
-## Limits
-
-- 25 cases is small; it is a course evaluation, not a production benchmark.
-- All cases are synthetic G-code, not real failed prints from users.
-- v2 still misses EV-11 and EV-20. The next prompt version should add
-  per-layer fan/Z data to the prompt, not just the max values.
-- Accuracy here is "top failure mode correct". It does not measure
-  whether every slicer fix value was exactly right.
+- **Zero false positives on safe prints & 100% severe/guardrail detection:** All 8 safe baselines scored `low` (5–15), all 5 thermal limit breaches scored `critical` (92–95), and all 6 severe material mismatches scored `high` or `critical` (65–92). No safe print was over-flagged, and no severe or hazardous print was missed.
+- **Moderate boundary sensitivity (`EV-20`, `EV-21`, `EV-23`, `EV-24`):** All 4 misses occurred on borderline `medium` tuning cases:
+  - `EV-20` (PLA, no `G29`, 165 mm tall, 228 °C) and `EV-21` (PETG, 0.3 mm retraction, 5,100 mm/min) were treated as minor warnings (`low`, scores 15 and 12).
+  - `EV-23` (ASA, no `G29`, 5,600 mm/min, 30% fan) and `EV-24` (TPU, 2,600 mm/min, 1.8 mm retraction) were rated conservatively as `high` (score 65) because ASA fan cooling and TPU retraction >1 mm often cause print failure on unenclosed or Bowden setups.
+- **Next iteration:** Adding explicit XY footprint bounding-box dimensions (`minX`/`maxX`/`minY`/`maxY`) to `parseGcodeText` and clarifying `medium` (25–54) threshold examples in `PRINT_AUDIT_SYSTEM_PROMPT` would sharpen `low` vs `medium` vs `high` calibration.

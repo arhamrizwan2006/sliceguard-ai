@@ -143,9 +143,13 @@ export async function runPrintPreflightAudit({
     ...result.output,
   };
 
-  // Deterministic post-AI safety guardrail: exceeding printer's hotend thermal limit is always critical.
+  // Deterministic post-AI safety guardrail: exceeding printer's hotend or bed thermal limit is always critical.
   const maxHotendTemp = Math.max(0, ...telemetry.hotendTempsC);
-  if (printer && maxHotendTemp > printer.hotend_max_c) {
+  const maxBedTemp = Math.max(0, ...telemetry.bedTempsC);
+  if (
+    printer &&
+    (maxHotendTemp > printer.hotend_max_c || maxBedTemp > printer.bed_max_c)
+  ) {
     audit.riskLevel = "critical";
     audit.riskScore = Math.max(audit.riskScore, 92);
   }
