@@ -53,11 +53,13 @@ and hours — before you print.
    confirm or correct it (`POST /api/analyses/[id]/feedback`), which
    feeds the dashboard stats.
 
-See `docs/design.md` for user stories, the architecture diagram, the
-Neon schema, and the API route table. See `docs/ai-eval.md` for the
-25-case live benchmark on `gemini-3.5-flash-lite` (84.0% overall tier
-accuracy, 100.0% deterministic guardrail accuracy, 1,795 ms avg latency).
-See `docs/test-cases.md` for TC-01–TC-15.
+See:
+- [docs/design.md](docs/design.md) — user stories, architecture diagram, Neon schema, and API route table
+- [docs/user-research.md](docs/user-research.md) — Stage 1 discovery interviews (`U-01`–`U-05`) and Stage 8 usability walkthrough
+- [docs/ai-eval.md](docs/ai-eval.md) — 25-case live benchmark on `gemini-3.5-flash-lite` (84.0% overall tier accuracy, 100.0% deterministic guardrail accuracy, 1,795 ms avg latency)
+- [docs/test-cases.md](docs/test-cases.md) — evidence-gated test cases (`TC-01`–`TC-15`)
+- [docs/ai-usage-declaration.md](docs/ai-usage-declaration.md) — factual AI tool usage inventory and author declaration template
+- [docs/final-report.md](docs/final-report.md) — complete 8-chapter academic project report
 
 ## API routes
 
@@ -161,7 +163,8 @@ src/
     db.ts / rate-limit.ts
     validators.ts / ai.ts / prompts.ts
 docs/
-  design.md  ai-eval.md  test-cases.md
+  design.md  user-research.md  ai-eval.md  test-cases.md
+  ai-usage-declaration.md  final-report.md
 ```
 
 ## License

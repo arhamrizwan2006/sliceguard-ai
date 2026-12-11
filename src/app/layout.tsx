@@ -17,9 +17,15 @@ const commissioner = Commissioner({
 });
 
 export const metadata: Metadata = {
-  title: "HaggleLab — Global Marketplace Negotiation Simulator",
+  title: "SliceGuard AI — Pre-Flight G-Code Failure Inspection",
   description:
-    "Browse real-world marketplace listings and practice bargaining with adaptive AI sellers across 9 regions.",
+    "Upload FDM 3D-printer .gcode files for instant browser telemetry extraction, hardware thermal guardrail checks, and AI slicer diagnostics before you print.",
+  openGraph: {
+    title: "SliceGuard AI — Pre-Flight G-Code Failure Inspection",
+    description:
+      "Upload FDM 3D-printer .gcode files for instant browser telemetry extraction, hardware thermal guardrail checks, and AI slicer diagnostics before you print.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
