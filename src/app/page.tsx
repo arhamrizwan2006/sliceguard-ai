@@ -43,14 +43,14 @@ export default function HomePage() {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/inspect"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-orange-600 px-6 py-3 text-sm font-semibold text-white hover:bg-orange-700"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#DC2626] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               Inspect a G-code file
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/auth"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 hover:bg-zinc-100"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/40 hover:shadow-sm"
             >
               Sign in / create account
             </Link>
@@ -64,8 +64,11 @@ export default function HomePage() {
           <h2 className="text-xl font-bold sm:text-2xl">How it works — 3 steps</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {STEPS.map((s) => (
-              <article key={s.n} className="rounded-xl border border-zinc-200 bg-white p-5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
+              <article
+                key={s.n}
+                className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-sm font-bold text-white shadow-sm">
                   {s.n}
                 </span>
                 <h3 className="mt-3 font-semibold">{s.title}</h3>
@@ -84,8 +87,11 @@ export default function HomePage() {
               { icon: Wind, title: "Cooling", text: "Fan speeds for overhangs, bridges and warping." },
               { icon: Camera, title: "Photo (optional)", text: "Add a failed-print photo for extra context." },
             ].map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-xl border border-zinc-200 bg-white p-5">
-                <Icon className="h-5 w-5 text-orange-600" aria-hidden="true" />
+              <article
+                key={title}
+                className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+              >
+                <Icon className="h-5 w-5 text-[#EA580C]" aria-hidden="true" />
                 <h3 className="mt-3 font-semibold">{title}</h3>
                 <p className="mt-1 text-sm text-zinc-600">{text}</p>
               </article>
@@ -97,7 +103,10 @@ export default function HomePage() {
           <h2 className="text-xl font-bold sm:text-2xl">Supported filaments</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {FILAMENTS.map((f) => (
-              <span key={f} className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold">
+              <span
+                key={f}
+                className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:bg-orange-50/50 hover:text-orange-800 hover:shadow-sm"
+              >
                 {f}
               </span>
             ))}

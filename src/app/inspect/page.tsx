@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Loader2, Upload, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Printer as PrinterIcon, Upload, X } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { parseGcodeText } from "@/lib/gcode-parser";
 import type { GcodeTelemetry } from "@/lib/gcode-parser";
@@ -131,6 +131,7 @@ export default function InspectPage() {
   const [telemetry, setTelemetry] = useState<GcodeTelemetry | null>(null);
   const [filament, setFilament] = useState<FilamentType>("PLA");
   const [printers, setPrinters] = useState<Printer[]>([]);
+  const [printersLoaded, setPrintersLoaded] = useState(false);
   const [printerId, setPrinterId] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("");
@@ -150,7 +151,10 @@ export default function InspectPage() {
     fetch("/api/printers")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d && Array.isArray(d.printers)) setPrinters(d.printers as Printer[]);
+        if (d && Array.isArray(d.printers)) {
+          setPrinters(d.printers as Printer[]);
+          setPrintersLoaded(true);
+        }
       })
       .catch(() => undefined);
   }, []);
@@ -259,8 +263,8 @@ export default function InspectPage() {
         ["Layers", String(telemetry.estimatedLayerCount)],
         ["Hotend", telemetry.hotendTempsC.length ? `${telemetry.hotendTempsC.join(", ")} °C` : "—"],
         ["Bed", telemetry.bedTempsC.length ? `${telemetry.bedTempsC.join(", ")} °C` : "—"],
-        ["Print speed", `${telemetry.maxPrintSpeedMmMin} mm/min`],
-        ["Travel speed", `${telemetry.maxTravelSpeedMmMin} mm/min`],
+        ["Print speed", `${telemetry.maxPrintSpeedMmMin} mm/min (${Math.round(telemetry.maxPrintSpeedMmMin / 60)} mm/s)`],
+        ["Travel speed", `${telemetry.maxTravelSpeedMmMin} mm/min (${Math.round(telemetry.maxTravelSpeedMmMin / 60)} mm/s)`],
         ["Fan", telemetry.fanSpeedsPct.length ? `${telemetry.fanSpeedsPct.join(", ")}%` : "—"],
         ["Retractions", String(telemetry.retractionCount)],
         ["Bed leveling", telemetry.hasAutoBedLeveling ? "Yes (G29)" : "No"],
@@ -277,6 +281,29 @@ export default function InspectPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+          {printersLoaded && printers.length === 0 && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200 bg-orange-50/80 p-4 text-sm text-orange-950 transition-all duration-200 hover:border-orange-400 hover:shadow-sm"
+            >
+              <div className="flex items-start gap-2.5">
+                <PrinterIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">No printer profile saved yet</p>
+                  <p className="text-xs text-orange-900/80">
+                    Add your printer&apos;s max hotend and bed temperatures so SliceGuard AI enforces exact hardware thermal ceilings.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/printers"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+              >
+                Add a printer profile
+              </Link>
+            </div>
+          )}
+
           <section
             aria-label="G-code upload"
             onDragOver={(e) => {
@@ -290,7 +317,7 @@ export default function InspectPage() {
               const f = e.dataTransfer.files?.[0];
               if (f) void handleGcodeFile(f);
             }}
-            className={`rounded-xl border-2 border-dashed bg-white p-6 text-center ${
+            className={`rounded-xl border-2 border-dashed bg-white p-6 text-center transition-all duration-200 hover:border-orange-500/60 hover:shadow-md ${
               dragOver ? "border-orange-500 bg-orange-50" : "border-zinc-300"
             }`}
           >
@@ -318,13 +345,16 @@ export default function InspectPage() {
           </section>
 
           {telemetry && (
-            <section aria-label="Extracted telemetry" className="rounded-xl border border-zinc-200 bg-white p-5">
+            <section
+              aria-label="Extracted telemetry"
+              className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+            >
               <h2 className="font-semibold">Telemetry — read in your browser</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {pills.map(([label, value]) => (
                   <span
                     key={label}
-                    className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs"
+                    className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs transition-colors duration-150 hover:border-orange-400 hover:bg-orange-50/70"
                   >
                     <span className="font-semibold text-zinc-500">{label}:</span> {value}
                   </span>
@@ -333,7 +363,7 @@ export default function InspectPage() {
             </section>
           )}
 
-          <section className="grid gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:grid-cols-2">
+          <section className="grid gap-4 rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:border-orange-500/40 hover:shadow-md sm:grid-cols-2">
             <div>
               <label htmlFor="filament" className="block text-sm font-semibold">
                 Filament
@@ -435,7 +465,7 @@ export default function InspectPage() {
 
         {result && (
           <section aria-label="Audit result" className="mt-8 space-y-4">
-            <div className="rounded-xl border border-zinc-200 bg-white p-5">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-bold">Audit result</h2>
                 {riskBadge(result.riskLevel, result.riskScore)}
@@ -447,7 +477,7 @@ export default function InspectPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 bg-white p-5">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md">
               <h3 className="font-semibold">Failure modes</h3>
               {result.failureModes.length === 0 ? (
                 <p className="mt-2 text-sm text-zinc-600">No failure modes found.</p>
@@ -465,7 +495,7 @@ export default function InspectPage() {
               )}
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white p-5">
+            <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md">
               <h3 className="font-semibold">Current vs. recommended slicer fixes</h3>
               {result.slicerFixes.length === 0 ? (
                 <p className="mt-2 text-sm text-zinc-600">No slicer fixes suggested.</p>
@@ -491,7 +521,7 @@ export default function InspectPage() {
               )}
             </div>
 
-            <form onSubmit={handleFeedback} className="rounded-xl border border-zinc-200 bg-white p-5">
+            <form onSubmit={handleFeedback} className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:border-orange-500/40 hover:shadow-md">
               <h3 className="font-semibold">Was this diagnosis accurate?</h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button

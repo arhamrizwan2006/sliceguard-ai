@@ -77,7 +77,10 @@ export default function SettingsPage() {
         <h1 className="text-2xl font-bold sm:text-3xl">Settings</h1>
         <p className="mt-1 text-sm text-zinc-600 sm:text-base">Your account and your default print preferences.</p>
 
-        <section className="mt-6 rounded-xl border border-zinc-200 bg-white p-5" aria-label="Account">
+        <section
+          className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+          aria-label="Account"
+        >
           <h2 className="font-semibold">Account</h2>
           {isPending ? (
             <p className="mt-2 flex items-center gap-2 text-sm text-zinc-600">
@@ -109,7 +112,10 @@ export default function SettingsPage() {
           )}
         </section>
 
-        <form onSubmit={handleSave} className="mt-6 rounded-xl border border-zinc-200 bg-white p-5">
+        <form
+          onSubmit={handleSave}
+          className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+        >
           <h2 className="font-semibold">Default preferences</h2>
           {loadingPrefs ? (
             <p className="mt-2 flex items-center gap-2 text-sm text-zinc-600">

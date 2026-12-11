@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 140" width="1200" height="140" role="img" aria-label="SliceGuard AI Footer Banner">
+  <defs>
+    <linearGradient id="footerBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#991B1B" />
+      <stop offset="35%" stop-color="#DC2626" />
+      <stop offset="70%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#FF6B00" />
+    </linearGradient>
+    <linearGradient id="footerWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#FFEDD5" stop-opacity="0.1" />
+    </linearGradient>
+    <linearGradient id="footerWave2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFEDD5" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.12" />
+    </linearGradient>
+    <clipPath id="clipFooter">
+      <rect width="1200" height="140" rx="16" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipFooter)">
+    <rect width="1200" height="140" fill="url(#footerBg)" />
+
+    <path fill="url(#footerWave1)" d="M-200,38 C140,80 380,4 700,42 C1020,80 1200,12 1460,40 L1460,0 L-200,0 Z">
+      <animateTransform attributeName="transform" type="translate" values="0,0; -110,0; 0,0" dur="10s" repeatCount="indefinite" />
+    </path>
+    <path fill="url(#footerWave2)" d="M-200,26 C160,6 420,68 740,26 C1060,-12 1260,54 1460,24 L1460,0 L-200,0 Z">
+      <animateTransform attributeName="transform" type="translate" values="-90,0; 30,0; -90,0" dur="7.5s" repeatCount="indefinite" />
+    </path>
+
+    <g transform="translate(600, 78)" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      <text y="0" font-size="22" font-weight="800" fill="#FFFFFF" letter-spacing="-0.3">
+        SliceGuard AI — Check Before You Print
+      </text>
+      <text y="26" font-size="13.5" font-weight="500" fill="#FFF7ED" opacity="0.92">
+        Next.js 15 • Neon PostgreSQL • Better Auth • Gemini 3.5 Flash-Lite • Built by Arham Rizwan (University of Lahore)
+      </text>
+    </g>
+  </g>
+</svg>

@@ -38,9 +38,14 @@ async function sendOtpViaGmail(email: string, otp: string, type: string) {
   const subject =
     type === "email-verification"
       ? "Your SliceGuard AI 6-digit verification code"
-      : "Your SliceGuard AI security code";
+      : type === "forget-password"
+        ? "Your SliceGuard AI password reset code"
+        : "Your SliceGuard AI security code";
 
-  const text = `Your SliceGuard AI verification code is ${otp}. It expires in 10 minutes.`;
+  const text =
+    type === "forget-password"
+      ? `Your SliceGuard AI password reset code is ${otp}. It expires in 10 minutes.`
+      : `Your SliceGuard AI verification code is ${otp}. It expires in 10 minutes.`;
 
   await transporter.sendMail({
     from: `SliceGuard AI <${gmailUser}>`,

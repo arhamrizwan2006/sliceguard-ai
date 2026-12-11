@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, Pencil, Plus, Printer as PrinterIcon, Trash2 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 type Printer = {
@@ -165,7 +165,7 @@ export default function PrintersPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 rounded-xl border border-zinc-200 bg-white p-5">
+        <form onSubmit={handleSubmit} className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:border-orange-500/40 hover:shadow-md">
           <h2 className="font-semibold">{editingId ? "Edit printer" : "Add a printer"}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-semibold sm:col-span-2">
@@ -241,10 +241,16 @@ export default function PrintersPage() {
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
               {printers.map((p) => (
-                <li key={p.id} className="rounded-xl border border-zinc-200 bg-white p-5">
+                <li
+                  key={p.id}
+                  className="rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-semibold">{p.name}</h3>
+                      <h3 className="flex items-center gap-2 font-semibold">
+                        <PrinterIcon className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
+                        {p.name}
+                      </h3>
                       <p className="mt-1 text-sm text-zinc-600">
                         {p.nozzle_mm} mm nozzle · Hotend {p.hotend_max_c} °C · Bed {p.bed_max_c} °C
                       </p>

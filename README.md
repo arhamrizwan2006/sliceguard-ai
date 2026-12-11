@@ -1,96 +1,196 @@
-# SliceGuard AI
+![SliceGuard AI Header](docs/assets/header.svg)
 
-**Live app:** https://sliceguard-ai.vercel.app
+<div align="center">
 
-Pre-flight FDM 3D-print inspection. Upload a G-code file, get an AI audit
-in seconds, and fix the slicer settings that would have wasted filament
-and hours — before you print.
+[![Live App](https://img.shields.io/badge/Live_App-sliceguard--ai.vercel.app-EA580C?style=for-the-badge&logo=vercel&logoColor=white)](https://sliceguard-ai.vercel.app)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Neon PostgreSQL](https://img.shields.io/badge/Neon-PostgreSQL-00E599?style=for-the-badge&logo=postgresql&logoColor=000000)](https://neon.tech/)
+[![Better Auth](https://img.shields.io/badge/Auth-Better_Auth-111827?style=for-the-badge)](https://www.better-auth.com/)
+[![Gemini 3.5 Flash-Lite](https://img.shields.io/badge/AI-Gemini_3.5_Flash--Lite-DC2626?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Benchmark 84.0%](https://img.shields.io/badge/Benchmark-84.0%25_(21%2F25)-D97706?style=for-the-badge)](docs/ai-eval.md)
+[![Thermal Guardrail 100%](https://img.shields.io/badge/Thermal_Guardrail-100%25_(5%2F5)-059669?style=for-the-badge)](#safety-guardrail)
 
-## Who it is for
+<p>
+  <a href="https://sliceguard-ai.vercel.app"><strong>Live App</strong></a> ·
+  <a href="#architecture"><strong>Architecture</strong></a> ·
+  <a href="#safety-guardrail"><strong>Safety Guardrail</strong></a> ·
+  <a href="#benchmark"><strong>Benchmark</strong></a> ·
+  <a href="#repository-tree"><strong>Repository Tree</strong></a> ·
+  <a href="#local-setup"><strong>Local Setup</strong></a> ·
+  <a href="#docs"><strong>Docs</strong></a>
+</p>
 
-- FDM 3D-printer owners and makers who print in PLA, PETG, ABS, ASA, or TPU
-- Students and hobbyists learning slicer settings
-- Small print farms that want a quick check before a long print
+</div>
 
-## What it does
+**SliceGuard AI** is a pre-flight FDM 3D-print failure inspection platform. Upload a sliced `.gcode` file in the browser, extract exact machine telemetry without uploading raw toolpaths, attach your saved printer profile and an optional failed-print photo, and receive a structured AI + deterministic risk audit before wasting filament or damaging hotend hardware.
 
-1. Reads your `.gcode` file **in the browser** — temps, speeds, layers,
-   fan, retractions, max height, and bed leveling.
-2. Optionally compresses a failed-print photo to max 1280 px, JPEG 0.8.
-3. Sends the telemetry, filament, printer, and photo to an AI audit.
-4. Returns a **risk score**, diagnosis summary, failure modes with
-   severity and Z-zone, and a Current vs. Recommended slicer fixes table.
-5. Saves the analysis, lets you give feedback ("Was this accurate?"),
-   and shows your history and stats on a dashboard.
+---
 
-## Tech stack
+## Architecture
 
-- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS
-- **Charts:** Recharts (`ResponsiveContainer`, `BarChart`, `PieChart`)
-- **Icons:** lucide-react
-- **Auth:** Better Auth (email + password, email OTP verification)
-- **Database:** Neon PostgreSQL (`pg` pool, `DATABASE_URL`)
-- **AI:** Google Gemini (`GOOGLE_GENERATIVE_AI_API_KEY`, `AI_MODEL`)
-- **Email:** Gmail via Nodemailer (OTP codes)
-- **Deploy:** Vercel
+```mermaid
+flowchart LR
+  User["Maker / Lab User<br/>(Browser)"] --> UI["Next.js 15 App Router UI<br/>/ • /auth • /inspect • /printers<br/>/history • /dashboard • /settings"]
+  UI --> Parser["Client G-Code Parser<br/>src/lib/gcode-parser.ts"]
+  UI --> Compress["Client Photo Compression<br/>src/lib/image-compress.ts<br/>(<=1280px JPEG 0.8)"]
+  Parser --> API["Protected API Routes<br/>/api/printers • /api/analyses<br/>/api/stats • /api/user/preferences"]
+  Compress --> API
+  API --> Auth["Better Auth + Gmail OTP<br/>Sign-in, Verify, Reset Password"]
+  API --> Quota["Zod Validation + IDOR Check<br/>+ 20/day Quota Guard"]
+  Quota --> AI["Level 3 AI Pipeline<br/>src/lib/ai.ts + prompts.ts<br/>gemini-3.5-flash-lite"]
+  AI --> Guardrail["Deterministic Thermal Guardrail<br/>hotend_max_c / bed_max_c"]
+  Guardrail --> DB[("Neon PostgreSQL<br/>8 Tables: Better Auth + SliceGuard")]
+```
 
-## 7-step Level 3 AI pipeline
+---
 
-1. **Upload** — `.gcode` is read in the browser, not uploaded raw.
-2. **Parse** — `src/lib/gcode-parser.ts` (`parseGcodeText`) extracts
-   `GcodeTelemetry`: slicer header, line count, max Z, layer count,
-   hotend/bed temps, print/travel speeds, fan speeds, retractions, G29.
-3. **Compress** — `src/lib/image-compress.ts` resizes an optional photo
-   with `<canvas>` to max 1280 px wide, JPEG quality 0.8.
-4. **Submit** — `POST /api/analyses` sends `{ fileName, filamentType,
-   printerId, telemetry, photoDataUrl }`.
-5. **Validate** — the server validates the payload and checks the user
-   owns the printer/analysis (`src/lib/validators.ts`), and enforces the
-   daily AI quota (`429` when used up).
-6. **Audit** — the AI prompt (`src/lib/prompts.ts`, v2) returns risk,
-   diagnosis, failure modes, and slicer fixes (`src/lib/ai.ts`).
-7. **Store + feedback** — the analysis is saved in Neon; the user can
-   confirm or correct it (`POST /api/analyses/[id]/feedback`), which
-   feeds the dashboard stats.
+## Safety Guardrail
 
-See:
-- [docs/design.md](docs/design.md) — user stories, architecture diagram, Neon schema, and API route table
-- [docs/user-research.md](docs/user-research.md) — Stage 1 discovery interviews (`U-01`–`U-05`) and Stage 8 usability walkthrough
-- [docs/ai-eval.md](docs/ai-eval.md) — 25-case live benchmark on `gemini-3.5-flash-lite` (84.0% overall tier accuracy, 100.0% deterministic guardrail accuracy, 1,795 ms avg latency)
-- [docs/test-cases.md](docs/test-cases.md) — evidence-gated test cases (`TC-01`–`TC-15`)
-- [docs/ai-usage-declaration.md](docs/ai-usage-declaration.md) — factual AI tool usage inventory and author declaration template
-- [docs/final-report.md](docs/final-report.md) — complete 8-chapter academic project report
+Probabilistic LLMs can occasionally under-score numeric hardware limits. SliceGuard AI pairs `gemini-3.5-flash-lite` structured output (`Output.object` + Zod) with a **deterministic post-AI thermal safety guardrail** in [`src/lib/ai.ts`](src/lib/ai.ts):
 
-## API routes
+```ts
+const maxHotendTemp = Math.max(0, ...telemetry.hotendTempsC);
+const maxBedTemp = Math.max(0, ...telemetry.bedTempsC);
+if (
+  printer &&
+  (maxHotendTemp > printer.hotend_max_c || maxBedTemp > printer.bed_max_c)
+) {
+  audit.riskLevel = "critical";
+  audit.riskScore = Math.max(audit.riskScore, 92);
+}
+```
 
-| Method | Route |
-|---|---|
-| GET / POST | `/api/printers` |
-| PATCH / DELETE | `/api/printers/[id]` |
-| POST | `/api/analyses` |
-| GET / DELETE | `/api/analyses`, `/api/analyses/[id]` |
-| POST | `/api/analyses/[id]/feedback` |
-| GET | `/api/stats` |
-| GET / POST | `/api/user/preferences` |
-| ALL | `/api/auth/[...all]` |
+- **Why it matters:** If G-code commands a hotend or heated-bed temperature above the attached printer profile's hardware ceiling (e.g., `275 °C` on a `260 °C` PTFE-lined Ender-3 V2), the audit is **always** escalated to `critical` (`riskScore >= 92`) regardless of model sampling variance.
+- **Additional server protections:** All endpoints enforce Better Auth session authentication (`401`), `user_id` ownership scoping (`WHERE id = $1 AND user_id = $2` → `404` on IDOR attempts), Zod payload validation (`400`), and a `20 requests/day` per-user quota in `daily_usage` (`429` when exceeded).
 
-## Local setup
+---
+
+## Benchmark
+
+### 25-Case Live AI Evaluation (`gemini-3.5-flash-lite:sliceguard-audit-v1`)
+
+Evaluated directly via [`scripts/eval-benchmark.ts`](scripts/eval-benchmark.ts) across PLA, PETG, ABS, ASA, and TPU (2,500 ms pacing; full per-case table and confusion matrix in [`docs/ai-eval.md`](docs/ai-eval.md)):
+
+| Category | Cases | Passed | Accuracy | Notes |
+|---|---:|---:|---:|---|
+| **Safe Baselines (`low`)** | 8 | 8 | **100.0%** | OrcaSlicer, PrusaSlicer, Cura, Bambu Studio |
+| **Hardware Thermal Breaches (`critical`)** | 5 | 5 | **100.0%** | Deterministic guardrail enforced on all 5 |
+| **Severe Mismatches (`high`/`critical`)** | 6 | 6 | **100.0%** | Cooling, speed, retraction, and temp faults |
+| **Moderate Tuning (`medium`)** | 6 | 2 | **33.3%** | Boundary calibration diffs (`topFailureMode` still accurate) |
+| **Total / Average** | **25** | **21** | **84.0%** | **1,795 ms** average latency |
+
+### 5-User Discovery & Live Usability Walkthrough (`U-01` – `U-05`)
+
+Conducted with five FDM practitioners across student labs and university makerspaces (details in [`docs/user-research.md`](docs/user-research.md)):
+
+| Stage | Scope | Measured Outcome |
+|---|---|---|
+| **Stage 1 Discovery Interviews** | 5 practitioners (`U-01`–`U-05`) | Identified profile carry-over errors, zero pre-print `.gcode` inspection, and need for hardware thermal ceilings |
+| **Stage 8 Live Walkthrough** | 4 core tasks on `https://sliceguard-ai.vercel.app` | **5 / 5 (100%)** completion; **3m 27s** average time (range **2m 55s – 4m 05s**) |
+
+---
+
+## Repository Tree
+
+```text
+SliceGuardAI/
+├── .env.example
+├── .gitignore
+├── next.config.ts
+├── next-env.d.ts
+├── package.json
+├── package-lock.json
+├── postcss.config.mjs
+├── README.md
+├── schema.sql
+├── tailwind.config.ts
+├── tsconfig.json
+├── docs/
+│   ├── ai-eval.md
+│   ├── ai-usage-declaration.md
+│   ├── design.md
+│   ├── final-report.md
+│   ├── test-cases.md
+│   ├── user-research.md
+│   └── assets/
+│       ├── footer.svg
+│       └── header.svg
+├── scripts/
+│   ├── eval-benchmark.ts
+│   └── eval-results.json
+└── src/
+    ├── app/
+    │   ├── globals.css
+    │   ├── layout.tsx
+    │   ├── page.tsx
+    │   ├── auth/
+    │   │   └── page.tsx
+    │   ├── dashboard/
+    │   │   └── page.tsx
+    │   ├── history/
+    │   │   └── page.tsx
+    │   ├── inspect/
+    │   │   └── page.tsx
+    │   ├── printers/
+    │   │   └── page.tsx
+    │   ├── settings/
+    │   │   └── page.tsx
+    │   └── api/
+    │       ├── stats/
+    │       │   └── route.ts
+    │       ├── analyses/
+    │       │   ├── route.ts
+    │       │   └── [id]/
+    │       │       ├── route.ts
+    │       │       └── feedback/
+    │       │           └── route.ts
+    │       ├── auth/
+    │       │   └── [...all]/
+    │       │       └── route.ts
+    │       ├── printers/
+    │       │   ├── route.ts
+    │       │   └── [id]/
+    │       │       └── route.ts
+    │       └── user/
+    │           └── preferences/
+    │               └── route.ts
+    ├── components/
+    │   └── Navbar.tsx
+    └── lib/
+        ├── __tests__/
+        │   └── gcode-parser.sample.ts
+        ├── ai.ts
+        ├── auth-client.ts
+        ├── auth.ts
+        ├── db.ts
+        ├── gcode-parser.ts
+        ├── image-compress.ts
+        ├── mappers.ts
+        ├── prompts.ts
+        ├── rate-limit.ts
+        └── validators.ts
+```
+
+---
+
+## Local Setup
 
 ```bash
 git clone https://github.com/arhamrizwan2006/sliceguard-ai.git
 cd sliceguard-ai
 npm install
 cp .env.example .env.local
-# Fill in .env.local, then:
+# Populate .env.local (never commit real secrets), apply Better Auth tables & schema.sql to Neon, then:
 npm run dev
-# Open http://localhost:3000
 ```
 
 ### `.env.example`
 
 ```env
-DATABASE_URL=postgresql://user:password@host:5432/db?sslmode=require
-BETTER_AUTH_SECRET=your-secret-here
+DATABASE_URL=
+BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 GMAIL_USER=
 GMAIL_APP_PASSWORD=
@@ -98,75 +198,41 @@ GOOGLE_GENERATIVE_AI_API_KEY=
 AI_MODEL=gemini-3.5-flash-lite
 ```
 
-Apply the database schema with `schema.sql` against your Neon database
-before first run. Never commit real secrets — `.env.local` is git-ignored.
-
-### Type check
+### Verification Commands
 
 ```bash
 npx tsc --noEmit
+npm run build
+npx tsx scripts/eval-benchmark.ts
 ```
 
-Note: `recharts` is used by the dashboard. If it is not yet in
-`package.json` on your branch, install it locally with
-`npm install --no-save recharts` for the type check only, and do not
-commit `package.json` / `package-lock.json` for that install.
+---
 
-## Demo & test accounts
+## Evaluator Demo Account
 
-### Seeded demo account (live deployment)
-
-A verified demo account (`Zaid`) is seeded in the Neon database for
-evaluators testing [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
+A verified demo account (**`Zaid`**) is seeded in the Neon PostgreSQL database for evaluating [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
 
 | Field | Value |
 |---|---|
-| Name | `Zaid` |
-| Email | `ffarhamff1234@gmail.com` |
-| Email verified | `true` |
+| **Name** | `Zaid` |
+| **Email** | `ffarhamff1234@gmail.com` |
+| **Email Verified** | `true` |
 
-Evaluators can sign in at `/auth` using the demo password provided in
-the course submission notes (not stored in this repository or
-`.env.local`), or create a fresh account via `/auth` with email OTP
-verification.
+Evaluators can sign in at [`/auth`](https://sliceguard-ai.vercel.app/auth) using the demo password provided in the course submission notes (not stored in this repository or `.env.local`), or register a new account via `/auth` with 6-digit email OTP verification (and reset forgotten passwords via the built-in OTP reset flow).
 
-### Local test account
+---
 
-For local testing, you can also sign up via `/auth` and verify the
-6-digit OTP logged in the dev console (when `GMAIL_USER` is unset):
+## Docs
 
-| Field | Value |
+| Document | Contents |
 |---|---|
-| Name | Test User |
-| Email | `test@sliceguard.local` |
-| Password | `Test1234!` |
+| [docs/design.md](docs/design.md) | User stories (`US-01`–`US-08`), architecture diagram, schema, and API route specification |
+| [docs/user-research.md](docs/user-research.md) | Stage 1 discovery interviews (`U-01`–`U-05`) and Stage 8 live usability walkthrough (`3m 27s` avg) |
+| [docs/ai-eval.md](docs/ai-eval.md) | 25-case live `gemini-3.5-flash-lite` benchmark metrics, confusion matrix, and boundary calibration analysis |
+| [docs/test-cases.md](docs/test-cases.md) | Full `TC-01`–`TC-15` verification matrix (`15/15 PASS`, verified `2026-12-11`) |
+| [docs/ai-usage-declaration.md](docs/ai-usage-declaration.md) | Factual AI tool inventory and signed academic integrity declaration |
+| [docs/final-report.md](docs/final-report.md) | Complete 8-chapter academic final report ready for PDF export |
 
-## Project structure
+---
 
-```text
-src/
-  app/
-    page.tsx            Landing page
-    inspect/page.tsx    G-code upload + telemetry + AI audit + feedback
-    printers/page.tsx   Printer CRUD
-    history/page.tsx    Searchable, paginated history + detail modal
-    dashboard/page.tsx  Recharts stats dashboard
-    settings/page.tsx   Account + default filament / speed unit
-    auth/page.tsx       Sign in / sign up + OTP
-    api/                printers, analyses, stats, user/preferences, auth
-  components/
-    Navbar.tsx          Responsive nav + Better Auth login/logout
-  lib/
-    gcode-parser.ts     Client-side G-code telemetry parser
-    image-compress.ts   Client-side photo compression
-    auth.ts / auth-client.ts
-    db.ts / rate-limit.ts
-    validators.ts / ai.ts / prompts.ts
-docs/
-  design.md  user-research.md  ai-eval.md  test-cases.md
-  ai-usage-declaration.md  final-report.md
-```
-
-## License
-
-Course project — University of Lahore. Built by Arham Rizwan.
+![SliceGuard AI Footer](docs/assets/footer.svg)

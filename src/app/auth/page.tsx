@@ -3,8 +3,81 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, MailCheck, ShieldCheck } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  MailCheck,
+  ShieldCheck,
+} from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+
+interface PasswordInputProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  autoComplete: string;
+  minLength?: number;
+  hasError?: boolean;
+}
+
+function PasswordInput({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  minLength = 8,
+  hasError = false,
+}: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <label htmlFor={id} className="flex flex-col gap-1">
+      <span className="font-label text-label-md text-[#4B5563]">{label}</span>
+      <div className="relative flex items-center">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          required
+          minLength={minLength}
+          autoComplete={autoComplete}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`w-full bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border rounded-lg pl-3.5 pr-11 py-2 text-body-md focus:bg-white focus:outline-none transition-colors ${
+            hasError
+              ? "border-[#DC2626] focus:border-[#DC2626]"
+              : "border-[#E5E7EB] focus:border-[#EA580C]"
+          }`}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((prev) => !prev)}
+          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-pressed={visible}
+          className="absolute right-2.5 p-1.5 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB]/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#EA580C]/40"
+        >
+          {visible ? (
+            <EyeOff className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Eye className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </label>
+  );
+}
+
+type AuthStep =
+  | "credentials"
+  | "verify-otp"
+  | "forgot-email"
+  | "forgot-reset";
 
 function AuthFormInner() {
   const router = useRouter();
@@ -15,12 +88,17 @@ function AuthFormInner() {
   const { data: activeSession } = authClient.useSession();
 
   const [isSignIn, setIsSignIn] = useState(true);
-  const [step, setStep] = useState<"credentials" | "verify-otp">("credentials");
+  const [step, setStep] = useState<AuthStep>("credentials");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetOtp, setResetOtp] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +117,16 @@ function AuthFormInner() {
     }
   }, [verifyParam, activeSession, step]);
 
+  const signUpMismatch =
+    !isSignIn && confirmPassword.length > 0 && password !== confirmPassword;
+  const signUpBlocked =
+    !isSignIn && (password.length < 8 || password !== confirmPassword);
+
+  const resetMismatch =
+    resetConfirmPassword.length > 0 && resetPassword !== resetConfirmPassword;
+  const resetBlocked =
+    resetPassword.length < 8 || resetPassword !== resetConfirmPassword;
+
   async function handlePostAuthRedirect() {
     router.push(nextParam || "/");
     router.refresh();
@@ -48,8 +136,13 @@ function AuthFormInner() {
     e.preventDefault();
     setError(null);
     setNotice(null);
-    setSubmitting(true);
 
+    if (!isSignIn && password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setSubmitting(true);
     const normalizedEmail = email.trim();
 
     try {
@@ -209,6 +302,116 @@ function AuthFormInner() {
     }
   }
 
+  async function handleForgotEmailSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    const normalizedEmail = resetEmail.trim();
+    if (!normalizedEmail) {
+      setError("Enter your account email address.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authClient.emailOtp.requestPasswordReset({
+        email: normalizedEmail,
+      });
+      if (res.error) {
+        setError(
+          res.error.message || "Could not send password reset code."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      setResetEmail(normalizedEmail);
+      setResetOtp("");
+      setResetPassword("");
+      setResetConfirmPassword("");
+      setStep("forgot-reset");
+      setNotice(
+        "If an account exists for that email, a 6-digit password reset code has been sent."
+      );
+    } catch {
+      setError("Failed to request password reset code.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResetPasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    const trimmedOtp = resetOtp.trim();
+    if (!/^\d{6}$/.test(trimmedOtp)) {
+      setError("Enter the 6-digit numeric reset code.");
+      return;
+    }
+
+    if (resetPassword !== resetConfirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authClient.emailOtp.resetPassword({
+        email: resetEmail.trim(),
+        otp: trimmedOtp,
+        password: resetPassword,
+      });
+      if (res.error) {
+        setError(
+          res.error.message || "Invalid or expired reset code."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      setEmail(resetEmail.trim());
+      setPassword("");
+      setConfirmPassword("");
+      setResetOtp("");
+      setResetPassword("");
+      setResetConfirmPassword("");
+      setIsSignIn(true);
+      setStep("credentials");
+      setNotice(
+        "Password reset successfully. Sign in with your new password."
+      );
+    } catch {
+      setError("Could not reset password. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResendResetOtp() {
+    if (!resetEmail || resending) return;
+    setError(null);
+    setNotice(null);
+    setResending(true);
+
+    try {
+      const res = await authClient.emailOtp.requestPasswordReset({
+        email: resetEmail.trim(),
+      });
+      if (res.error) {
+        setError(res.error.message || "Could not resend reset code.");
+      } else {
+        setNotice("A fresh 6-digit password reset code has been sent.");
+      }
+    } catch {
+      setError("Network error while resending code.");
+    } finally {
+      setResending(false);
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F8FA] px-4 py-8">
       <div className="w-full max-w-md flex flex-col gap-6">
@@ -216,7 +419,7 @@ function AuthFormInner() {
           href="/"
           className="flex items-center justify-center gap-2.5 text-[#111827] hover:opacity-90 transition-opacity"
         >
-          <span className="w-9 h-9 rounded-lg bg-[#F97316] text-white flex items-center justify-center shadow-sm">
+          <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-white flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </span>
           <span className="font-headline text-headline-md text-[#111827]">
@@ -224,7 +427,7 @@ function AuthFormInner() {
           </span>
         </Link>
 
-        <main className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm">
+        <main className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm transition-all duration-200 hover:shadow-md">
           {step === "verify-otp" ? (
             <>
               <header className="flex flex-col gap-1 text-center items-center">
@@ -281,14 +484,14 @@ function AuthFormInner() {
                       setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     placeholder="123456"
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#F97316] focus:bg-white focus:outline-none"
+                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#EA580C] focus:bg-white focus:outline-none"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
                     <Loader2
@@ -307,7 +510,7 @@ function AuthFormInner() {
                   type="button"
                   onClick={handleResendOtp}
                   disabled={resending}
-                  className="text-[#F97316] hover:text-[#EA580C] hover:underline font-label text-label-md disabled:opacity-50"
+                  className="text-[#EA580C] hover:text-[#DC2626] hover:underline font-label text-label-md disabled:opacity-50"
                 >
                   {resending ? "Sending..." : "Resend Code"}
                 </button>
@@ -321,6 +524,208 @@ function AuthFormInner() {
                   className="text-[#4B5563] hover:text-[#111827] font-body text-body-sm"
                 >
                   Use another email
+                </button>
+              </footer>
+            </>
+          ) : step === "forgot-email" ? (
+            <>
+              <header className="flex flex-col gap-1 text-center items-center">
+                <span className="w-10 h-10 rounded-full bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#EA580C] mb-1">
+                  <KeyRound className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <h1 className="font-headline text-headline-md text-[#111827]">
+                  Reset your password
+                </h1>
+                <p className="font-body text-body-md text-[#4B5563]">
+                  Enter your account email and we will send a 6-digit reset
+                  code.
+                </p>
+              </header>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                >
+                  {error}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleForgotEmailSubmit}
+                className="flex flex-col gap-4"
+              >
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-md text-[#4B5563]">
+                    Email
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
+                >
+                  {submitting && (
+                    <Loader2
+                      className="w-4 h-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{submitting ? "Sending Code..." : "Send Reset Code"}</span>
+                </button>
+              </form>
+
+              <footer className="border-t border-[#E5E7EB] pt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("credentials");
+                    setIsSignIn(true);
+                    setError(null);
+                    setNotice(null);
+                  }}
+                  className="text-[#4B5563] hover:text-[#111827] font-label text-label-md"
+                >
+                  Back to Sign In
+                </button>
+              </footer>
+            </>
+          ) : step === "forgot-reset" ? (
+            <>
+              <header className="flex flex-col gap-1 text-center items-center">
+                <span className="w-10 h-10 rounded-full bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#EA580C] mb-1">
+                  <KeyRound className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <h1 className="font-headline text-headline-md text-[#111827]">
+                  Set new password
+                </h1>
+                <p className="font-body text-body-md text-[#4B5563]">
+                  Enter the 6-digit code sent to{" "}
+                  <span className="text-[#111827] font-semibold">
+                    {resetEmail}
+                  </span>
+                  .
+                </p>
+              </header>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                >
+                  {error}
+                </div>
+              )}
+
+              {notice && (
+                <div
+                  role="status"
+                  className="bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                >
+                  {notice}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleResetPasswordSubmit}
+                className="flex flex-col gap-4"
+              >
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-label-md text-[#4B5563]">
+                    6-Digit Reset Code
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="\d{6}"
+                    maxLength={6}
+                    required
+                    autoComplete="one-time-code"
+                    value={resetOtp}
+                    onChange={(e) =>
+                      setResetOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                    placeholder="123456"
+                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                  />
+                </label>
+
+                <PasswordInput
+                  id="reset-new-password"
+                  label="New password"
+                  value={resetPassword}
+                  onChange={setResetPassword}
+                  placeholder="Minimum 8 characters"
+                  autoComplete="new-password"
+                />
+
+                <div>
+                  <PasswordInput
+                    id="reset-confirm-password"
+                    label="Confirm new password"
+                    value={resetConfirmPassword}
+                    onChange={setResetConfirmPassword}
+                    placeholder="Re-enter your new password"
+                    autoComplete="new-password"
+                    hasError={resetMismatch}
+                  />
+                  {resetMismatch && (
+                    <p
+                      role="alert"
+                      className="mt-1 text-xs font-medium text-[#DC2626]"
+                    >
+                      Passwords do not match.
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting || resetBlocked}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
+                >
+                  {submitting && (
+                    <Loader2
+                      className="w-4 h-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    {submitting ? "Updating Password..." : "Reset Password"}
+                  </span>
+                </button>
+              </form>
+
+              <footer className="border-t border-[#E5E7EB] pt-4 flex items-center justify-between gap-2 text-body-sm">
+                <button
+                  type="button"
+                  onClick={handleResendResetOtp}
+                  disabled={resending}
+                  className="text-[#EA580C] hover:text-[#DC2626] hover:underline font-label text-label-md disabled:opacity-50"
+                >
+                  {resending ? "Sending..." : "Resend Code"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("credentials");
+                    setIsSignIn(true);
+                    setError(null);
+                    setNotice(null);
+                  }}
+                  className="text-[#4B5563] hover:text-[#111827] font-body text-body-sm"
+                >
+                  Back to Sign In
                 </button>
               </footer>
             </>
@@ -347,6 +752,15 @@ function AuthFormInner() {
                 </div>
               )}
 
+              {notice && (
+                <div
+                  role="status"
+                  className="bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                >
+                  {notice}
+                </div>
+              )}
+
               <form
                 onSubmit={handleCredentialsSubmit}
                 className="flex flex-col gap-4"
@@ -363,7 +777,7 @@ function AuthFormInner() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Mercer"
-                      className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
+                      className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-white focus:outline-none"
                     />
                   </label>
                 )}
@@ -379,34 +793,67 @@ function AuthFormInner() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
+                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-white focus:outline-none"
                   />
                 </label>
 
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-md text-[#4B5563]">
-                    Password
-                  </span>
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    autoComplete={
-                      isSignIn ? "current-password" : "new-password"
-                    }
+                <div className="flex flex-col gap-1">
+                  <PasswordInput
+                    id="auth-password"
+                    label="Password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={setPassword}
                     placeholder={
                       isSignIn ? "Enter your password" : "Minimum 8 characters"
                     }
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#F97316] focus:bg-white focus:outline-none"
+                    autoComplete={
+                      isSignIn ? "current-password" : "new-password"
+                    }
                   />
-                </label>
+                  {isSignIn && (
+                    <div className="flex justify-end pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetEmail(email.trim());
+                          setError(null);
+                          setNotice(null);
+                          setStep("forgot-email");
+                        }}
+                        className="text-xs font-medium text-[#EA580C] hover:text-[#DC2626] hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {!isSignIn && (
+                  <div>
+                    <PasswordInput
+                      id="auth-confirm-password"
+                      label="Confirm password"
+                      value={confirmPassword}
+                      onChange={setConfirmPassword}
+                      placeholder="Re-enter your password"
+                      autoComplete="new-password"
+                      hasError={signUpMismatch}
+                    />
+                    {signUpMismatch && (
+                      <p
+                        role="alert"
+                        className="mt-1 text-xs font-medium text-[#DC2626]"
+                      >
+                        Passwords do not match.
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors mt-1 disabled:opacity-60 shadow-sm"
+                  disabled={submitting || signUpBlocked}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors mt-1 disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
                     <Loader2
@@ -437,10 +884,11 @@ function AuthFormInner() {
                     type="button"
                     onClick={() => {
                       setIsSignIn((prev) => !prev);
+                      setConfirmPassword("");
                       setError(null);
                       setNotice(null);
                     }}
-                    className="text-[#F97316] hover:text-[#EA580C] hover:underline font-label text-label-md ml-1.5"
+                    className="text-[#EA580C] hover:text-[#DC2626] hover:underline font-label text-label-md ml-1.5"
                   >
                     {isSignIn ? "Create Account" : "Sign In"}
                   </button>

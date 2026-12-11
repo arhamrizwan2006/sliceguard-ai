@@ -15,6 +15,7 @@ export const runtime = "nodejs";
 const ListAnalysesQuerySchema = z.object({
   search: z.string().max(160).optional().default(""),
   riskLevel: z.union([RiskLevelSchema, z.literal("")]).optional().default(""),
+  sort: z.enum(["newest", "risk_desc"]).optional().default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
@@ -33,6 +34,7 @@ export async function GET(request: Request) {
   const parsedQuery = ListAnalysesQuerySchema.safeParse({
     search: searchParams.get("search") ?? "",
     riskLevel: searchParams.get("riskLevel") ?? "",
+    sort: searchParams.get("sort") ?? "newest",
     page: searchParams.get("page") ?? "1",
     limit: searchParams.get("limit") ?? "10",
   });
@@ -47,8 +49,12 @@ export async function GET(request: Request) {
     );
   }
 
-  const { search, riskLevel, page, limit } = parsedQuery.data;
+  const { search, riskLevel, sort, page, limit } = parsedQuery.data;
   const trimmedSearch = search.trim();
+  const orderBySql =
+    sort === "risk_desc"
+      ? "a.risk_score DESC, a.created_at DESC"
+      : "a.created_at DESC";
 
   const conditions: string[] = ["a.user_id = $1"];
   const params: unknown[] = [user.id];
@@ -99,7 +105,7 @@ export async function GET(request: Request) {
        LEFT JOIN analysis_feedback f
          ON f.analysis_id = a.id AND f.user_id = a.user_id
        WHERE ${whereSql}
-       ORDER BY a.created_at DESC
+       ORDER BY ${orderBySql}
        LIMIT $${limitParam} OFFSET $${offsetParam}`,
       listParams
     );
