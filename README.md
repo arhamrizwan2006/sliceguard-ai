@@ -19,7 +19,7 @@
   <a href="#benchmark"><strong>Benchmark</strong></a> ·
   <a href="#repository-tree"><strong>Repository Tree</strong></a> ·
   <a href="#local-setup"><strong>Local Setup</strong></a> ·
-  <a href="#docs"><strong>Docs</strong></a>
+  <a href="#docs--deliverables"><strong>Docs &amp; Deliverables</strong></a>
 </p>
 
 </div>
@@ -105,6 +105,8 @@ SliceGuardAI/
 ├── postcss.config.mjs
 ├── README.md
 ├── schema.sql
+├── SliceGuard_AI_Final_Report.pdf
+├── SliceGuard_AI_Presentation.pptx
 ├── tailwind.config.ts
 ├── tsconfig.json
 ├── docs/
@@ -116,7 +118,8 @@ SliceGuardAI/
 │   ├── user-research.md
 │   └── assets/
 │       ├── footer.svg
-│       └── header.svg
+│       ├── header.svg
+│       └── report-print.css
 ├── scripts/
 │   ├── eval-benchmark.ts
 │   └── eval-results.json
@@ -222,16 +225,18 @@ Evaluators can sign in at [`/auth`](https://sliceguard-ai.vercel.app/auth) using
 
 ---
 
-## Docs
+## Docs & Deliverables
 
-| Document | Contents |
+| Deliverable / Document | Contents |
 |---|---|
+| [SliceGuard_AI_Final_Report.pdf](SliceGuard_AI_Final_Report.pdf) | Publication-styled 8-chapter academic final project report (14-page A4 PDF) |
+| [SliceGuard_AI_Presentation.pptx](SliceGuard_AI_Presentation.pptx) | 12-slide executive widescreen (`16:9`) presentation deck with native benchmark chart |
 | [docs/design.md](docs/design.md) | User stories (`US-01`–`US-08`), architecture diagram, schema, and API route specification |
 | [docs/user-research.md](docs/user-research.md) | Stage 1 discovery interviews (`U-01`–`U-05`) and Stage 8 live usability walkthrough (`3m 27s` avg) |
 | [docs/ai-eval.md](docs/ai-eval.md) | 25-case live `gemini-3.5-flash-lite` benchmark metrics, confusion matrix, and boundary calibration analysis |
 | [docs/test-cases.md](docs/test-cases.md) | Full `TC-01`–`TC-15` verification matrix (`15/15 PASS`, verified `2026-12-11`) |
 | [docs/ai-usage-declaration.md](docs/ai-usage-declaration.md) | Factual AI tool inventory and signed academic integrity declaration |
-| [docs/final-report.md](docs/final-report.md) | Complete 8-chapter academic final report ready for PDF export |
+| [docs/final-report.md](docs/final-report.md) | Markdown source for the 8-chapter academic final report ([print stylesheet](docs/assets/report-print.css)) |
 
 ---
 
