@@ -135,7 +135,7 @@ function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
 }
 
 const HOVER_CARD_CLASS =
-  "rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-500/40";
+  "rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors duration-150 hover:border-[#EA580C]/40";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -193,14 +193,14 @@ export default function DashboardPage() {
         )}
 
         {loading ? (
-          <p className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 p-5 text-sm text-slate-600 shadow-sm backdrop-blur-sm">
+          <p className="mt-4 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white p-5 text-sm text-slate-600">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{" "}
             Loading dashboard…
           </p>
         ) : stats ? (
           <>
             <section
-              className="animate-fade-slide-up anim-delay-100 mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
+              className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
               aria-label="Summary"
             >
               <div className={HOVER_CARD_CLASS}>
@@ -281,7 +281,7 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            <section className="animate-fade-slide-up anim-delay-200 mt-6 grid gap-4 lg:grid-cols-2">
+            <section className="mt-6 grid gap-4 lg:grid-cols-2">
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between">
                   <h2 className="font-semibold text-zinc-900">

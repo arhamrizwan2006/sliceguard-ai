@@ -260,7 +260,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
 
       <form
         onSubmit={handleSubmit}
-        className="animate-fade-slide-up anim-delay-100 mt-6 rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-orange-500/40 hover:shadow-md"
+        className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#EA580C]/40"
       >
         <h2 className="font-semibold text-slate-900">{editingId ? "Edit printer" : "Add a printer"}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -326,17 +326,17 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
 
       <section aria-label="Saved printers" className="mt-6">
         {loading ? (
-          <p className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 p-5 text-sm text-slate-600 shadow-sm backdrop-blur-sm">
+          <p className="flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white p-5 text-sm text-slate-600">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading printers…
           </p>
         ) : printers.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-6 text-center shadow-sm backdrop-blur-sm">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 text-center">
             <p className="font-semibold text-slate-900">No printers yet</p>
             <p className="mt-1 text-sm text-slate-600">Add your first printer above to use it in inspections.</p>
           </div>
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
-            {printers.map((p, idx) => {
+            {printers.map((p) => {
               const isAllMetal = p.hotend_max_c > 260;
               const hotendPct = Math.max(12, Math.min(100, Math.round((p.hotend_max_c / 350) * 100)));
               const bedPct = Math.max(8, Math.min(100, Math.round((p.bed_max_c / 150) * 100)));
@@ -344,8 +344,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
               return (
                 <li
                   key={p.id}
-                  style={{ animationDelay: `${Math.min(idx, 6) * 70}ms` }}
-                  className="animate-fade-slide-up rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+                  className="rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#EA580C]/40"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">

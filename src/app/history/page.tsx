@@ -284,7 +284,7 @@ const FILTER_PILLS = [
 ] as const;
 
 const HOVER_CARD_CLASS =
-  "rounded-2xl border border-slate-200/80 bg-white/85 backdrop-blur-sm shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-500/40";
+  "rounded-xl border border-[#E2E8F0] bg-white transition-colors duration-150 hover:border-[#EA580C]/40";
 
 export default function HistoryPage() {
   const [items, setItems] = useState<AnalysisRecord[]>([]);
@@ -455,7 +455,7 @@ export default function HistoryPage() {
         </section>
 
         {/* Search, Quick-Filter Pills & Sort */}
-        <section className="animate-fade-slide-up anim-delay-200 mt-5 rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-sm backdrop-blur-sm">
+        <section className="mt-5 rounded-xl border border-[#E2E8F0] bg-white p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -553,7 +553,7 @@ export default function HistoryPage() {
           </div>
         ) : (
           <ul className="mt-4 space-y-3">
-            {items.map((a, idx) => {
+            {items.map((a) => {
               const style = getRiskStyles(a.riskLevel);
               const slicer = shortenSlicer(a.telemetry?.slicerHeader);
               const hotendLabel = a.telemetry?.hotendTempsC.length
@@ -574,8 +574,7 @@ export default function HistoryPage() {
               return (
                 <li
                   key={a.id}
-                  style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
-                  className={`animate-fade-slide-up ${HOVER_CARD_CLASS} ${style.accentBorder} p-4 sm:p-5`}
+                  className={`${HOVER_CARD_CLASS} ${style.accentBorder} p-4 sm:p-5`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">

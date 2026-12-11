@@ -100,7 +100,7 @@ export default function SettingsPage() {
       />
 
       <section
-        className="animate-fade-slide-up anim-delay-100 mt-6 rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+        className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5"
         aria-label="Account"
       >
         <div className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export default function SettingsPage() {
 
       <form
         onSubmit={handleSave}
-        className="animate-fade-slide-up anim-delay-200 mt-6 rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md"
+        className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5"
       >
         <h2 className="font-semibold text-slate-900">Default preferences</h2>
         {loadingPrefs ? (

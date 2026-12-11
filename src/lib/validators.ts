@@ -31,6 +31,13 @@ export const GcodeTelemetrySchema = z.object({
   slicerHeader: z.string().nullable(),
   lineCount: z.number().int().nonnegative(),
   maxZHeightMm: z.number().nonnegative(),
+  partDimensionsMm: z
+    .object({
+      x: z.number().nonnegative(),
+      y: z.number().nonnegative(),
+      z: z.number().nonnegative(),
+    })
+    .optional(),
   estimatedLayerCount: z.number().int().nonnegative(),
   hotendTempsC: z.array(z.number().nonnegative()),
   bedTempsC: z.array(z.number().nonnegative()),
@@ -142,3 +149,81 @@ export const PrintAuditOutputSchema = z.object({
 });
 
 export type PrintAuditOutput = z.infer<typeof PrintAuditOutputSchema>;
+
+export const ADVISOR_ENV_TAGS = [
+  "Outdoor / UV",
+  "High Heat > 60°C",
+  "Load-Bearing",
+  "Impact / Flex",
+  "Precision Fit",
+] as const;
+
+export const ProjectAdvisorInputSchema = z.object({
+  projectGoal: z.string().trim().min(3).max(800),
+  environmentTags: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
+  partDimensionsMm: z
+    .object({
+      x: z.number().nonnegative().max(2000),
+      y: z.number().nonnegative().max(2000),
+      z: z.number().nonnegative().max(2000),
+    })
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  selectedFilament: FilamentTypeSchema.nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  selectedPrinterId: z
+    .string()
+    .uuid()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  useOpenRouter: z.boolean().optional().default(false),
+});
+
+export type ProjectAdvisorInput = z.infer<typeof ProjectAdvisorInputSchema>;
+
+export const DESIGN_RECOMMENDATION_CATEGORIES = [
+  "Orientation & Strength",
+  "Walls & Infill",
+  "Tolerances & Geometry",
+  "Bed Adhesion",
+] as const;
+
+export const ProjectAdvisorOutputSchema = z.object({
+  recommendedFilament: z.object({
+    primary: FilamentTypeSchema,
+    runnerUp: FilamentTypeSchema,
+    mismatchWarning: z.string().nullable(),
+    reasoning: z.string(),
+  }),
+  recommendedPrinter: z.object({
+    printerId: z.string().nullable(),
+    printerName: z.string(),
+    fitStatus: z.enum(["fits", "tight", "exceeds", "unverified"]),
+    reasoning: z.string(),
+  }),
+  designRecommendations: z
+    .array(
+      z.object({
+        category: z.enum(DESIGN_RECOMMENDATION_CATEGORIES),
+        guidance: z.string(),
+        rationale: z.string(),
+      })
+    )
+    .min(4)
+    .max(6),
+  recommendedSlicerProfile: z.object({
+    layerHeightMm: z.string(),
+    wallLoops: z.string(),
+    infillPct: z.string(),
+    infillPattern: z.string(),
+    nozzleTempC: z.string(),
+    bedTempC: z.string(),
+    coolingFanPct: z.string(),
+    speedMmS: z.string(),
+  }),
+});
+
+export type ProjectAdvisorOutput = z.infer<typeof ProjectAdvisorOutputSchema>;

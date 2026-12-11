@@ -244,11 +244,11 @@ export function ZHeightZoneVisualizer({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md">
+    <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-semibold text-slate-900">Z-height failure zones</h3>
+        <h3 className="text-sm font-bold text-slate-900">Z-height failure zones</h3>
         {typeof maxZHeightMm === "number" && maxZHeightMm > 0 && (
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+          <span className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-600">
             Max Z: {maxZHeightMm} mm
           </span>
         )}

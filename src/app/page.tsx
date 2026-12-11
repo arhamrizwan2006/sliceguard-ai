@@ -258,7 +258,7 @@ const STEPS = [
 ] as const;
 
 const CARD_SURFACE =
-  "rounded-2xl border border-slate-200/80 bg-white/85 backdrop-blur-sm shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-md";
+  "rounded-xl border border-[#E2E8F0] bg-white transition-colors duration-150 hover:border-[#EA580C]/40";
 
 export default function HomePage() {
   const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -292,22 +292,12 @@ export default function HomePage() {
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#F7F8FA] text-slate-900">
-      {/* Ambient Background Layer */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(circle_at_top_right,rgba(234,88,12,0.14),transparent_52%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.10),transparent_48%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-engineering-grid pointer-events-none fixed inset-0 -z-0 opacity-75"
-      />
-
+    <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
       <Navbar />
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Hero Section */}
-        <section className="py-8 sm:py-12 lg:py-14">
+        <section className="py-8 sm:py-12">
           <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
             {/* Left Column */}
             <div className="lg:col-span-7">
@@ -399,10 +389,10 @@ export default function HomePage() {
             </div>
 
             {/* Right Column: Interactive Live Pre-Flight Audit Preview */}
-            <div className="animate-fade-slide-up anim-delay-200 lg:col-span-5">
+            <div className="lg:col-span-5">
               <aside
                 aria-label="Live pre-flight audit preview"
-                className="rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-md backdrop-blur-md transition-all duration-200 hover:border-orange-500/40 hover:shadow-lg"
+                className="rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#EA580C]/40"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
@@ -746,7 +736,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-slate-200/80 bg-white/80 py-6 text-center text-sm text-slate-500 backdrop-blur-sm">
+      <footer className="border-t border-[#E2E8F0] bg-white py-6 text-center text-sm text-slate-500">
         SliceGuard AI — check before you print.
       </footer>
 

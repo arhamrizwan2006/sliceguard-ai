@@ -2,6 +2,11 @@ export interface GcodeTelemetry {
   slicerHeader: string | null;
   lineCount: number;
   maxZHeightMm: number;
+  partDimensionsMm?: {
+    x: number;
+    y: number;
+    z: number;
+  };
   estimatedLayerCount: number;
   hotendTempsC: number[];
   bedTempsC: number[];
@@ -38,6 +43,12 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
 
   let slicerHeader: string | null = null;
   let maxZHeightMm = 0;
+  let lastX: number | null = null;
+  let lastY: number | null = null;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
   let layerMarkerCount = 0;
   const hotendTemps: number[] = [];
   const bedTemps: number[] = [];
@@ -123,6 +134,24 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
       const f = getParam(code, "F");
       const hasXY = x !== null || y !== null;
 
+      if (e !== null && e > 0 && hasXY) {
+        for (const px of [lastX, x]) {
+          if (px !== null && px >= -500 && px <= 1500) {
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+          }
+        }
+        for (const py of [lastY, y]) {
+          if (py !== null && py >= -500 && py <= 1500) {
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
+        }
+      }
+
+      if (x !== null) lastX = x;
+      if (y !== null) lastY = y;
+
       if (hasXY && f !== null && f > 0) {
         if (e !== null && e > 0) {
           if (f > maxPrintSpeedMmMin) {
@@ -151,10 +180,18 @@ export function parseGcodeText(rawText: string): GcodeTelemetry {
       ? layerMarkerCount
       : Math.round(round2(maxZHeightMm) / 0.2);
 
+  const hasXBounds = Number.isFinite(minX) && Number.isFinite(maxX) && maxX >= minX;
+  const hasYBounds = Number.isFinite(minY) && Number.isFinite(maxY) && maxY >= minY;
+
   return {
     slicerHeader,
     lineCount: lines.length,
     maxZHeightMm: round2(maxZHeightMm),
+    partDimensionsMm: {
+      x: hasXBounds ? round2(maxX - minX) : 0,
+      y: hasYBounds ? round2(maxY - minY) : 0,
+      z: round2(maxZHeightMm),
+    },
     estimatedLayerCount,
     hotendTempsC: sortedUnique(hotendTemps),
     bedTempsC: sortedUnique(bedTemps),
