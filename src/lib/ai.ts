@@ -1,4 +1,4 @@
-import { generateText, Output, type UserModelMessage } from "ai";
+import { generateText, Output, type ModelMessage, type UserModelMessage } from "ai";
 import { google } from "@ai-sdk/google";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { z } from "zod";
@@ -13,6 +13,7 @@ import {
 import {
   PrintAuditOutputSchema,
   ProjectAdvisorOutputSchema,
+  type CopilotChatInput,
   type FilamentType,
   type PrintAuditOutput,
   type ProjectAdvisorOutput,
@@ -70,9 +71,22 @@ export interface RunProjectDesignAdvisorResult {
   modelVersion: string;
 }
 
+export interface RunCopilotChatParams {
+  userId: string;
+  messages: CopilotChatInput["messages"];
+  printers: PrinterProfileContext[];
+  useOpenRouter: boolean;
+}
+
+export interface RunCopilotChatResult {
+  reply: string;
+  modelVersion: string;
+}
+
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
 const FALLBACK_OPENROUTER_MODEL = "openrouter/free";
+const COPILOT_PROMPT_VERSION = "sliceguard-copilot-v1";
 
 function getGeminiModelId(): string {
   return process.env.AI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
@@ -98,24 +112,25 @@ function createOpenRouterClient() {
   });
 }
 
-function isRateLimitError(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const rec = err as Record<string, unknown>;
-  if (rec.statusCode === 429 || rec.status === 429) return true;
-  const msg = rec.message ? String(rec.message).toLowerCase() : "";
-  return msg.includes("429") || msg.includes("rate limit") || msg.includes("too many requests");
+function stripThinkBlocks(rawText: string): string {
+  return rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
 }
 
-function extractJsonObjectText(raw: string): string {
-  const trimmed = raw.trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fenced ? fenced[1].trim() : trimmed;
+/**
+ * Extracts and parses a JSON object from an LLM response that may contain
+ * `<think>...</think>` blocks, markdown code fences, or conversational wrapping.
+ */
+export function extractJsonObject(rawText: string): unknown {
+  const withoutThink = stripThinkBlocks(rawText);
+  const fenced = withoutThink.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : withoutThink;
   const start = candidate.indexOf("{");
   const end = candidate.lastIndexOf("}");
-  if (start !== -1 && end > start) {
-    return candidate.slice(start, end + 1);
+  if (start === -1 || end <= start) {
+    throw new Error("No JSON object found in model output.");
   }
-  return candidate;
+  const sliced = candidate.slice(start, end + 1);
+  return JSON.parse(sliced);
 }
 
 async function generateValidatedViaOpenRouter<T>(options: {
@@ -127,13 +142,16 @@ async function generateValidatedViaOpenRouter<T>(options: {
 }): Promise<{ data: T; modelId: string }> {
   const openrouter = createOpenRouterClient();
 
-  const callModel = async (targetModel: string, msgContent: UserModelMessage["content"]) => {
+  const callModel = async (
+    targetModel: string,
+    msgContent: UserModelMessage["content"]
+  ) => {
     const res = await generateText({
       model: openrouter(targetModel),
       system: `${options.system}\n\nIMPORTANT: Respond with ONLY a valid JSON object matching this exact schema (no markdown commentary):\n${options.schemaHint}`,
       messages: [{ role: "user", content: msgContent }],
     });
-    const parsedJson = JSON.parse(extractJsonObjectText(res.text));
+    const parsedJson = extractJsonObject(res.text);
     return {
       data: options.schema.parse(parsedJson),
       modelId: targetModel,
@@ -142,14 +160,16 @@ async function generateValidatedViaOpenRouter<T>(options: {
 
   try {
     return await callModel(options.modelId, options.content);
-  } catch (err) {
-    // Secondary fallback to openrouter/free if primary :free endpoint hits 429 or rejects
-    if (options.modelId !== FALLBACK_OPENROUTER_MODEL && (isRateLimitError(err) || Array.isArray(options.content))) {
+  } catch (primaryErr) {
+    // Always try secondary openrouter/free fallback when primary :free hits 429 or schema errors
+    if (options.modelId !== FALLBACK_OPENROUTER_MODEL) {
       try {
         return await callModel(FALLBACK_OPENROUTER_MODEL, options.content);
       } catch (fallbackErr) {
-        // If multimodal array was rejected by free router model, retry text portion cleanly
-        if (Array.isArray(options.content) && options.content.some((p) => p.type === "image")) {
+        if (
+          Array.isArray(options.content) &&
+          options.content.some((p) => p.type === "image")
+        ) {
           const textOnly = options.content
             .filter((p): p is { type: "text"; text: string } => p.type === "text")
             .map((p) => p.text)
@@ -159,7 +179,7 @@ async function generateValidatedViaOpenRouter<T>(options: {
         throw fallbackErr;
       }
     }
-    throw err;
+    throw primaryErr;
   }
 }
 
@@ -222,6 +242,30 @@ function serializePrintersContext(printers: PrinterProfileContext[]) {
   }));
 }
 
+async function fetchRecentAnalyses(userId: string) {
+  const recentResult = await pool.query<RecentAnalysisRow>(
+    `SELECT id, file_name, filament_type, risk_score, risk_level, diagnosis_summary, failure_modes, created_at
+     FROM print_analyses
+     WHERE user_id = $1
+     ORDER BY created_at DESC
+     LIMIT 3`,
+    [userId]
+  );
+
+  return recentResult.rows.map((row) => ({
+    fileName: row.file_name,
+    filamentType: row.filament_type,
+    riskScore: row.risk_score,
+    riskLevel: row.risk_level,
+    diagnosisSummary: row.diagnosis_summary,
+    failureModes: row.failure_modes,
+    createdAt:
+      row.created_at instanceof Date
+        ? row.created_at.toISOString()
+        : String(row.created_at),
+  }));
+}
+
 export async function runPrintPreflightAudit({
   userId,
   fileName,
@@ -233,14 +277,7 @@ export async function runPrintPreflightAudit({
   const geminiModelId = getGeminiModelId();
   const primaryOpenRouterModel = getPrimaryOpenRouterModelId();
 
-  const recentResult = await pool.query<RecentAnalysisRow>(
-    `SELECT id, file_name, filament_type, risk_score, risk_level, diagnosis_summary, failure_modes, created_at
-     FROM print_analyses
-     WHERE user_id = $1
-     ORDER BY created_at DESC
-     LIMIT 3`,
-    [userId]
-  );
+  const historyContext = await fetchRecentAnalyses(userId);
 
   const printerContext = printer
     ? {
@@ -257,22 +294,6 @@ export async function runPrintPreflightAudit({
         notes: printer.notes,
       }
     : "No saved printer profile selected (assume standard 0.40 mm nozzle, 260 C hotend limit, 100 C bed limit, 220x220x250 mm build volume).";
-
-  const historyContext =
-    recentResult.rows.length > 0
-      ? recentResult.rows.map((row) => ({
-          fileName: row.file_name,
-          filamentType: row.filament_type,
-          riskScore: row.risk_score,
-          riskLevel: row.risk_level,
-          diagnosisSummary: row.diagnosis_summary,
-          failureModes: row.failure_modes,
-          createdAt:
-            row.created_at instanceof Date
-              ? row.created_at.toISOString()
-              : String(row.created_at),
-        }))
-      : [];
 
   const promptText = [
     `Perform a pre-flight FDM print risk audit for the following sliced G-code file.`,
@@ -316,7 +337,6 @@ export async function runPrintPreflightAudit({
     if (!process.env.OPENROUTER_API_KEY?.trim()) {
       throw geminiErr;
     }
-    // Text-only Nemotron cannot accept image inputs; route image fallbacks through openrouter/free.
     const fallbackTarget = photoDataUrl
       ? FALLBACK_OPENROUTER_MODEL
       : primaryOpenRouterModel;
@@ -373,30 +393,46 @@ export async function runProjectDesignAdvisor({
     JSON.stringify(serializePrintersContext(printers), null, 2),
   ].join("\n");
 
+  const runGemini = async () => {
+    const result = await generateText({
+      model: google(geminiModelId),
+      system: PROJECT_ADVISOR_SYSTEM_PROMPT,
+      output: Output.object({
+        schema: ProjectAdvisorOutputSchema,
+      }),
+      messages: [{ role: "user", content: userPrompt }],
+    });
+    return {
+      data: ProjectAdvisorOutputSchema.parse(result.output),
+      modelId: geminiModelId,
+    };
+  };
+
   let recommendation: ProjectAdvisorOutput;
   let usedModelId = geminiModelId;
 
   if (useOpenRouter) {
-    const orRes = await generateValidatedViaOpenRouter({
-      modelId: primaryOpenRouterModel,
-      system: PROJECT_ADVISOR_SYSTEM_PROMPT,
-      content: userPrompt,
-      schema: ProjectAdvisorOutputSchema,
-      schemaHint: ADVISOR_SCHEMA_HINT,
-    });
-    recommendation = orRes.data;
-    usedModelId = orRes.modelId;
+    try {
+      // Try OPENROUTER_MODEL (Nemotron 3 Super) -> fallback openrouter/free -> fallback Gemini
+      const orRes = await generateValidatedViaOpenRouter({
+        modelId: primaryOpenRouterModel,
+        system: PROJECT_ADVISOR_SYSTEM_PROMPT,
+        content: userPrompt,
+        schema: ProjectAdvisorOutputSchema,
+        schemaHint: ADVISOR_SCHEMA_HINT,
+      });
+      recommendation = orRes.data;
+      usedModelId = orRes.modelId;
+    } catch {
+      const gemRes = await runGemini();
+      recommendation = gemRes.data;
+      usedModelId = gemRes.modelId;
+    }
   } else {
     try {
-      const result = await generateText({
-        model: google(geminiModelId),
-        system: PROJECT_ADVISOR_SYSTEM_PROMPT,
-        output: Output.object({
-          schema: ProjectAdvisorOutputSchema,
-        }),
-        messages: [{ role: "user", content: userPrompt }],
-      });
-      recommendation = ProjectAdvisorOutputSchema.parse(result.output);
+      const gemRes = await runGemini();
+      recommendation = gemRes.data;
+      usedModelId = gemRes.modelId;
     } catch (geminiErr) {
       if (!process.env.OPENROUTER_API_KEY?.trim()) {
         throw geminiErr;
@@ -431,5 +467,91 @@ export async function runProjectDesignAdvisor({
   return {
     recommendation,
     modelVersion: `${usedModelId}:${PROJECT_ADVISOR_PROMPT_VERSION}`,
+  };
+}
+
+export async function runCopilotChat({
+  userId,
+  messages,
+  printers,
+  useOpenRouter,
+}: RunCopilotChatParams): Promise<RunCopilotChatResult> {
+  const geminiModelId = getGeminiModelId();
+  const primaryOpenRouterModel = getPrimaryOpenRouterModelId();
+  const historyContext = await fetchRecentAnalyses(userId);
+
+  const systemPrompt = [
+    `You are SliceGuard AI Copilot (${COPILOT_PROMPT_VERSION}), an expert FDM 3D-printing, CAD/DfAM, slicer tuning, and print-failure troubleshooting assistant.`,
+    `Give concise, quantitative, well-formatted Markdown answers with exact temperatures (°C), print speeds (mm/s and mm/min), cooling fan %, retraction lengths (mm), wall loops, infill %, and orientation guidance.`,
+    `Always respect physical hardware limits when recommending temperatures (e.g., stock PTFE hotends max 250–260 °C vs. all-metal > 260 °C).`,
+    ``,
+    `User's Saved Printer Fleet:`,
+    JSON.stringify(serializePrintersContext(printers), null, 2),
+    ``,
+    `User's Recent Pre-Flight Audits:`,
+    JSON.stringify(historyContext, null, 2),
+  ].join("\n");
+
+  const aiMessages: ModelMessage[] = messages.map((m) => ({
+    role: m.role,
+    content: m.content,
+  }));
+
+  const callGemini = async () => {
+    const res = await generateText({
+      model: google(geminiModelId),
+      system: systemPrompt,
+      messages: aiMessages,
+    });
+    return {
+      reply: stripThinkBlocks(res.text),
+      modelId: geminiModelId,
+    };
+  };
+
+  const callOpenRouterWithFallback = async () => {
+    const openrouter = createOpenRouterClient();
+    try {
+      const res = await generateText({
+        model: openrouter(primaryOpenRouterModel),
+        system: systemPrompt,
+        messages: aiMessages,
+      });
+      const text = stripThinkBlocks(res.text);
+      if (!text) throw new Error("Empty OpenRouter response.");
+      return { reply: text, modelId: primaryOpenRouterModel };
+    } catch {
+      const res = await generateText({
+        model: openrouter(FALLBACK_OPENROUTER_MODEL),
+        system: systemPrompt,
+        messages: aiMessages,
+      });
+      const text = stripThinkBlocks(res.text);
+      if (!text) throw new Error("Empty OpenRouter fallback response.");
+      return { reply: text, modelId: FALLBACK_OPENROUTER_MODEL };
+    }
+  };
+
+  let out: { reply: string; modelId: string };
+  if (useOpenRouter) {
+    try {
+      out = await callOpenRouterWithFallback();
+    } catch {
+      out = await callGemini();
+    }
+  } else {
+    try {
+      out = await callGemini();
+    } catch (geminiErr) {
+      if (!process.env.OPENROUTER_API_KEY?.trim()) {
+        throw geminiErr;
+      }
+      out = await callOpenRouterWithFallback();
+    }
+  }
+
+  return {
+    reply: out.reply,
+    modelVersion: `${out.modelId}:${COPILOT_PROMPT_VERSION}`,
   };
 }

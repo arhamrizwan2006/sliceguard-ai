@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk, Commissioner } from "next/font/google";
+import { AiCopilotLayoutShell } from "@/components/AiCopilotDrawer";
 import "./globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
@@ -38,8 +39,8 @@ export default function RootLayout({
       lang="en"
       className={`${schibstedGrotesk.variable} ${commissioner.variable}`}
     >
-      <body className="bg-[#F7F8FA] text-[#111827] font-body antialiased min-h-screen">
-        {children}
+      <body className="bg-[#FAFAFA] text-[#0F172A] font-body antialiased min-h-screen">
+        <AiCopilotLayoutShell>{children}</AiCopilotLayoutShell>
       </body>
     </html>
   );

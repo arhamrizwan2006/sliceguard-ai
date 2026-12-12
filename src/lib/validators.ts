@@ -156,14 +156,21 @@ export type PrintAuditOutput = z.infer<typeof PrintAuditOutputSchema>;
 export const ADVISOR_ENV_TAGS = [
   "Outdoor / UV",
   "High Heat > 60°C",
-  "Load-Bearing",
-  "Impact / Flex",
-  "Precision Fit",
+  "Sub-Zero / Cold",
+  "Waterproof / Moisture",
+  "Chemical / Fuel Contact",
+  "High Load-Bearing",
+  "Impact / Vibration",
+  "Flexible / Snap-Fit",
+  "Precision Tolerance (±0.1mm)",
+  "Food-Safe Contact",
+  "Electronics / ESD Safe",
+  "Lightweight / Thin-Wall",
 ] as const;
 
 export const ProjectAdvisorInputSchema = z.object({
   projectGoal: z.string().trim().min(3).max(800),
-  environmentTags: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
+  environmentTags: z.array(z.string().trim().min(1).max(60)).max(16).default([]),
   partDimensionsMm: z
     .object({
       x: z.number().nonnegative().max(2000),
@@ -230,3 +237,15 @@ export const ProjectAdvisorOutputSchema = z.object({
 });
 
 export type ProjectAdvisorOutput = z.infer<typeof ProjectAdvisorOutputSchema>;
+
+export const CopilotMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(4000),
+});
+
+export const CopilotChatInputSchema = z.object({
+  messages: z.array(CopilotMessageSchema).min(1).max(20),
+  useOpenRouter: z.boolean().optional().default(false),
+});
+
+export type CopilotChatInput = z.infer<typeof CopilotChatInputSchema>;

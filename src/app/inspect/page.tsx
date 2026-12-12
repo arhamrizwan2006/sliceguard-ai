@@ -6,10 +6,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowRight,
   Box,
   CheckCircle2,
-  Compass,
   Download,
   Flame,
   Loader2,
@@ -40,7 +38,7 @@ import { FILAMENT_TYPES, type FilamentType } from "@/lib/validators";
 const Gcode3DViewer = dynamic(() => import("@/components/Gcode3DViewer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-72 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] text-xs font-medium text-slate-500">
+    <div className="flex h-[420px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] text-xs font-medium text-slate-500">
       <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#EA580C]" aria-hidden="true" />
       Initializing 3D toolpath viewport…
     </div>
@@ -50,7 +48,7 @@ const Gcode3DViewer = dynamic(() => import("@/components/Gcode3DViewer"), {
 const AUDIT_STAGES = [
   "Validating telemetry",
   "Checking thermal limits",
-  "Running Gemini diagnostics",
+  "Running AI diagnostics",
 ] as const;
 
 type Printer = {
@@ -108,6 +106,17 @@ function parseFilamentParam(raw: string | null): FilamentType | null {
   return (FILAMENT_TYPES as readonly string[]).includes(upper)
     ? (upper as FilamentType)
     : null;
+}
+
+function shortenSlicerLabel(header: string | null | undefined): string {
+  if (!header) return "Unknown";
+  const lower = header.toLowerCase();
+  if (lower.includes("orcaslicer")) return "OrcaSlicer";
+  if (lower.includes("prusaslicer")) return "PrusaSlicer";
+  if (lower.includes("bambu")) return "Bambu Studio";
+  if (lower.includes("cura")) return "Cura";
+  if (lower.includes("simplify3d")) return "Simplify3D";
+  return header.replace(/^;\s*/, "").slice(0, 22);
 }
 
 function normalizeAnalysis(raw: unknown): AnalysisRecord {
@@ -255,7 +264,6 @@ function InspectPageInner() {
 
   const selectedPrinter = printers.find((p) => p.id === printerId) ?? null;
 
-  // Keep filament-dependent weight synchronized whenever filament changes
   const telemetry: GcodeTelemetry | null = useMemo(() => {
     if (!parsedTelemetry) return null;
     const extruded = parsedTelemetry.extrudedFilamentMm ?? 0;
@@ -411,91 +419,85 @@ function InspectPageInner() {
   }
 
   const dims = telemetry?.partDimensionsMm;
-  const pills: Array<[string, string]> = telemetry
-    ? [
-        ["Slicer", telemetry.slicerHeader ?? "Unknown"],
-        ["Lines", String(telemetry.lineCount)],
-        [
-          "Part Size",
-          dims && (dims.x > 0 || dims.y > 0)
-            ? `${dims.x} × ${dims.y} × ${dims.z} mm`
-            : `Z ${telemetry.maxZHeightMm} mm`,
-        ],
-        ["Max Z", `${telemetry.maxZHeightMm} mm`],
-        ["Layers", String(telemetry.estimatedLayerCount)],
-        [
-          "Hotend",
-          telemetry.hotendTempsC.length
-            ? `${telemetry.hotendTempsC.join(", ")} °C`
-            : "—",
-        ],
-        [
-          "Bed",
-          telemetry.bedTempsC.length
-            ? `${telemetry.bedTempsC.join(", ")} °C`
-            : "—",
-        ],
-        [
-          "Print speed",
-          `${telemetry.maxPrintSpeedMmMin} mm/min (${Math.round(
-            telemetry.maxPrintSpeedMmMin / 60
-          )} mm/s)`,
-        ],
-        [
-          "Travel speed",
-          `${telemetry.maxTravelSpeedMmMin} mm/min (${Math.round(
-            telemetry.maxTravelSpeedMmMin / 60
-          )} mm/s)`,
-        ],
-        [
-          "Fan",
-          telemetry.fanSpeedsPct.length
-            ? `${telemetry.fanSpeedsPct.join(", ")}%`
-            : "—",
-        ],
-        ["Retractions", String(telemetry.retractionCount)],
-        ["Bed leveling", telemetry.hasAutoBedLeveling ? "Yes (G29)" : "No"],
-        [
-          "Extruded",
-          `${telemetry.extrudedFilamentMm ?? 0} mm`,
-        ],
-        [
-          "Est. Weight",
-          `${telemetry.estimatedWeightGrams ?? 0} g`,
-        ],
-        [
-          "Peak Flow",
-          `${telemetry.peakVolumetricFlowMm3s ?? 0} mm³/s`,
-        ],
-      ]
-    : [];
+  const kpiCards: Array<{ label: string; value: string; sub?: string }> =
+    telemetry
+      ? [
+          {
+            label: "Hotend / Bed",
+            value: `${
+              telemetry.hotendTempsC.length
+                ? `${Math.max(...telemetry.hotendTempsC)}°`
+                : "—"
+            } / ${
+              telemetry.bedTempsC.length
+                ? `${Math.max(...telemetry.bedTempsC)}°C`
+                : "—"
+            }`,
+            sub: "Max commanded",
+          },
+          {
+            label: "Part Size",
+            value:
+              dims && (dims.x > 0 || dims.y > 0)
+                ? `${dims.x}×${dims.y}×${dims.z}`
+                : `Z ${telemetry.maxZHeightMm} mm`,
+            sub: "X × Y × Z mm",
+          },
+          {
+            label: "Extruded / Weight",
+            value: `${telemetry.extrudedFilamentMm ?? 0} mm`,
+            sub: `${telemetry.estimatedWeightGrams ?? 0} g est.`,
+          },
+          {
+            label: "Peak Flow",
+            value: `${telemetry.peakVolumetricFlowMm3s ?? 0} mm³/s`,
+            sub: "1.75 mm filament",
+          },
+          {
+            label: "Layers / Speed",
+            value: `${telemetry.estimatedLayerCount} L · ${Math.round(
+              telemetry.maxPrintSpeedMmMin / 60
+            )} mm/s`,
+            sub: `${telemetry.maxPrintSpeedMmMin} mm/min`,
+          },
+          {
+            label: "Fan / Leveling",
+            value: `${
+              telemetry.fanSpeedsPct.length
+                ? `${Math.max(...telemetry.fanSpeedsPct)}%`
+                : "0%"
+            } · ${telemetry.hasAutoBedLeveling ? "G29" : "None"}`,
+            sub: `${telemetry.retractionCount} retractions`,
+          },
+          {
+            label: "Slicer",
+            value: shortenSlicerLabel(telemetry.slicerHeader),
+            sub: "Detected profile",
+          },
+          {
+            label: "Lines",
+            value: telemetry.lineCount.toLocaleString(),
+            sub: `Travel ${Math.round(telemetry.maxTravelSpeedMmMin / 60)} mm/s`,
+          },
+        ]
+      : [];
 
   return (
     <InnerPageShell maxWidthClass="max-w-7xl">
       <PageHeroHeader
-        badge="3D G-Code Failure Inspector"
+        badge="3D Pre-Flight Inspection Workbench"
         badgeIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Inspect a print"
-        description="Inspect sliced .gcode in 3D, extract thermal & extrusion physics in-browser, and enforce hardware safety limits."
-        rightSlot={
-          <Link
-            href="/advisor"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
-          >
-            <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
-            Pre-Slice DfAM Advisor
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        }
+        description="Upload sliced .gcode for 3D toolpath inspection, in-browser thermal & flow physics, AI diagnostics, and one-click safe patching."
       />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left Column: Upload, Presets, Filament/Printer, Submit */}
-        <form onSubmit={handleSubmit} className="space-y-4 lg:col-span-5">
+      <div className="mx-auto mt-6 grid max-w-7xl grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left Column (lg:col-span-5): Upload & Presets, Print Setup, Safe Patched .gcode */}
+        <div className="space-y-5 lg:col-span-5">
           {printersLoaded && printers.length === 0 && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200 bg-orange-50/70 p-4 text-sm text-orange-950"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200 bg-orange-50/75 p-4 text-sm text-orange-950"
             >
               <div className="flex items-start gap-2.5">
                 <PrinterIcon
@@ -518,6 +520,7 @@ function InspectPageInner() {
             </div>
           )}
 
+          {/* G-Code Upload & Sample Presets Card */}
           <section
             aria-label="G-code upload"
             onDragOver={(e) => {
@@ -574,7 +577,7 @@ function InspectPageInner() {
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   1-Click Sample Presets
                 </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {SAMPLE_GCODES.map((preset) => (
                     <button
                       key={preset.id}
@@ -587,7 +590,7 @@ function InspectPageInner() {
                           preset.filament
                         )
                       }
-                      className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50 hover:text-[#EA580C]"
+                      className="truncate rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50 hover:text-[#EA580C]"
                     >
                       {preset.label}
                     </button>
@@ -597,8 +600,13 @@ function InspectPageInner() {
             )}
           </section>
 
-          <section className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {/* Print Setup Card */}
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5"
+          >
+            <h2 className="text-sm font-bold text-slate-900">Print Setup</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="filament"
@@ -625,7 +633,7 @@ function InspectPageInner() {
                   htmlFor="printer"
                   className="block text-xs font-semibold uppercase tracking-wider text-slate-600"
                 >
-                  Printer (optional)
+                  Target Printer
                 </label>
                 <select
                   id="printer"
@@ -633,7 +641,7 @@ function InspectPageInner() {
                   onChange={(e) => setPrinterId(e.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium focus:border-[#EA580C] focus:outline-none"
                 >
-                  <option value="">No printer selected</option>
+                  <option value="">Default (260 °C / 100 °C)</option>
                   {printers.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.nozzle_mm} mm)
@@ -666,7 +674,7 @@ function InspectPageInner() {
                     <img
                       src={photoDataUrl}
                       alt="Failed print preview"
-                      className="h-12 w-12 rounded-lg border border-[#E2E8F0] object-cover"
+                      className="h-11 w-11 rounded-lg border border-[#E2E8F0] object-cover"
                     />
                     <div className="text-xs">
                       <p className="font-medium text-slate-700">{photoName}</p>
@@ -716,14 +724,14 @@ function InspectPageInner() {
               ) : (
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               )}
-              {loading ? "Running AI audit…" : "Run AI audit"}
+              {loading ? "Running Pre-Flight Audit…" : "Run Pre-Flight Audit"}
             </button>
             {!telemetry && (
               <p className="text-center text-xs text-slate-500">
-                Load a <span className="font-mono">.gcode</span> file to enable auditing.
+                Upload a <span className="font-mono">.gcode</span> file or load a preset above to run an audit.
               </p>
             )}
-          </section>
+          </form>
 
           {loading && (
             <div
@@ -777,9 +785,65 @@ function InspectPageInner() {
               </div>
             </div>
           )}
-        </form>
 
-        {/* Right Column: 3D Toolpath Preview, Telemetry Pills, Audit Result & Auto-Patcher */}
+          {/* Safe Patched .gcode Diff & Download Card right beneath setup when issues detected */}
+          {result && patchResult && patchResult.patchCount > 0 && (
+            <section
+              aria-label="Safe patched G-code diff"
+              className="rounded-xl border border-orange-200 bg-white p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Wrench className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Safe Patched <span className="font-mono">.gcode</span>
+                  </h3>
+                  <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#EA580C]">
+                    {patchResult.patchCount} fix
+                    {patchResult.patchCount === 1 ? "" : "es"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadPatchedGcode}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download Safe Patched .gcode
+                </button>
+              </div>
+              <p className="mt-1.5 text-xs text-slate-600">
+                Clamps over-limit temperatures, caps ABS/ASA cooling fan speed, and injects stored mesh leveling after homing.
+              </p>
+
+              <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+                {patchResult.diffs.map((d, idx) => (
+                  <div
+                    key={`${d.lineNumber}-${idx}`}
+                    className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-2.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold tabular-nums text-slate-700">
+                        Line {d.lineNumber}
+                      </span>
+                      <span className="text-[11px] font-medium text-slate-600">
+                        {d.reason}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] text-red-700">
+                      − {d.original}
+                    </p>
+                    <p className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-emerald-700">
+                      + {d.updated}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right Column (lg:col-span-7): 3D Toolpath Preview, 2x4 KPI Telemetry Grid, Diagnostics & Fixes */}
         <div className="space-y-5 lg:col-span-7">
           <section
             aria-label="3D Toolpath Preview"
@@ -814,141 +878,89 @@ function InspectPageInner() {
                 dimensionsMm={telemetry?.partDimensionsMm ?? null}
               />
             ) : (
-              <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-[#CBD5E1] bg-[#FAFAFA] px-4 text-center">
-                <Box className="h-8 w-8 text-slate-300" aria-hidden="true" />
-                <p className="mt-2 text-sm font-semibold text-slate-700">
+              <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#FAFAFA] px-4 text-center">
+                <Box className="h-9 w-9 text-slate-300" aria-hidden="true" />
+                <p className="mt-2.5 text-sm font-semibold text-slate-700">
                   No toolpath loaded
                 </p>
                 <p className="mt-1 max-w-sm text-xs text-slate-500">
-                  Upload a sliced <span className="font-mono">.gcode</span> file or click a preset on the left to inspect its 3D extrusion path and live physics telemetry.
+                  Upload a sliced <span className="font-mono">.gcode</span> file or click a preset on the left to inspect its 3D extrusion paths, layer clipping, and physics KPIs.
                 </p>
               </div>
             )}
           </section>
 
+          {/* Symmetrical 2x4 KPI Telemetry & Physics Grid */}
           {telemetry && (
             <section
-              aria-label="Extracted telemetry"
+              aria-label="Extracted telemetry and physics KPIs"
               className="rounded-xl border border-[#E2E8F0] bg-white p-5"
             >
               <h2 className="text-sm font-bold text-slate-900">
-                Browser-Extracted Telemetry &amp; Physics
+                Telemetry &amp; Extrusion Physics
               </h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {pills.map(([label, value]) => (
-                  <span
-                    key={label}
-                    className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1 text-xs tabular-nums text-slate-800"
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {kpiCards.map((card) => (
+                  <div
+                    key={card.label}
+                    className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-2.5"
                   >
-                    <span className="font-semibold text-slate-500">{label}:</span>{" "}
-                    {value}
-                  </span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      {card.label}
+                    </span>
+                    <span className="mt-1 block truncate font-mono text-sm font-bold tabular-nums text-slate-900">
+                      {card.value}
+                    </span>
+                    {card.sub && (
+                      <span className="mt-0.5 block truncate text-[11px] tabular-nums text-slate-500">
+                        {card.sub}
+                      </span>
+                    )}
+                  </div>
                 ))}
               </div>
             </section>
           )}
 
+          {/* AI Failure Diagnostics & Slicer Fix Table Card */}
           {result && (
-            <section aria-label="Audit result" className="space-y-4">
-              <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  <RiskGaugeSvg
-                    score={result.riskScore}
-                    level={result.riskLevel}
-                    size={104}
-                    strokeWidth={10}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-                        Pre-Flight Audit Result
-                      </h2>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold tabular-nums ${
-                          getTierColorTokens(result.riskLevel, result.riskScore).badge
-                        }`}
-                      >
-                        Risk {result.riskScore} / 100 ·{" "}
-                        {getTierColorTokens(result.riskLevel, result.riskScore).label}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                      {result.diagnosisSummary}
-                    </p>
-                    <p className="mt-2 font-mono text-xs text-slate-500">
-                      {result.fileName} · {result.filamentType}
-                      {quota !== null ? ` · Quota left: ${quota}` : ""}
-                    </p>
+            <section
+              aria-label="Audit result"
+              className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5"
+            >
+              <div className="flex flex-col gap-5 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center">
+                <RiskGaugeSvg
+                  score={result.riskScore}
+                  level={result.riskLevel}
+                  size={104}
+                  strokeWidth={10}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                      AI Failure Diagnostics
+                    </h2>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold tabular-nums ${
+                        getTierColorTokens(result.riskLevel, result.riskScore).badge
+                      }`}
+                    >
+                      Risk {result.riskScore} / 100 ·{" "}
+                      {getTierColorTokens(result.riskLevel, result.riskScore).label}
+                    </span>
                   </div>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                    {result.diagnosisSummary}
+                  </p>
+                  <p className="mt-2 font-mono text-xs text-slate-500">
+                    {result.fileName} · {result.filamentType}
+                    {quota !== null ? ` · Quota left: ${quota}` : ""}
+                  </p>
                 </div>
               </div>
 
-              {/* Safe G-Code Auto-Patcher Panel */}
-              {patchResult && patchResult.patchCount > 0 && (
-                <div className="rounded-xl border border-orange-200 bg-white p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Wrench className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
-                        <h3 className="text-sm font-bold text-slate-900">
-                          Preview &amp; Download Safe Patched{" "}
-                          <span className="font-mono">.gcode</span>
-                        </h3>
-                        <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#EA580C]">
-                          {patchResult.patchCount} fix
-                          {patchResult.patchCount === 1 ? "" : "es"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Deterministic in-browser safety patches clamping over-limit temperatures, capping ABS/ASA cooling, or enabling stored bed mesh leveling.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleDownloadPatchedGcode}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
-                    >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      Download Patched .gcode
-                    </button>
-                  </div>
-
-                  <div className="mt-3 max-h-60 overflow-auto rounded-lg border border-[#E2E8F0]">
-                    <table className="w-full min-w-96 text-left text-xs">
-                      <thead className="bg-[#FAFAFA] text-slate-500">
-                        <tr className="border-b border-[#E2E8F0]">
-                          <th className="px-3 py-2 font-semibold">Line</th>
-                          <th className="px-3 py-2 font-semibold">Original</th>
-                          <th className="px-3 py-2 font-semibold">Patched</th>
-                          <th className="px-3 py-2 font-semibold">Reason</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {patchResult.diffs.map((d, idx) => (
-                          <tr
-                            key={`${d.lineNumber}-${idx}`}
-                            className="border-b border-slate-100 align-top last:border-b-0"
-                          >
-                            <td className="px-3 py-2 font-mono font-semibold tabular-nums text-slate-700">
-                              L{d.lineNumber}
-                            </td>
-                            <td className="px-3 py-2 font-mono text-red-700">
-                              {d.original}
-                            </td>
-                            <td className="px-3 py-2 font-mono whitespace-pre-wrap text-emerald-700">
-                              {d.updated}
-                            </td>
-                            <td className="px-3 py-2 text-slate-600">{d.reason}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
               <div className="grid gap-4 xl:grid-cols-12">
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 xl:col-span-7">
+                <div className="xl:col-span-7">
                   <h3 className="text-sm font-bold text-slate-900">
                     Failure Modes
                   </h3>
@@ -957,7 +969,7 @@ function InspectPageInner() {
                       No failure modes found.
                     </p>
                   ) : (
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-2.5 space-y-2">
                       {result.failureModes.map((m, i) => (
                         <li
                           key={`${m.mode}-${i}`}
@@ -999,7 +1011,7 @@ function InspectPageInner() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white p-5">
+              <div className="overflow-x-auto border-t border-[#E2E8F0] pt-4">
                 <h3 className="text-sm font-bold text-slate-900">
                   Current vs. Recommended Slicer Fixes
                 </h3>
@@ -1008,7 +1020,7 @@ function InspectPageInner() {
                     No slicer fixes suggested.
                   </p>
                 ) : (
-                  <table className="mt-3 w-full min-w-80 text-left text-xs sm:text-sm">
+                  <table className="mt-2.5 w-full min-w-80 text-left text-xs sm:text-sm">
                     <thead>
                       <tr className="border-b border-[#E2E8F0] text-slate-500">
                         <th className="py-2 pr-3 font-semibold">Setting</th>
@@ -1040,12 +1052,12 @@ function InspectPageInner() {
 
               <form
                 onSubmit={handleFeedback}
-                className="rounded-xl border border-[#E2E8F0] bg-white p-5"
+                className="border-t border-[#E2E8F0] pt-4"
               >
                 <h3 className="text-sm font-bold text-slate-900">
                   Was this diagnosis accurate?
                 </h3>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setWasAccurate(true)}

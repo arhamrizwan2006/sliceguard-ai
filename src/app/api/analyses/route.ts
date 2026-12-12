@@ -11,6 +11,7 @@ import {
 } from "@/lib/validators";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const ListAnalysesQuerySchema = z.object({
   search: z.string().max(160).optional().default(""),
