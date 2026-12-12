@@ -926,6 +926,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 <textarea
                   id="copilot-chat-input"
                   name="chatPrompt"
+                  autoComplete="off"
                   rows={3}
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
@@ -969,6 +970,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   <textarea
                     id="copilot-goal"
                     name="projectGoal"
+                    autoComplete="off"
                     rows={3}
                     value={projectGoal}
                     onChange={(e) => setProjectGoal(e.target.value)}

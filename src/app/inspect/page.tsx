@@ -1122,6 +1122,7 @@ function InspectPageInner() {
                 <input
                   id="actualOutcome"
                   name="actualOutcome"
+                  autoComplete="off"
                   value={actualOutcome}
                   onChange={(e) => setActualOutcome(e.target.value)}
                   placeholder="e.g. Print failed with warping on layer 12"

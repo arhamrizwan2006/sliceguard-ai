@@ -563,6 +563,8 @@ export default function Gcode3DViewer({
             <Minus className="h-3 w-3" aria-hidden="true" />
           </button>
           <input
+            id="viewer-max-layer"
+            name="maxLayerPct"
             type="range"
             min={10}
             max={100}

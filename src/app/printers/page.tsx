@@ -404,6 +404,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
             <input
               id="printer-name"
               name="name"
+              autoComplete="off"
               value={form.name}
               onChange={(e) => set("name", e.target.value)}
               placeholder="e.g. Prusa MK4"
@@ -440,6 +441,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
             <input
               id="printer-notes"
               name="notes"
+              autoComplete="off"
               value={form.notes}
               onChange={(e) => set("notes", e.target.value)}
               placeholder="e.g. Enclosed, PEI sheet"

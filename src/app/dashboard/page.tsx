@@ -309,7 +309,8 @@ export default function DashboardPage() {
                     : `${stats.feedbackAccuracyPct}%`}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {stats.totalFeedbackCount} feedback responses
+                  {stats.totalFeedbackCount} feedback{" "}
+                  {stats.totalFeedbackCount === 1 ? "response" : "responses"}
                 </p>
               </div>
             </section>

@@ -500,6 +500,9 @@ export default function HistoryPage() {
                 aria-hidden="true"
               />
               <input
+                id="history-search"
+                name="search"
+                autoComplete="off"
                 aria-label="Search inspections"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -508,6 +511,8 @@ export default function HistoryPage() {
               />
             </div>
             <select
+              id="history-sort"
+              name="sort"
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value as "newest" | "risk_desc");

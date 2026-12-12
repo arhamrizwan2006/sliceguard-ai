@@ -42,6 +42,7 @@ function PasswordInput({
       <div className="relative flex items-center">
         <input
           id={id}
+          name={id}
           type={visible ? "text" : "password"}
           required
           minLength={minLength}
@@ -468,11 +469,13 @@ function AuthFormInner() {
                 onSubmit={handleVerifyOtpSubmit}
                 className="flex flex-col gap-4"
               >
-                <label className="flex flex-col gap-1.5">
+                <label htmlFor="verify-otp-code" className="flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-[#4B5563]">
                     6-Digit Verification Code
                   </span>
                   <input
+                    id="verify-otp-code"
+                    name="otpCode"
                     type="text"
                     inputMode="numeric"
                     pattern="\d{6}"
@@ -555,11 +558,13 @@ function AuthFormInner() {
                 onSubmit={handleForgotEmailSubmit}
                 className="flex flex-col gap-4"
               >
-                <label className="flex flex-col gap-1">
+                <label htmlFor="forgot-email" className="flex flex-col gap-1">
                   <span className="font-label text-label-md text-[#4B5563]">
                     Email
                   </span>
                   <input
+                    id="forgot-email"
+                    name="resetEmail"
                     type="email"
                     required
                     autoComplete="email"
@@ -640,11 +645,13 @@ function AuthFormInner() {
                 onSubmit={handleResetPasswordSubmit}
                 className="flex flex-col gap-4"
               >
-                <label className="flex flex-col gap-1.5">
+                <label htmlFor="reset-otp-code" className="flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-[#4B5563]">
                     6-Digit Reset Code
                   </span>
                   <input
+                    id="reset-otp-code"
+                    name="resetOtp"
                     type="text"
                     inputMode="numeric"
                     pattern="\d{6}"
@@ -766,11 +773,13 @@ function AuthFormInner() {
                 className="flex flex-col gap-4"
               >
                 {!isSignIn && (
-                  <label className="flex flex-col gap-1">
+                  <label htmlFor="auth-name" className="flex flex-col gap-1">
                     <span className="font-label text-label-md text-[#4B5563]">
                       Name
                     </span>
                     <input
+                      id="auth-name"
+                      name="name"
                       type="text"
                       required
                       autoComplete="name"
@@ -782,11 +791,13 @@ function AuthFormInner() {
                   </label>
                 )}
 
-                <label className="flex flex-col gap-1">
+                <label htmlFor="auth-email" className="flex flex-col gap-1">
                   <span className="font-label text-label-md text-[#4B5563]">
                     Email
                   </span>
                   <input
+                    id="auth-email"
+                    name="email"
                     type="email"
                     required
                     autoComplete="email"
