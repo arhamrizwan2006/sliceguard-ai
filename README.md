@@ -247,11 +247,11 @@ npx.cmd tsx scripts/eval-benchmark.ts
 
 ## Evaluator Demo Account
 
-A verified demo account (**`Zaid`**) is seeded in the Neon PostgreSQL database for evaluating [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
+A verified demo account (**`Arham`**) is seeded in the Neon PostgreSQL database for evaluating [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
 
 | Field | Value |
 |---|---|
-| **Name** | `Zaid` |
+| **Name** | `Arham` |
 | **Email** | `ffarhamff1234@gmail.com` |
 | **Password** | Provided in course submission notes *(not stored in repository or `.env.local`)* |
 | **Email Verified** | `true` |
