@@ -38,8 +38,8 @@ pdf_options:
 <span class="cover-meta-value">https://github.com/arhamrizwan2006/sliceguard-ai</span>
 </div>
 <div>
-<span class="cover-meta-label">AI Inference Model</span>
-<span class="cover-meta-value">gemini-3.5-flash-lite (sliceguard-audit-v1)</span>
+<span class="cover-meta-label">AI Inference Models</span>
+<span class="cover-meta-value">Gemini 3.5 Flash-Lite + NVIDIA Nemotron 3 Super 120B</span>
 </div>
 <div>
 <span class="cover-meta-label">Submission Date</span>
@@ -66,7 +66,7 @@ pdf_options:
 </div>
 </div>
 </div>
-<div class="cover-footer-note">Full-Stack Next.js 15 • Neon Serverless PostgreSQL • Better Auth OTP • Vercel AI SDK • Recharts Analytics</div>
+<div class="cover-footer-note">Next.js 15 App Router • Three.js 3D Viewer • Neon Serverless PostgreSQL • Better Auth OTP • Dual-Engine AI</div>
 </div>
 
 <div class="toc-page">
@@ -74,16 +74,16 @@ pdf_options:
 <ul class="toc-list">
 <li class="toc-item"><div><div class="toc-item-title">Chapter 1: Introduction, Problem Statement &amp; Related Work</div><div class="toc-item-sub">FDM slicing gaps, pre-flight motivation, and comparison against existing alternatives</div></div><span class="toc-badge">Ch. 1</span></li>
 <li class="toc-item"><div><div class="toc-item-title">Chapter 2: User Discovery &amp; Requirements Analysis</div><div class="toc-item-sub">Stage 1 discovery interviews (U-01–U-05) and functional/non-functional requirements</div></div><span class="toc-badge">Ch. 2</span></li>
-<li class="toc-item"><div><div class="toc-item-title">Chapter 3: System Architecture &amp; Tech Stack</div><div class="toc-item-sub">Next.js 15 App Router, Neon PostgreSQL, Better Auth OTP, and Vercel AI SDK flow</div></div><span class="toc-badge">Ch. 3</span></li>
+<li class="toc-item"><div><div class="toc-item-title">Chapter 3: System Architecture &amp; Tech Stack</div><div class="toc-item-sub">TikZ architecture diagram, architectural justifications, Next.js 15, Neon, Better Auth &amp; dual-engine AI</div></div><span class="toc-badge">Ch. 3</span></li>
 <li class="toc-item"><div><div class="toc-item-title">Chapter 4: Database Schema &amp; Security Controls</div><div class="toc-item-sub">8-table Neon schema, user_id IDOR scoping, rate limiting, and 20/day quota guard</div></div><span class="toc-badge">Ch. 4</span></li>
-<li class="toc-item"><div><div class="toc-item-title">Chapter 5: Browser Telemetry Parser &amp; Hybrid AI Guardrail</div><div class="toc-item-sub">Client-side parseGcodeText engine, Level 3 AI pipeline, and deterministic thermal override</div></div><span class="toc-badge">Ch. 5</span></li>
-<li class="toc-item"><div><div class="toc-item-title">Chapter 6: Testing &amp; 25-Case AI Evaluation Benchmark</div><div class="toc-item-sub">TC-01–TC-15 live verification matrix, 25-case benchmark metrics, and boundary analysis</div></div><span class="toc-badge">Ch. 6</span></li>
-<li class="toc-item"><div><div class="toc-item-title">Chapter 7: Usability Testing, Implemented UX Upgrades &amp; Limitations</div><div class="toc-item-sub">Stage 8 live walkthrough (3m 27s avg), shipped UX upgrades, and technical limits</div></div><span class="toc-badge">Ch. 7</span></li>
-<li class="toc-item"><div><div class="toc-item-title">Chapter 8: Deployment, Environment &amp; Monitoring</div><div class="toc-item-sub">Vercel production hosting, .env isolation, Neon connection pooling, and 20/day quota monitoring</div></div><span class="toc-badge">Ch. 8</span></li>
+<li class="toc-item"><div><div class="toc-item-title">Chapter 5: Browser Telemetry, 3D Engine &amp; Hybrid AI Guardrail</div><div class="toc-item-sub">Client-side parser, Three.js viewer, physics metrics, safe .gcode auto-patcher &amp; dual-engine AI</div></div><span class="toc-badge">Ch. 5</span></li>
+<li class="toc-item"><div><div class="toc-item-title">Chapter 6: Testing, Live QA &amp; 25-Case AI Evaluation Benchmark</div><div class="toc-item-sub">17-route build, 91-request browser QA, TC-01–TC-15 matrix, and 25-case benchmark analysis</div></div><span class="toc-badge">Ch. 6</span></li>
+<li class="toc-item"><div><div class="toc-item-title">Chapter 7: Usability Testing, v1.0.0 UX Features &amp; Limitations</div><div class="toc-item-sub">Stage 8 live walkthrough (3m 27s avg), 420px AI Copilot drawer, 3D D-pad &amp; remaining limits</div></div><span class="toc-badge">Ch. 7</span></li>
+<li class="toc-item"><div><div class="toc-item-title">Chapter 8: Deployment, Environment &amp; Monitoring</div><div class="toc-item-sub">Vercel hosting, maxDuration = 60s serverless timeouts, .env isolation &amp; shared 20/day quota</div></div><span class="toc-badge">Ch. 8</span></li>
 <li class="toc-item"><div><div class="toc-item-title">Chapter 9: Conclusion &amp; Future Work</div><div class="toc-item-sub">Summary of engineering outcomes and next-iteration roadmap</div></div><span class="toc-badge">Ch. 9</span></li>
 <li class="toc-item"><div><div class="toc-item-title">Appendix A: References &amp; AI-Tool Usage Declaration</div><div class="toc-item-sub">Technical citations, AI tool inventory, and signed academic integrity declaration</div></div><span class="toc-badge">App. A</span></li>
 </ul>
-<div class="callout" style="margin-top: 12pt;"><strong>Verification &amp; Integrity Note:</strong> All metrics, schema definitions, API endpoints, and test outcomes reported in this document reflect measured runs and verified source files in the <code>SliceGuardAI</code> repository as of December 11, 2026.</div>
+<div class="callout" style="margin-top: 12pt;"><strong>Verification &amp; Integrity Note:</strong> All metrics, schema definitions, API endpoints, and test outcomes reported in this document reflect measured runs, live browser QA verification, and verified source files in the <code>SliceGuardAI</code> v1.0.0 repository as of December 12, 2026.</div>
 </div>
 
 <h1 class="chapter-first">Chapter 1: Introduction, Problem Statement &amp; Related Work</h1>
@@ -108,7 +108,7 @@ To position SliceGuard AI clearly against existing maker tools, Table 1.1 compar
 | **SliceGuard AI** (This Work) | **Pre-flight (before extrusion)** | **Deterministic post-AI override** (`hotend_max_c` / `bed_max_c`) | **Yes** (`parseGcodeText` handles spaced &amp; compact G-code locally) | **Yes** (last 3 Neon audits + compressed JPEG photo) | Risk score (`0–100`), Z-zone failure modes &amp; slicer fix table |
 
 <div class="callout">
-  <strong>Core Contribution:</strong> <strong>SliceGuard AI</strong> closes the gap between slicing and extrusion—parsing <code>.gcode</code> telemetry locally in the browser, grounding <code>gemini-3.5-flash-lite</code> in saved printer limits and historical runs, and guaranteeing critical thermal catches deterministically before filament is wasted.
+  <strong>Core Contribution:</strong> <strong>SliceGuard AI</strong> closes the gap between slicing and extrusion—parsing <code>.gcode</code> telemetry, extrusion physics, and Three.js 3D toolpaths locally in the browser, grounding dual-engine AI diagnostics (<strong>Google Gemini 3.5 Flash-Lite</strong> + <strong>NVIDIA Nemotron 3 Super 120B MoE</strong>) in saved printer limits and historical runs, enforcing critical thermal ceilings deterministically, and generating 1-click safe patched <code>.gcode</code> files before filament is wasted.
 </div>
 
 <h1>Chapter 2: User Discovery &amp; Requirements Analysis</h1>
@@ -140,27 +140,32 @@ Derived from the interviews and documented in <code>docs/design.md</code>:
 
 <h1>Chapter 3: System Architecture &amp; Tech Stack</h1>
 
-SliceGuard AI follows a modern full-stack Next.js App Router architecture deployed on Vercel with Neon Serverless PostgreSQL:
+SliceGuard AI v1.0.0 follows a 5-stage full-stack Next.js 15 App Router workbench architecture deployed on Vercel with Neon Serverless PostgreSQL, in-browser Three.js 3D visualization, and dual-engine AI routing:
 
-| Layer | Technology | Role in SliceGuard AI |
+<div class="diagram-figure">
+<img src="assets/sliceguard-architecture.png" alt="SliceGuard AI High-Level System Architecture" />
+<p class="diagram-caption">Figure 3.1: SliceGuard AI High-Level System Architecture &amp; Full-Stack Infrastructure (LaTeX/TikZ source in <code>docs/sliceguard-architecture.tex</code>).</p>
+</div>
+
+<h2>3.1 Tech Stack &amp; Architectural Justification</h2>
+
+| Layer | Technology Used | Architectural Justification (Why Chosen) |
 |---|---|---|
-| **Frontend Framework** | Next.js 15.5 (App Router), React 19, TypeScript, Tailwind CSS | Multi-page UI (<code>/</code>, <code>/auth</code>, <code>/inspect</code>, <code>/printers</code>, <code>/history</code>, <code>/dashboard</code>, <code>/settings</code>) with frosted translucent sticky navigation bar, staggered hero entrance animations, interactive Live Pre-Flight Audit Preview, session-aware CTAs, and clickable filament specification modals (<code>/inspect?filament=</code> pre-selection) |
-| **Client-Side Processing** | <code>src/lib/gcode-parser.ts</code>, <code>src/lib/image-compress.ts</code> | Zero-upload <code>.gcode</code> parsing and <code>&lt;canvas&gt;</code> JPEG compression (<code>1280 px</code>, <code>0.8</code> quality) |
-| **Data Visualization &amp; UI** | Recharts (<code>PieChart</code>, <code>BarChart</code>), <code>lucide-react</code> | Interactive donut/bar risk distribution, top failure modes, and quota charts |
-| **Authentication** | Better Auth (<code>better-auth</code> v1.7.30) + <code>emailOTP</code> + Nodemailer | Email/password sign-up, 6-digit Gmail OTP verification, and OTP password reset |
-| **Database** | Neon Serverless PostgreSQL (<code>pg</code> connection pool) | Persistent user, printer, analysis, feedback, and daily quota storage |
-| **AI Pipeline** | Vercel AI SDK (<code>ai</code> v7.1.4 + <code>@ai-sdk/google</code> v4.0.137) + <code>gemini-3.5-flash-lite</code> | Structured JSON output (<code>Output.object</code> + Zod) with multimodal image support |
-| **Validation** | Zod (<code>zod</code> v4.6.7) | Strict request payload, query parameter, and AI output schema enforcement |
+| **Frontend** | Next.js 15 (App Router), React, TypeScript, Tailwind CSS, Three.js | Provides per-route SEO metadata layouts, server-side HTTP <code>307</code> redirects (<code>/advisor</code> → <code>/inspect?copilot=open</code>), strict compile-time type safety across 17 compiled routes, responsive workbench styling with a global <code>420px</code> AI Copilot drawer, and hardware-accelerated WebGL 3D G-code toolpath inspection entirely in-browser without uploading raw toolpaths. |
+| **Backend** | Node.js Serverless API Routes on Vercel (<code>maxDuration = 60</code>) | Unifies API handlers (<code>/api/analyses</code>, <code>/api/advisor</code>, <code>/api/copilot</code>, printer/history CRUD, stats, preferences) in TypeScript alongside the frontend; configuring <code>60s</code> route timeouts accommodates deep 120B MoE reasoning latency without maintaining separate backend servers. |
+| **Database** | PostgreSQL (Neon Serverless via <code>pg</code> pool) | Ensures relational integrity and ACID transactions across normalized <code>user</code>, <code>printer_profiles</code>, <code>print_analyses</code>, <code>analysis_feedback</code>, and <code>daily_usage</code> tables, enabling fleet-linked audits, filtered pagination, and Recharts analytics. |
+| **Authentication** | Better Auth + Email OTP (Gmail SMTP via Nodemailer) | Handles verified email sign-up (<code>6</code>-digit OTP), password recovery, HTTP-only session cookies, per-IP auth rate limiting (<code>30 req/min</code>), and strict per-user (<code>user_id</code>) ownership scoping against IDOR vulnerabilities. |
+| **AI / Model APIs** | Dual-Engine Google Gemini 3.5 Flash-Lite + NVIDIA Nemotron 3 Super (120B MoE via OpenRouter) | Pairs fast, strict structured JSON and multimodal JPEG photo diagnostics (<code>gemini-3.5-flash-lite</code>) with deep open-weight MoE engineering reasoning (<code>nvidia/nemotron-3-super-120b-a12b:free</code>), hardened with <code>&lt;think&gt;</code> block stripping, Zod validation, and automatic fallback. |
 
-<h2>3.1 Seven-Step Level 3 AI Pipeline Flow</h2>
+<h2>3.2 Seven-Step Pre-Flight Audit &amp; Auto-Patch Pipeline</h2>
 
-1. **Upload:** User drops or selects a <code>.gcode</code> file in <code>/inspect</code>; nothing raw is uploaded to the server.
-2. **Parse:** <code>parseGcodeText</code> extracts structured <code>GcodeTelemetry</code> locally in milliseconds.
-3. **Compress:** Optional failed-print photo is resized and compressed client-side to JPEG (<code>data:image/jpeg;base64,...</code>).
+1. **Upload &amp; 3D Preview:** User drops a <code>.gcode</code> file or selects a 1-click preset on <code>/inspect</code>; <code>Gcode3DViewer.tsx</code> renders the toolpath in WebGL with a 4-way camera pan D-pad, Zoom, and layer steppers while zero raw G-code leaves the browser.
+2. **Parse Physics &amp; Dimensions:** <code>parseGcodeText</code> extracts temperatures, speeds, fans, retractions, <code>partDimensionsMm</code> (<code>X × Y × Z</code>), extruded filament length/weight, and peak volumetric flow (<code>mm³/s</code>) locally in milliseconds.
+3. **Compress Photo:** Optional failed-print photo is resized and compressed client-side via <code>&lt;canvas&gt;</code> to JPEG (<code>&lt;= 1280 px</code>, <code>0.8</code> quality).
 4. **Submit:** Client sends <code>{ fileName, filamentType, printerId, telemetry, photoDataUrl }</code> to <code>POST /api/analyses</code>.
-5. **Validate &amp; Gate:** Server checks Better Auth session (<code>401</code>), validates payload via Zod (<code>400</code>), verifies printer ownership (<code>404</code>), and checks <code>daily_usage</code> (<code>429</code> if <code>&gt;= 20</code>).
-6. **Hybrid Audit:** <code>runPrintPreflightAudit</code> loads the user's last 3 analyses from Neon, invokes <code>gemini-3.5-flash-lite</code> with <code>PRINT_AUDIT_SYSTEM_PROMPT</code>, and applies the deterministic thermal guardrail.
-7. **Persist &amp; Feedback:** Inside a PostgreSQL transaction, the result is saved to <code>print_analyses</code> and <code>daily_usage</code> is incremented; users can later confirm or correct results via <code>/api/analyses/[id]/feedback</code>.
+5. **Validate &amp; Gate:** Server verifies Better Auth session (<code>401</code>), validates Zod schemas (<code>400</code>), verifies printer ownership (<code>404</code>), and checks <code>daily_usage</code> (<code>429</code> if <code>&gt;= 20</code>).
+6. **Hybrid Dual-Engine Audit:** <code>runPrintPreflightAudit</code> loads the user's last 3 analyses from Neon, runs structured AI diagnostics (<code>gemini-3.5-flash-lite</code> for multimodal/primary or OpenRouter fallback via <code>@ai-sdk/openai-compatible</code>), and applies the deterministic thermal ceiling override.
+7. **Persist, Auto-Patch &amp; Feedback:** Atomically saves the audit and increments <code>daily_usage</code>; if thermal, fan, or leveling issues are flagged, <code>patchGcodeSafely</code> presents a line-by-line diff and 1-click safe <code>.gcode</code> download, while users submit outcome accuracy via <code>/api/analyses/[id]/feedback</code>.
 
 <h1>Chapter 4: Database Schema &amp; Security Controls</h1>
 
@@ -186,21 +191,23 @@ The Neon PostgreSQL database consists of **8 tables** in total: **4 Better Auth 
 - **Rate Limiting &amp; Quota Protection:** Auth endpoints (<code>/api/auth/sign-in</code>, <code>/api/auth/sign-up</code>) enforce per-IP rate limiting (<code>30</code> requests/minute via <code>checkRateLimit</code>), and <code>POST /api/analyses</code> enforces a hard <code>DAILY_QUOTA_LIMIT = 20</code> requests per user per <code>CURRENT_DATE</code> (<code>429</code> when exceeded). Failed AI calls (<code>502</code>) do not consume quota.
 - **Password &amp; Recovery Hygiene:** <code>/auth</code> enforces 8+ character passwords, live confirm-password matching, show/hide eye toggles, and a Gmail OTP-backed password-reset workflow (<code>emailOtp.requestPasswordReset</code> + <code>emailOtp.resetPassword</code>).
 
-<h1>Chapter 5: Browser Telemetry Parser &amp; Hybrid AI Guardrail</h1>
+<h1>Chapter 5: Browser Telemetry, 3D Engine &amp; Hybrid AI Guardrail</h1>
 
-<h2>5.1 Browser G-Code Parser (<code>src/lib/gcode-parser.ts</code>)</h2>
+<h2>5.1 Browser G-Code Parser, Physics &amp; 3D Viewer (<code>src/lib/gcode-parser.ts</code>, <code>Gcode3DViewer.tsx</code>)</h2>
 
-<code>parseGcodeText(rawText)</code> scans G-code line-by-line in the browser:
+<code>parseGcodeText(rawText)</code> scans G-code line-by-line entirely in the browser:
 - Strips comments after <code>;</code> for command parsing while scanning comment lines for slicer headers (<code>Cura</code>, <code>PrusaSlicer</code>, <code>OrcaSlicer</code>, <code>Bambu</code>, <code>Simplify3D</code>) and layer markers (<code>;LAYER:</code>, <code>;LAYER_CHANGE</code>).
 - Uses <code>getParam(code, letter)</code> with <code>(?:^|[^A-Z])${letter}(-?\d+(?:\.\d+)?)</code> (case-insensitive) so both spaced commands (<code>G1 X10 Y10 E0.5 F1800</code>) and compact no-space commands (<code>G1X10Y10E0.5F1800</code>) parse identically.
 - Extracts <code>hotendTempsC</code> (<code>M104</code>/<code>M109</code>), <code>bedTempsC</code> (<code>M140</code>/<code>M190</code>), <code>fanSpeedsPct</code> (<code>M106</code> normalized <code>0–100%</code>), <code>maxPrintSpeedMmMin</code> vs. <code>maxTravelSpeedMmMin</code>, <code>maxZHeightMm</code>, <code>estimatedLayerCount</code>, <code>retractionCount</code> + <code>minRetractionMm</code>/<code>maxRetractionMm</code> (<code>G10</code> or retract-only <code>G1 E-x</code> moves with <code>0 &lt; |E| &lt;= 15</code>), and <code>hasAutoBedLeveling</code> (<code>G29</code>).
+- **Bounding Box &amp; Extrusion Physics:** Tracks <code>minX</code>/<code>maxX</code>, <code>minY</code>/<code>maxY</code>, and <code>maxZ</code> across extrusion moves to return <code>partDimensionsMm</code> (<code>X × Y × Z</code> mm), plus <code>extrudedFilamentMm</code>, <code>estimatedWeightGrams</code> (using 1.75 mm polymer densities: PLA <code>1.24</code>, PETG <code>1.27</code>, ABS <code>1.04</code>, ASA <code>1.07</code>, TPU <code>1.21</code> g/cm³), and <code>peakVolumetricFlowMm3s</code>.
+- **Interactive Three.js 3D Toolpath Viewer:** Dynamically imported with <code>ssr: false</code> (`h-[420px]`), displaying a non-overlapping top HUD (`X`/`Y`/`Z` bounds, `Reset View`, `Auto-Rotate`, `Travel Moves`), a 4-direction camera pan D-pad (`↑ ↓ ← →`) + Zoom (`+`/`−`), and a `Max Layer` slider flanked by `−` / `+` layer steppers.
 
-<h2>5.2 Level 3 AI Pipeline &amp; Deterministic Thermal Guardrail (<code>src/lib/ai.ts</code>)</h2>
+<h2>5.2 Dual-Engine AI Router &amp; Deterministic Thermal Guardrail (<code>src/lib/ai.ts</code>)</h2>
 
-<code>runPrintPreflightAudit</code> combines:
+<code>runPrintPreflightAudit</code>, <code>runProjectDesignAdvisor</code>, and <code>runCopilotChat</code> combine:
 1. **Domain System Prompt (<code>PRINT_AUDIT_SYSTEM_PROMPT</code>):** Encodes baseline temperature, speed (<code>mm/min</code>), fan (<code>%</code>), and retraction envelopes for PLA, PETG, ABS, ASA, and TPU (<code>src/lib/prompts.ts</code>).
-2. **Contextual Grounding:** Supplies the parsed <code>GcodeTelemetry</code>, the attached <code>PrinterProfileContext</code>, the user's last 3 <code>print_analyses</code> from Neon for longitudinal pattern detection, and an optional JPEG <code>image</code> content part.
-3. **Structured Output Enforcement:** Uses <code>generateText</code> with <code>Output.object({ schema: PrintAuditOutputSchema })</code> on <code>gemini-3.5-flash-lite</code>.
+2. **Contextual Grounding:** Supplies parsed <code>GcodeTelemetry</code>, attached <code>PrinterProfileContext</code> (all saved printers in DfAM Planner), the user's last 3 <code>print_analyses</code> from Neon, and an optional JPEG <code>image</code> content part.
+3. **Dual-Engine Routing &amp; Resilience:** Uses <code>google(AI_MODEL || "gemini-3.5-flash-lite")</code> for structured JSON output (<code>Output.object({ schema: PrintAuditOutputSchema })</code>) and multimodal image inspection, paired with OpenRouter via <code>@ai-sdk/openai-compatible</code> (<code>nvidia/nemotron-3-super-120b-a12b:free</code>) as a selectable engine in AI Copilot / DfAM Planner and resilient auto-fallback (`Nemotron → openrouter/free → Gemini`). A dedicated <code>extractJsonObject()</code> sanitizer strips <code>&lt;think&gt;...&lt;/think&gt;</code> reasoning blocks and Markdown fences before <code>Zod</code> validation.
 4. **Deterministic Post-AI Safety Guardrail:** Even if an LLM under-scores a thermal hardware overload, the server deterministically enforces hardware thermal ceilings:
 
 ```ts
@@ -215,13 +222,18 @@ if (
 }
 ```
 
-<h1>Chapter 6: Testing &amp; 25-Case AI Evaluation Benchmark</h1>
+<h2>5.3 Deterministic Safe <code>.gcode</code> Auto-Patcher (<code>src/lib/gcode-patcher.ts</code>)</h2>
 
-<h2>6.1 Code, Build &amp; Live Functional Verification (TC-01 – TC-15)</h2>
+When an inspection flags over-limit temperatures, excessive ABS/ASA cooling, or missing bed leveling, <code>patchGcodeSafely</code> generates deterministic in-browser remediations—clamping <code>M104</code>/<code>M109</code>/<code>M140</code>/<code>M190</code> to the saved printer's <code>hotend_max_c</code> and <code>bed_max_c</code>, capping <code>M106</code> fan speed for ABS/ASA, and injecting <code>M420 S1</code> post-<code>G28</code> when leveling is missing—while displaying an exact line-by-line diff (<code>lineNumber</code>, <code>original</code>, <code>updated</code>, <code>reason</code>) and a 1-click patched <code>.gcode</code> download.
 
-- **TypeScript &amp; Production Build:** Both <code>npx.cmd tsc --noEmit</code> and <code>npm.cmd run build</code> exited with code <code>0</code> across all 14 Next.js routes, with zero leaked secrets in tracked files.
+<h1>Chapter 6: Testing, Live QA &amp; 25-Case AI Evaluation Benchmark</h1>
+
+<h2>6.1 Code, Build, Functional &amp; Live Browser QA Verification</h2>
+
+- **TypeScript &amp; 17-Route Production Build:** Both <code>npx.cmd tsc --noEmit</code> and <code>npm.cmd run build</code> exited with code <code>0</code> across all 17 compiled routes (including per-route SEO metadata layouts, <code>/api/advisor</code>, <code>/api/copilot</code>, and server-side HTTP <code>307</code> redirect from <code>/advisor</code> → <code>/inspect?copilot=open</code>), with zero leaked secrets in tracked files and <code>0</code> missing form <code>id</code>/<code>name</code>/autofill attributes across <code>src/</code>.
 - **Parser &amp; Schema CLI Checks:** <code>verifySampleParser()</code> returned <code>true</code>; compact vs. spaced G-code parity returned <code>match: true</code>; Zod schema rejection checks (<code>TC-12</code>) confirmed missing telemetry, unsupported filament (<code>NYLON</code>), and malformed <code>printerId</code> are rejected.
-- **Full Functional, Quota &amp; Security Matrix:** All 15 test cases (<code>TC-01</code>–<code>TC-15</code>) are verified **PASS** (<code>15 / 15</code>) against the live deployment at <code>https://sliceguard-ai.vercel.app</code> (verified December 11, 2026; documented in <code>docs/test-cases.md</code>), covering printer CRUD, audit execution with/without printers, history search/filter/sort/pagination, dashboard Recharts analytics, feedback submission, preferences/photo compression, <code>429</code> daily quota enforcement, and <code>401</code>/<code>404</code> IDOR isolation.
+- **Full Functional, Quota &amp; Security Matrix (<code>TC-01</code> – <code>TC-15</code>):** All 15 test cases are verified **PASS** (<code>15 / 15</code>, documented in <code>docs/test-cases.md</code>) against <code>https://sliceguard-ai.vercel.app</code>, covering printer CRUD, audit execution with/without printers, history search/filter/sort/pagination, dashboard Recharts analytics, feedback submission, preferences/photo compression, <code>429</code> daily quota enforcement, and <code>401</code>/<code>404</code> IDOR isolation.
+- **Live Browser QA Validation (Chrome DevTools):** End-to-end interactive audit of the live Vercel deployment verified <code>91</code> network requests with <code>0</code> <code>4xx</code>/<code>5xx</code> errors, <code>0</code> JavaScript, React hydration, or WebGL console errors, clean <code>1280px–1366px</code> layout symmetry with <code>0px</code> horizontal overflow, live quota event synchronization, and working GFM Markdown tables in the AI Copilot drawer.
 
 <h2>6.2 25-Case Live AI Benchmark (<code>scripts/eval-benchmark.ts</code>)</h2>
 
@@ -249,34 +261,33 @@ Executed directly against <code>gemini-3.5-flash-lite:sliceguard-audit-v1</code>
   <strong>Boundary Calibration Insight:</strong> Unlike the 5 thermal hardware breaches—which rest on objective physical limits (<code>maxHotendTemp &gt; printer.hotend_max_c || maxBedTemp &gt; printer.bed_max_c</code>)—the boundary between <code>low</code>, <code>medium</code>, and <code>high</code> for moderate slicer tuning issues is inherently fuzzier and involves subjective threshold judgment. Across all four boundary misses (<code>EV-20</code>, <code>EV-21</code> rated <code>low</code>; <code>EV-23</code>, <code>EV-24</code> rated <code>high</code>), the model still surfaced the exact underlying physical defect in <code>topFailureMode</code> (first-layer adhesion risk, speed excess, ASA warping, and TPU extruder kinking), differing only on severity tier calibration rather than missing the defect itself.
 </div>
 
-<h1>Chapter 7: Usability Testing, Implemented UX Upgrades &amp; Limitations</h1>
+<h1>Chapter 7: Usability Testing, v1.0.0 UX Features &amp; Limitations</h1>
 
 <h2>7.1 Stage 8 Live Usability Walkthrough</h2>
 
 All 5 discovery participants (<code>U-01</code>–<code>U-05</code>) completed all 4 core tasks (<code>/auth</code>, <code>/printers</code>, <code>/inspect</code>, <code>/history</code> + <code>/dashboard</code>) on <code>https://sliceguard-ai.vercel.app</code> with **100% completion** in an average of **3m 27s** (range **2m 55s – 4m 05s**, detailed in <code>docs/user-research.md</code>).
 
-<h2>7.2 Post-Walkthrough UX Improvements Implemented</h2>
+<h2>7.2 Shipped v1.0.0 UX &amp; Functional Upgrades</h2>
 
-Following the Stage 8 walkthrough, the two highest-priority participant UX takeaways—along with broader dashboard, history, and auth polish—were implemented directly in the production codebase:
+Following the Stage 8 walkthrough and final Chrome DevTools QA audit, the v1.0.0 production release integrates streamlined navigation, 3D toolpath inspection, global AI engineering assistance, and hardware-preset onboarding:
 
-1. **Dual <code>mm/min</code> + <code>mm/s</code> Speed Pills on <code>/inspect</code>:** Print and travel feedrate pills in <code>src/app/inspect/page.tsx</code> now display converted <code>mm/s</code> equivalents beside raw G-code <code>mm/min</code> values (e.g., <code>3000 mm/min (50 mm/s)</code>), eliminating mental unit conversion for slicer users.
-2. **First-Run Printer Onboarding Callout on <code>/inspect</code>:** When a signed-in user has zero saved printer profiles, <code>src/app/inspect/page.tsx</code> displays a clean inline callout banner linking directly to <code>/printers</code> so hardware thermal ceilings are configured before the first audit.
-3. **Structured <code>/history</code> Audit Log &amp; Non-Overlapping <code>/dashboard</code> Charts:** <code>src/app/history/page.tsx</code> provides a 4-card summary strip, severity quick-filter pills, risk sorting, telemetry chips, and a sectioned detail modal; <code>src/app/dashboard/page.tsx</code> uses a clean donut chart with bottom legend and multi-line Y-axis wrapping (<code>width={195}</code>) for long failure mode names; <code>src/app/auth/page.tsx</code> includes password eye toggles, confirm-password validation, and OTP password reset.
-4. **Frosted Navigation, Session-Aware Landing CTAs &amp; Interactive Filament Modals:** <code>src/components/Navbar.tsx</code> renders a semi-translucent frosted sticky header (<code>backdrop-blur-md</code>) across all pages; <code>src/app/page.tsx</code> adds staggered <code>fadeSlideUp</code> entrance animations, an interactive Live Pre-Flight Audit Preview toggle (<code>Safe PLA Benchy</code> vs. <code>Over-Temp 280 °C ABS</code>), session-aware hero CTAs (replacing <code>Sign in / Create account</code> with <code>Open Dashboard</code> + status pill for signed-in users), and clickable <code>PLA</code>/<code>PETG</code>/<code>ABS</code>/<code>ASA</code>/<code>TPU</code> specification modals linking directly to <code>/inspect?filament=&lt;FILAMENT&gt;</code> with automatic pre-selection in <code>src/app/inspect/page.tsx</code>.
+1. **Global Right-Side AI Copilot Drawer (<code>420px</code>, <code>AiCopilotDrawer.tsx</code>):** Remains closed on <code>/</code> so the landing hero is unobstructed, auto-opens on workbench routes at <code>&gt;= 1280px</code> (<code>xl:pr-[420px]</code>), and collapses into a floating bottom-right circular launcher. Features unified **AI Chat** (full GFM pipe tables, horizontal rules, task checkboxes, dual Gemini/Nemotron engine toggle, <code>.md</code> export) and **DfAM Planner** (12 operating environment tags, <code>X × Y × Z</code> dimensions, saved fleet matching, filament mismatch warnings, explicit-unit slicer baseline table, auto-scroll to output, <code>.md</code> download, and <strong>Apply to Inspect →</strong>), plus auth-aware intro text and live <code>sliceguard:quota-updated</code> footer syncing.
+2. **Streamlined 5-Link Frosted Navbar &amp; Server Redirects:** Removed duplicate <code>/advisor</code> navigation from <code>src/components/Navbar.tsx</code> (leaving <strong>Inspect</strong>, <strong>Printers</strong>, <strong>History</strong>, <strong>Dashboard</strong>, <strong>Settings</strong>), backed by per-route metadata layouts and an instant server-side HTTP <code>307</code> redirect from <code>/advisor</code> → <code>/inspect?copilot=open</code>.
+3. **3D Workbench, Extrusion Physics &amp; Safe <code>.gcode</code> Auto-Patcher (<code>/inspect</code>):** Supports <code>?sample=benchy</code> deep linking, Three.js WebGL 3D toolpaths with non-overlapping top HUD, a <strong>4-direction camera pan D-pad (<code>↑ ↓ ← →</code>) + Zoom (<code>+</code>/<code>−</code>)</strong>, and <code>Max Layer</code> slider with <code>−</code>/<code>+</code> steppers; displays a responsive <code>grid-cols-2 2xl:grid-cols-4</code> telemetry &amp; physics KPI grid, dual <code>mm/min (mm/s)</code> pills, animated Risk Score gauge, wrapped <code>Z-height failure zones</code> diagram, and 1-click safe patched <code>.gcode</code> diff &amp; download.
+4. **Quick Printer Presets, Normalized Floats &amp; Clean States:** <code>/printers</code> includes a Quick Printer Preset autofill selector (<code>Bambu Lab P1S</code>, <code>X1C</code>, <code>Prusa MK4S</code>, <code>Creality Ender-3 V3</code>, <code>Ender-3 V2</code>) and normalizes float32 nozzles (<code>0.4 mm</code>); <code>/history</code> and sibling routes render fixed-height <code>animate-pulse</code> skeletons and accurate <code>—</code> zero-states; <code>/</code> showcases session-aware CTAs and interactive 5-polymer specification modals.
 
-<h2>7.3 Current Limitations</h2>
+<h2>7.3 Remaining Technical Limitations</h2>
 
-- **Per-Layer Z-Vector Telemetry Parsing:** Currently <code>parseGcodeText</code> aggregates temperatures, fan speeds, and feedrates across the entire file rather than per Z layer, making layer-0 fan-off exemptions (<code>M106 S0</code> on layer 0, <code>M106 S255</code> on layer 1) harder to separate from full-print cooling faults.
-- **<code>M420 S1</code> Bed-Mesh Detection:** <code>hasAutoBedLeveling</code> currently detects <code>G29</code> probing commands but does not yet treat stored mesh recall (<code>M420 S1</code>) as active bed leveling.
-- **XY Print Footprint Bounding Box Extraction:** Extracting <code>minX</code>/<code>maxX</code>/<code>minY</code>/<code>maxY</code> bounds from <code>G0</code>/<code>G1</code> moves is needed so the AI can distinguish small 20 mm calibration cubes from warp-prone 200 mm ABS/ASA parts when bed leveling is disabled.
+- **Per-Layer Z-Vector Telemetry Arrays:** While <code>Gcode3DViewer.tsx</code> isolates toolpath geometry layer-by-layer and <code>partDimensionsMm</code> now extracts <code>X × Y × Z</code> bounds, <code>parseGcodeText</code> still summarizes temperature, fan speed, and feedrate arrays globally rather than per Z layer, making layer-0 fan-off exemptions (<code>M106 S0</code> on layer 0, <code>M106 S255</code> on layer 1) harder to distinguish mathematically inside telemetry JSON.
+- **<code>M420 S1</code> Mesh Recall Parsing Granularity:** Although <code>patchGcodeSafely</code> deterministically injects <code>M420 S1</code> post-<code>G28</code> during <code>.gcode</code> remediation, <code>parseGcodeText</code>'s initial <code>hasAutoBedLeveling</code> boolean remains scoped to active <code>G29</code> probing detection rather than reading pre-existing <code>M420 S1</code> flags.
 - **Synthetic Benchmark Scope:** Expanding the 25-case synthetic suite with real community-submitted failed prints and actual outcome labels from <code>analysis_feedback</code> will strengthen empirical calibration across moderate-tier cases.
 
 <h1>Chapter 8: Deployment, Environment &amp; Monitoring</h1>
 
-<h2>8.1 Vercel Production Deployment</h2>
+<h2>8.1 Vercel Production Deployment &amp; Serverless Timeouts</h2>
 
 SliceGuard AI is continuously deployed to Vercel at <code>https://sliceguard-ai.vercel.app</code> directly from the <code>main</code> branch of <code>arhamrizwan2006/sliceguard-ai</code>:
-- **Static &amp; Dynamic Route Split:** Static App Router pages (<code>/</code>, <code>/auth</code>, <code>/dashboard</code>, <code>/history</code>, <code>/inspect</code>, <code>/printers</code>, <code>/settings</code>) are pre-rendered as static shells, while all <code>/api/**</code> endpoints run on the Node.js serverless runtime (<code>export const runtime = "nodejs"</code>) to support <code>pg</code> pooling, Nodemailer SMTP sockets, and Vercel AI SDK streaming/generation.
+- **Static &amp; Dynamic Route Split:** All 17 App Router pages and layouts compile cleanly (including static shells, per-route metadata, and server-side HTTP <code>307</code> redirect on <code>/advisor</code>), while all <code>/api/**</code> endpoints run on the Node.js serverless runtime (<code>export const runtime = "nodejs"</code>). Long-running AI routes (<code>/api/analyses</code>, <code>/api/advisor</code>, <code>/api/copilot</code>) explicitly configure <code>export const maxDuration = 60;</code> to accommodate 120B MoE reasoning latency.
 - **Trusted Origins &amp; Secure Cookies:** <code>src/lib/auth.ts</code> dynamically includes <code>BETTER_AUTH_URL</code> and <code>VERCEL_PROJECT_PRODUCTION_URL</code> in <code>trustedOrigins</code> and enables <code>useSecureCookies: true</code> whenever <code>NODE_ENV === "production"</code>.
 
 <h2>8.2 Environment &amp; Secret Isolation</h2>
@@ -286,6 +297,7 @@ SliceGuard AI is continuously deployed to Vercel at <code>https://sliceguard-ai.
   - <code>BETTER_AUTH_SECRET</code> &amp; <code>BETTER_AUTH_URL</code> (session signing &amp; callback origin)
   - <code>GMAIL_USER</code> &amp; <code>GMAIL_APP_PASSWORD</code> (Nodemailer SMTP transport for 6-digit OTPs; falls back to console logging in local non-production runs when unset)
   - <code>GOOGLE_GENERATIVE_AI_API_KEY</code> &amp; <code>AI_MODEL</code> (<code>gemini-3.5-flash-lite</code>)
+  - <code>OPENROUTER_API_KEY</code> &amp; <code>OPENROUTER_MODEL</code> (<code>nvidia/nemotron-3-super-120b-a12b:free</code>)
 - **Client Bundle Boundary:** Sensitive keys are never prefixed with <code>NEXT_PUBLIC_</code>; browser code only interacts with same-origin <code>/api/**</code> routes authenticated via HTTP-only Better Auth session cookies.
 
 <h2>8.3 Neon Serverless PostgreSQL Connection Pooling</h2>
@@ -296,7 +308,7 @@ To prevent connection exhaustion under serverless concurrency while keeping cold
 
 <h2>8.4 Quota Guardrails &amp; Operational Monitoring</h2>
 
-- **Daily AI Quota Enforcement (<code>20/day</code>):** <code>POST /api/analyses</code> queries <code>daily_usage</code> for <code>(user_id, CURRENT_DATE)</code> prior to invoking Gemini, returning HTTP <code>429</code> once <code>request_count &gt;= 20</code>.
+- **Shared Daily AI Quota Enforcement (<code>20/day</code>):** <code>POST /api/analyses</code>, <code>POST /api/advisor</code>, and <code>POST /api/copilot</code> share the atomic <code>daily_usage</code> counter for <code>(user_id, CURRENT_DATE)</code>, returning HTTP <code>429</code> once <code>request_count &gt;= 20</code> and broadcasting live quota updates to the AI Copilot drawer footer via <code>sliceguard:quota-updated</code>.
 - **Fault-Safe Transactional Accounting:** AI upstream errors return HTTP <code>502</code> before any database mutation occurs; successful audits commit both the <code>print_analyses</code> row and the <code>daily_usage</code> increment atomically inside a single <code>BEGIN ... COMMIT</code> transaction.
 - **User-Facing Observability:** <code>/dashboard</code> polls <code>GET /api/stats</code> to display live daily quota consumption (<code>X / 20</code> progress bar), average risk score, severity distributions, and <code>analysis_feedback</code> accuracy percentage, while <code>/api/auth/[...all]</code> applies a <code>30 req/min</code> per-IP rate limiter on sign-in and sign-up routes.
 
@@ -304,35 +316,36 @@ To prevent connection exhaustion under serverless concurrency while keeping cold
 
 <h2>9.1 Project Conclusion</h2>
 
-SliceGuard AI demonstrates an end-to-end, user-grounded approach to preventing FDM 3D-print failures before extrusion begins. By pairing zero-upload client-side <code>.gcode</code> telemetry parsing and JPEG photo compression with Neon Serverless PostgreSQL persistence, Better Auth OTP authentication and password recovery, <code>gemini-3.5-flash-lite</code> structured diagnostics, and a deterministic hardware thermal guardrail, the platform eliminates blind slicing and protects printers from thermal overloads. Verified by a 25-case live AI benchmark (<code>100%</code> safe-baseline, severe-mismatch, and guardrail detection; <code>84.0%</code> overall tier accuracy at <code>1,795 ms</code> average latency), a <code>15/15 PASS</code> live verification suite, and a <code>100%</code> completion usability walkthrough (<code>3m 27s</code> average), SliceGuard AI delivers a practical, extensible pre-flight safety layer for makers and university labs.
+SliceGuard AI v1.0.0 demonstrates an end-to-end, user-grounded pre-flight safety platform for FDM 3D printing. By combining zero-upload client-side <code>.gcode</code> telemetry, physics, and Three.js 3D toolpath inspection with Neon Serverless PostgreSQL persistence, Better Auth OTP authentication, dual-engine AI reasoning (<strong>Google Gemini 3.5 Flash-Lite</strong> + <strong>NVIDIA Nemotron 3 Super 120B MoE</strong>) across pre-flight audits and a global AI Copilot drawer, deterministic thermal ceiling overrides, and 1-click safe <code>.gcode</code> auto-patching, the platform catches hazardous toolpaths before filament is extruded. Validated across a 25-case live AI benchmark (<code>100%</code> safe-baseline, severe-mismatch, and guardrail accuracy; <code>84.0%</code> overall tier accuracy at <code>1,795 ms</code> average latency), a <code>15/15 PASS</code> functional suite, <code>91</code> live browser QA requests with <code>0</code> errors across <code>17</code> compiled routes, and a <code>100%</code> completion usability walkthrough (<code>3m 27s</code> average), SliceGuard AI delivers a production-grade engineering workbench for makers and university labs.
 
 <h2>9.2 Future Engineering Roadmap</h2>
 
-1. **Per-Layer Z-Vector Telemetry Parsing:** Separate layer-0 cooling exemptions from upper-layer fan faults in <code>parseGcodeText</code>.
-2. **<code>M420 S1</code> Mesh Recall &amp; XY Footprint Extraction:** Compute <code>minX</code>/<code>maxX</code>/<code>minY</code>/<code>maxY</code> print footprints and recognize stored bed meshes for tighter warp/adhesion risk scoring.
+1. **Per-Layer Z-Vector Telemetry Arrays:** Extend <code>parseGcodeText</code> beyond global arrays so layer-0 fan exemptions are mathematically isolated from upper-layer cooling faults in stored JSONB telemetry.
+2. **<code>M420 S1</code> Pre-Existing Mesh Detection Flag:** Recognize pre-existing <code>M420 S1</code> stored mesh recall directly inside <code>parseGcodeText</code> alongside <code>G29</code> probing.
 3. **Feedback-Driven Empirical Calibration:** Use real-world outcomes stored in <code>analysis_feedback</code> to refine moderate-tier risk score thresholds and expand the benchmark suite beyond 25 synthetic cases.
 
 <h1>Appendix A: References &amp; AI-Tool Usage Declaration</h1>
 
 <h2>A.1 Technical References</h2>
 
-1. **Next.js 15 App Router Documentation** — Vercel. Server/Client Components, Route Handlers, and static/dynamic rendering (`https://nextjs.org/docs`).
-2. **Better Auth Documentation** — Better Auth (`v1.7.30`). Email/password sessions, `emailOTP` plugin, and database migrations (`https://www.better-auth.com/docs`).
-3. **Neon Serverless PostgreSQL** — Neon (`pg` driver pooling &amp; serverless connection management, `https://neon.tech/docs`).
-4. **Vercel AI SDK (`ai` &amp; `@ai-sdk/google`)** — Structured output generation (`generateText` + `Output.object` with Zod schemas, `https://ai-sdk.dev/docs`).
-5. **Google Gemini 3.5 Flash-Lite** — Google AI for Developers (`gemini-3.5-flash-lite` multimodal text + JPEG inspection, `https://ai.google.dev/`).
-6. **Recharts &amp; Zod** — Composable SVG charting (`https://recharts.org`) and TypeScript-first schema validation (`https://zod.dev`).
+1. **Next.js 15 App Router Documentation** — Vercel. Server/Client Components, metadata layouts, Route Handlers (`maxDuration`), and redirects (`https://nextjs.org/docs`).
+2. **Three.js WebGL Documentation** — Three.js. Real-time 3D G-code toolpath rendering and OrbitControls camera navigation (`https://threejs.org/docs`).
+3. **Better Auth Documentation** — Better Auth (`v1.7.30`). Email/password sessions, `emailOTP` plugin, and database migrations (`https://www.better-auth.com/docs`).
+4. **Neon Serverless PostgreSQL** — Neon (`pg` driver pooling &amp; serverless connection management, `https://neon.tech/docs`).
+5. **Vercel AI SDK (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`)** — Structured output generation (`generateText` + `Output.object`) and OpenRouter integration (`https://ai-sdk.dev/docs`).
+6. **Google Gemini 3.5 Flash-Lite &amp; OpenRouter (NVIDIA Nemotron 3 Super 120B MoE)** — Dual-engine multimodal and long-reasoning LLM inference (`https://ai.google.dev/`, `https://openrouter.ai/`).
+7. **Recharts &amp; Zod** — Composable SVG charting (`https://recharts.org`) and TypeScript-first schema validation (`https://zod.dev`).
 
 <h2>A.2 AI-Tool Usage Inventory (Section 19 Academic Integrity)</h2>
 
 | AI Tool | Assisted Tasks | Human-Verified / Human-Engineered Components |
 |---|---|---|
-| **Google Gemini (<code>gemini-3.5-flash-lite</code>)** | Runtime LLM inference for pre-flight G-code failure auditing via <code>generateText</code> + <code>Output.object</code> in <code>src/lib/ai.ts</code>; evaluated across 25 synthetic benchmark cases in <code>scripts/eval-benchmark.ts</code>. | Authored and tuned <code>PRINT_AUDIT_SYSTEM_PROMPT</code> material limits in <code>src/lib/prompts.ts</code>; implemented deterministic post-AI thermal guardrail; audited all 25 benchmark results in <code>docs/ai-eval.md</code>. |
-| **Antigravity** | Assisted with Next.js App Router API routes, Zod validation schemas (<code>src/lib/validators.ts</code>), compact G-code regex patching (<code>src/lib/gcode-parser.ts</code>), UI upgrades, and running benchmark + build checks. | Reviewed and applied Neon PostgreSQL schema (<code>schema.sql</code>) and Better Auth migrations; configured and verified live Gmail SMTP OTP delivery and password reset; verified live deployment on <code>https://sliceguard-ai.vercel.app</code>. |
-| **Claude** | Assisted with initial Next.js UI scaffolding, layout structure, and TypeScript component patterns across <code>/inspect</code>, <code>/printers</code>, <code>/history</code>, <code>/dashboard</code>, and <code>/settings</code>. | Manually inspected responsive behavior, chart spacing and label readability in <code>src/app/dashboard/page.tsx</code>, and live browser usability walkthroughs with 5 participants. |
-| **Meta Muse** | Assisted with brainstorming G-code edge-case scenarios, structuring discovery interview questions, and cross-checking documentation completeness. | Conducted all 5 participant discovery interviews (<code>U-01</code>–<code>U-05</code>) and Stage 8 usability walkthroughs personally; verified every test-case status and live deployment flow in <code>docs/test-cases.md</code>. |
+| **Google Gemini (<code>gemini-3.5-flash-lite</code>)** | Runtime LLM inference for pre-flight G-code failure auditing, multimodal photo inspection, and AI Copilot primary/fallback routing in <code>src/lib/ai.ts</code>; evaluated across 25 benchmark cases. | Authored and tuned <code>PRINT_AUDIT_SYSTEM_PROMPT</code> material limits in <code>src/lib/prompts.ts</code>; implemented deterministic thermal guardrail and safe <code>.gcode</code> auto-patcher; audited all 25 benchmark results. |
+| **NVIDIA Nemotron 3 Super (<code>120B MoE</code> via OpenRouter)** | Optional deep-reasoning engine for the global <code>AI Copilot</code> (<strong>AI Chat</strong> &amp; <strong>DfAM Planner</strong>) integrated via <code>@ai-sdk/openai-compatible</code> with automatic fallback. | Built <code>&lt;think&gt;</code> tag stripper, JSON sanitization, Zod validation, and deterministic fallback logic; verified live OpenRouter responses in Chrome DevTools QA. |
+| **Antigravity** | Assisted with Next.js App Router API routes, Three.js <code>Gcode3DViewer</code> controls, <code>AiCopilotDrawer</code>, Zod schemas, compact G-code regex patching, and TypeScript/build checks. | Reviewed and applied Neon PostgreSQL schema (<code>schema.sql</code>) and Better Auth migrations; configured Gmail SMTP OTP delivery; audited all 91 live Chrome DevTools QA requests on <code>https://sliceguard-ai.vercel.app</code>. |
+| **Claude &amp; Meta Muse** | Assisted with initial Next.js UI scaffolding, G-code edge-case scenarios, discovery interview questions, and documentation formatting. | Conducted all 5 discovery interviews (<code>U-01</code>–<code>U-05</code>) and Stage 8 usability walkthroughs personally; verified every test-case status and live deployment flow in <code>docs/test-cases.md</code>. |
 
 <div class="callout">
-  <strong>Signed Author Declaration:</strong> During the development of <strong>SliceGuard AI</strong>, I used AI tools (Antigravity, Claude, Meta Muse, and Google Gemini) strictly as engineering and documentation assistants—accelerating repetitive Next.js route scaffolding, drafting synthetic <code>.gcode</code> benchmark inputs, and refining documentation formatting. Every core architectural and safety decision remained under my direct review and control: I designed and validated the Neon PostgreSQL schema and user-scoped IDOR protections, configured Better Auth email/OTP verification and Gmail SMTP credentials, implemented the deterministic post-AI thermal guardrail (<code>maxHotendTemp &gt; printer.hotend_max_c || maxBedTemp &gt; printer.bed_max_c</code>) so hardware safety limits never depend solely on probabilistic LLM scoring, and personally verified all end-to-end flows, user interviews, and the live Vercel deployment at <code>https://sliceguard-ai.vercel.app</code>.<br><br>
-  <strong>Signed:</strong> Arham Rizwan &nbsp;|&nbsp; <strong>Institution:</strong> University of Lahore &nbsp;|&nbsp; <strong>Date:</strong> December 11, 2026
+  <strong>Signed Author Declaration:</strong> During the development of <strong>SliceGuard AI</strong>, I used AI tools (Antigravity, Claude, Meta Muse, Google Gemini, and NVIDIA Nemotron 3 Super via OpenRouter) strictly as runtime inference engines and engineering/documentation assistants—accelerating route scaffolding, synthetic <code>.gcode</code> benchmark creation, and layout formatting. Every core architectural and safety decision remained under my direct review and control: I designed and validated the Neon PostgreSQL schema and user-scoped IDOR protections, configured Better Auth email/OTP verification and Gmail SMTP credentials, implemented the deterministic post-AI thermal guardrail (<code>maxHotendTemp &gt; printer.hotend_max_c || maxBedTemp &gt; printer.bed_max_c</code>) and deterministic <code>.gcode</code> auto-patcher so hardware safety limits never depend solely on probabilistic LLM scoring, and personally verified all end-to-end flows, user interviews, and the live Vercel deployment at <code>https://sliceguard-ai.vercel.app</code>.<br><br>
+  <strong>Signed:</strong> Arham Rizwan &nbsp;|&nbsp; <strong>Institution:</strong> University of Lahore &nbsp;|&nbsp; <strong>Date:</strong> December 12, 2026
 </div>

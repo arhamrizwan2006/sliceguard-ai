@@ -1,0 +1,145 @@
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily,
+  >=Stealth,
+  stage/.style={
+    draw=black!65, dashed, line width=0.9pt, rounded corners=8pt,
+    fill=black!4, inner sep=10pt
+  },
+  stageLabel/.style={
+    font=\sffamily\bfseries\scriptsize, text=black!80,
+    fill=black!4, inner xsep=5pt, inner ysep=1pt
+  },
+  mainbox/.style={
+    draw=black!85, line width=1.1pt, rounded corners=5pt,
+    fill=white, text width=3.9cm, align=center,
+    minimum height=1.15cm, font=\sffamily\bfseries\small
+  },
+  subbox/.style={
+    draw=black!70, line width=0.8pt, rounded corners=4pt,
+    fill=black!14, text width=3.9cm, align=center,
+    minimum height=0.95cm, font=\sffamily\scriptsize
+  },
+  apipill/.style={
+    chamfered rectangle, chamfered rectangle xsep=6pt,
+    draw=black!90, line width=0.9pt, fill=black!72,
+    text=white, text width=3.75cm, align=center,
+    minimum height=0.82cm, font=\sffamily\bfseries\scriptsize
+  },
+  primaryarrow/.style={->, line width=1.35pt, draw=black!90, rounded corners=4pt},
+  dashedarrow/.style={->, dashed, line width=1.0pt, draw=black!75, rounded corners=4pt}
+]
+
+% Title
+\node[font=\rmfamily\bfseries\Large, text=black!90] at (13.0, 11.15)
+  {SliceGuard AI --- High-Level System Architecture};
+
+% ================= STAGE 1: USER & INPUT =================
+\node[mainbox] (s1main) at (2.5, 9.2) {User \& Client Input};
+\node[subbox, below=0.28cm of s1main] (s1a) {Better Auth\\(Sign In / Sign Up / OTP)};
+\node[subbox, below=0.22cm of s1a] (s1b) {.gcode Upload \&\\Sample Presets};
+\node[subbox, below=0.22cm of s1b] (s1c) {Optional Failed-Print\\Photo (\texttt{<canvas>} JPEG)};
+\node[subbox, below=0.22cm of s1c] (s1d) {AI Copilot Chat /\\DfAM Design Brief};
+
+% ================= STAGE 2: IN-BROWSER ENGINE =================
+\node[mainbox] (s2main) at (7.8, 9.2) {Client-Side G-Code\\\& 3D Engine};
+\node[subbox, below=0.35cm of s2main] (s2a) {Local G-Code Parser\\(Zero Raw Upload)};
+\node[subbox, below=0.32cm of s2a] (s2b) {Thermal, Weight \&\\Volumetric Flow Physics};
+\node[subbox, below=0.32cm of s2b] (s2c) {Three.js 3D Viewer\\(D-Pad \& Layer Steppers)};
+
+% ================= STAGE 3: SAFETY & PATCHER =================
+\node[mainbox] (s3main) at (13.1, 9.2) {Deterministic Guardrails};
+\node[subbox, below=0.35cm of s3main] (s3a) {Saved Printer\\Thermal Ceilings};
+\node[subbox, below=0.32cm of s3a] (s3b) {5-Polymer Envelopes\\(PLA/PETG/ABS/ASA/TPU)};
+\node[subbox, below=0.32cm of s3b] (s3c) {Deterministic Safe\\.gcode Auto-Patcher};
+
+% ================= STAGE 4: DUAL-ENGINE AI LAYER =================
+\node[mainbox] (s4main) at (18.4, 9.2) {AI Diagnostic \&\\Copilot Router};
+\node[apipill, below=0.30cm of s4main] (s4api1) {Google Gemini 3.5 Flash-Lite API};
+\node[apipill, below=0.20cm of s4api1] (s4api2) {OpenRouter (NVIDIA Nemotron 3 Super 120B MoE)};
+\node[subbox, below=0.24cm of s4api2] (s4a) {\texttt{<think>} Stripper \&\\Zod JSON Schema};
+\node[subbox, below=0.22cm of s4a] (s4b) {Fleet \& History\\Context Grounding};
+
+% ================= STAGE 5: OUTPUT & ANALYTICS =================
+\node[mainbox] (s5main) at (23.7, 9.2) {Engineering Output};
+\node[subbox, below=0.28cm of s5main] (s5a) {Risk Gauge, Z-Height\\Zones \& Fix Table};
+\node[subbox, below=0.22cm of s5a] (s5b) {Patched .gcode\\Diff \& Download};
+\node[subbox, below=0.22cm of s5b] (s5c) {AI Copilot Chat \&\\DfAM Report (.md)};
+\node[subbox, below=0.22cm of s5c] (s5d) {History \& Recharts\\Analytics Dashboard};
+
+% Stage Dashed Containers
+\begin{scope}[on background layer]
+  \node[stage, fit=(s1main)(s1d)] (st1) {};
+  \node[stage, fit=(s2main)(s2c)] (st2) {};
+  \node[stage, fit=(s3main)(s3c)] (st3) {};
+  \node[stage, fit=(s4main)(s4b)] (st4) {};
+  \node[stage, fit=(s5main)(s5d)] (st5) {};
+\end{scope}
+\node[stageLabel] at (st1.north) {USER \& INPUT};
+\node[stageLabel] at (st2.north) {IN-BROWSER ENGINE};
+\node[stageLabel] at (st3.north) {SAFETY \& PATCHER};
+\node[stageLabel] at (st4.north) {DUAL-ENGINE AI LAYER};
+\node[stageLabel] at (st5.north) {OUTPUT \& ANALYTICS};
+
+% Primary Stage-to-Stage Orthogonal Arrows
+\draw[primaryarrow] (s1main.south) -- (s1a.north);
+\draw[primaryarrow] (s1b.east) -- ++(0.35,0) |- (s2main.west);
+\draw[primaryarrow] (s2b.east) -- ++(0.35,0) |- (s3main.west);
+\draw[primaryarrow] (s3b.east) -- ++(0.35,0) |- (s4main.west);
+\draw[primaryarrow] (s4b.east) -- ++(0.35,0) |- (s5main.west);
+
+% Dashed Fallback Loop under Stage 4
+\draw[dashedarrow] (st4.south -| s4b.east) ++(-0.5,0) -- ++(0,-0.65) -|
+  node[pos=0.25, fill=white, inner xsep=4pt, font=\sffamily\scriptsize]
+  {auto-fallback on 429 / timeout (Nemotron $\rightarrow$ openrouter/free $\rightarrow$ Gemini)}
+  ($(st4.south -| s4a.west) + (0.5,0)$);
+
+% ================= BOTTOM INFRASTRUCTURE =================
+\node[mainbox, text width=4.3cm, minimum height=2.2cm] (fe) at (3.2, 2.0)
+  {Frontend\\{\scriptsize\normalfont Next.js 15 App Router +\\React + Tailwind + Three.js}};
+\node[mainbox, text width=4.5cm, minimum height=2.2cm] (be) at (9.8, 2.0)
+  {Backend\\{\scriptsize\normalfont Node.js Serverless API Routes\\(\texttt{maxDuration = 60s})}};
+\node[subbox, text width=5.6cm, minimum height=0.72cm] (db) at (16.9, 2.95)
+  {PostgreSQL (Users, Printers, Audits, Quota)};
+\node[subbox, text width=5.6cm, minimum height=0.72cm] (auth) at (16.9, 2.00)
+  {Better Auth + Email OTP};
+\node[subbox, text width=5.6cm, minimum height=0.72cm] (sec) at (16.9, 1.05)
+  {Security Layer (Zod, Env Vars, 20/day Quota)};
+
+\begin{scope}[on background layer]
+  \node[stage, fit=(fe)(be)(db)(sec), inner sep=12pt] (infra) {};
+\end{scope}
+\node[font=\sffamily\bfseries\scriptsize, text=black!80] at ($(infra.south) + (0,0.22)$)
+  {FULL-STACK INFRASTRUCTURE};
+
+\draw[primaryarrow] (fe.east) -- (be.west);
+\draw[dashedarrow] (fe.north) -- (fe.north |- st1.south);
+\draw[dashedarrow] (fe.north -| 4.5,0) |- (4.5,4.1) -| (st2.south);
+\draw[dashedarrow] (be.north) |- (11.5,3.95) -| (st3.south);
+\draw[dashedarrow] (be.north) |- (16.3,3.75) -| ($(st4.south) + (-1.6,0)$);
+\draw[dashedarrow] (be.east) |- (db.west);
+\draw[dashedarrow] (be.east) -- (auth.west);
+\draw[dashedarrow] (be.east) |- (sec.west);
+
+% ================= BOTTOM-RIGHT LEGEND =================
+\node[draw=black!75, rounded corners=5pt, fill=white, line width=0.9pt,
+      minimum width=5.3cm, minimum height=2.85cm] (legbox) at (23.35, 1.95) {};
+\draw[primaryarrow] (21.05, 2.95) -- (21.95, 2.95)
+  node[right, font=\sffamily\scriptsize, text=black!90] {Primary data flow};
+\draw[dashedarrow] (21.05, 2.48) -- (21.95, 2.48)
+  node[right, font=\sffamily\scriptsize, text=black!90] {Internal / API / Fallback};
+\node[mainbox, text width=0.72cm, minimum height=0.34cm] at (21.5, 1.98) {};
+\node[right, font=\sffamily\scriptsize, text=black!90] at (21.95, 1.98) {Main component};
+\node[subbox, text width=0.72cm, minimum height=0.34cm] at (21.5, 1.48) {};
+\node[right, font=\sffamily\scriptsize, text=black!90] at (21.95, 1.48) {Sub-component};
+\node[apipill, chamfered rectangle xsep=3pt, text width=0.72cm, minimum height=0.34cm]
+  at (21.5, 0.98) {};
+\node[right, font=\sffamily\scriptsize, text=black!90] at (21.95, 0.98) {External AI API};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <!-- Soft shadow matching TikZ drop shadow -->
+    <filter id="cardShadow" x="-6%" y="-6%" width="114%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.12" />
+    </filter>
+    <!-- Solid primary arrow head -->
+    <marker id="arrowSolid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#0F172A" />
+    </marker>
+    <!-- Dashed internal / fallback arrow head -->
+    <marker id="arrowDashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#334155" />
+    </marker>
+  </defs>
+
+  <!-- Crisp white background with subtle outer frame -->
+  <rect x="0" y="0" width="1600" height="900" fill="#FFFFFF" />
+  <rect x="14" y="14" width="1572" height="872" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- Diagram Title -->
+  <text x="800" y="48" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#0F172A">
+    SliceGuard AI — High-Level System Architecture
+  </text>
+
+  <!-- ========================================================= -->
+  <!-- TOP ROW: 5 DASHED STAGE CONTAINERS (y=74..496, h=422)     -->
+  <!-- Stage widths: 272px each, 40px gap -> x = 40,352,664,976,1288 -->
+  <!-- ========================================================= -->
+
+  <!-- STAGE 1: USER & INPUT -->
+  <rect x="40" y="74" width="272" height="422" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" stroke-dasharray="7,5" />
+  <rect x="108" y="63" width="136" height="22" rx="4" fill="#FFFFFF" />
+  <text x="176" y="79" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">USER &amp; INPUT</text>
+
+  <rect x="56" y="96" width="240" height="64" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="176" y="124" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">User &amp; Client Input</text>
+  <text x="176" y="144" text-anchor="middle" font-size="11.5" fill="#475569">Authenticated Web Session</text>
+
+  <!-- Internal vertical connector -->
+  <path d="M 176 160 L 176 177" fill="none" stroke="#0F172A" stroke-width="2" marker-end="url(#arrowSolid)" />
+
+  <rect x="56" y="182" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="176" y="208" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Better Auth</text>
+  <text x="176" y="228" text-anchor="middle" font-size="11.5" fill="#1E293B">(Sign In / Sign Up / OTP)</text>
+
+  <rect x="56" y="258" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="176" y="284" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">.gcode Upload &amp;</text>
+  <text x="176" y="304" text-anchor="middle" font-size="11.5" fill="#1E293B">1-Click Sample Presets</text>
+
+  <rect x="56" y="334" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="176" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Optional Failed-Print</text>
+  <text x="176" y="380" text-anchor="middle" font-size="11.5" fill="#1E293B">Photo (&lt;canvas&gt; JPEG)</text>
+
+  <rect x="56" y="410" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="176" y="436" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">AI Copilot Chat /</text>
+  <text x="176" y="456" text-anchor="middle" font-size="11.5" fill="#1E293B">DfAM Design Brief</text>
+
+  <!-- STAGE 2: IN-BROWSER ENGINE -->
+  <rect x="352" y="74" width="272" height="422" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" stroke-dasharray="7,5" />
+  <rect x="404" y="63" width="168" height="22" rx="4" fill="#FFFFFF" />
+  <text x="488" y="79" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">IN-BROWSER ENGINE</text>
+
+  <rect x="368" y="96" width="240" height="64" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="488" y="124" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">Client-Side G-Code</text>
+  <text x="488" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">&amp; 3D Engine</text>
+
+  <rect x="368" y="186" width="240" height="78" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="488" y="219" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Local G-Code Parser</text>
+  <text x="488" y="241" text-anchor="middle" font-size="11.5" fill="#1E293B">(Zero Raw Toolpath Upload)</text>
+
+  <rect x="368" y="286" width="240" height="78" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="488" y="319" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Thermal, Weight &amp;</text>
+  <text x="488" y="341" text-anchor="middle" font-size="11.5" fill="#1E293B">Volumetric Flow Physics</text>
+
+  <rect x="368" y="386" width="240" height="82" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="488" y="420" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Three.js 3D Viewer</text>
+  <text x="488" y="442" text-anchor="middle" font-size="11.5" fill="#1E293B">(D-Pad &amp; Layer Steppers)</text>
+
+  <!-- STAGE 3: SAFETY & PATCHER -->
+  <rect x="664" y="74" width="272" height="422" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" stroke-dasharray="7,5" />
+  <rect x="720" y="63" width="160" height="22" rx="4" fill="#FFFFFF" />
+  <text x="800" y="79" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">SAFETY &amp; PATCHER</text>
+
+  <rect x="680" y="96" width="240" height="64" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="800" y="124" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">Deterministic</text>
+  <text x="800" y="144" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">Guardrails</text>
+
+  <rect x="680" y="186" width="240" height="78" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="800" y="219" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Saved Printer</text>
+  <text x="800" y="241" text-anchor="middle" font-size="11.5" fill="#1E293B">Thermal Ceilings (Hotend/Bed)</text>
+
+  <rect x="680" y="286" width="240" height="78" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="800" y="319" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">5-Polymer Envelopes</text>
+  <text x="800" y="341" text-anchor="middle" font-size="11.5" fill="#1E293B">(PLA / PETG / ABS / ASA / TPU)</text>
+
+  <rect x="680" y="386" width="240" height="82" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="800" y="420" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Deterministic Safe</text>
+  <text x="800" y="442" text-anchor="middle" font-size="11.5" fill="#1E293B">.gcode Auto-Patcher</text>
+
+  <!-- STAGE 4: DUAL-ENGINE AI LAYER -->
+  <rect x="976" y="74" width="272" height="422" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" stroke-dasharray="7,5" />
+  <rect x="1020" y="63" width="184" height="22" rx="4" fill="#FFFFFF" />
+  <text x="1112" y="79" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">DUAL-ENGINE AI LAYER</text>
+
+  <rect x="992" y="96" width="240" height="64" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="1112" y="124" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">AI Diagnostic &amp;</text>
+  <text x="1112" y="144" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">Copilot Router</text>
+
+  <!-- Chamfered dark-gray External AI API pills -->
+  <polygon points="1006,182 1218,182 1232,198 1232,216 1218,232 1006,232 992,216 992,198" fill="#475569" stroke="#0F172A" stroke-width="1.4" />
+  <text x="1112" y="212" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Google Gemini 3.5 Flash-Lite API</text>
+
+  <polygon points="1002,246 1222,246 1234,262 1234,286 1222,302 1002,302 990,286 990,262" fill="#475569" stroke="#0F172A" stroke-width="1.4" />
+  <text x="1112" y="269" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">OpenRouter (NVIDIA Nemotron</text>
+  <text x="1112" y="287" text-anchor="middle" font-size="11" font-weight="600" fill="#E2E8F0">3 Super 120B MoE API)</text>
+
+  <rect x="992" y="320" width="240" height="68" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1112" y="350" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">&lt;think&gt; Stripper &amp;</text>
+  <text x="1112" y="370" text-anchor="middle" font-size="11.5" fill="#1E293B">Zod JSON Schema Validator</text>
+
+  <rect x="992" y="404" width="240" height="68" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1112" y="434" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Fleet &amp; History</text>
+  <text x="1112" y="454" text-anchor="middle" font-size="11.5" fill="#1E293B">Context Grounding</text>
+
+  <!-- STAGE 5: OUTPUT & ANALYTICS -->
+  <rect x="1288" y="74" width="272" height="422" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" stroke-dasharray="7,5" />
+  <rect x="1340" y="63" width="168" height="22" rx="4" fill="#FFFFFF" />
+  <text x="1424" y="79" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">OUTPUT &amp; ANALYTICS</text>
+
+  <rect x="1304" y="96" width="240" height="64" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="1424" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Engineering Output</text>
+
+  <rect x="1304" y="182" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1424" y="208" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Risk Gauge, Z-Height</text>
+  <text x="1424" y="228" text-anchor="middle" font-size="11.5" fill="#1E293B">Zones &amp; Slicer Fix Table</text>
+
+  <rect x="1304" y="258" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1424" y="284" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Patched .gcode</text>
+  <text x="1424" y="304" text-anchor="middle" font-size="11.5" fill="#1E293B">Diff &amp; Download</text>
+
+  <rect x="1304" y="334" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1424" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">AI Copilot Chat &amp;</text>
+  <text x="1424" y="380" text-anchor="middle" font-size="11.5" fill="#1E293B">DfAM Report (.md)</text>
+
+  <rect x="1304" y="410" width="240" height="62" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1424" y="436" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">History &amp; Recharts</text>
+  <text x="1424" y="456" text-anchor="middle" font-size="11.5" fill="#1E293B">Analytics Dashboard</text>
+
+  <!-- ========================================================= -->
+  <!-- PRIMARY STAGE-TO-STAGE ORTHOGONAL DATA FLOW ARROWS        -->
+  <!-- ========================================================= -->
+  <path d="M 296 289 L 332 289 L 332 128 L 363 128" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrowSolid)" />
+  <path d="M 608 325 L 644 325 L 644 128 L 675 128" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrowSolid)" />
+  <path d="M 920 325 L 956 325 L 956 128 L 987 128" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrowSolid)" />
+  <path d="M 1232 438 L 1268 438 L 1268 128 L 1299 128" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrowSolid)" />
+
+  <!-- ========================================================= -->
+  <!-- DASHED FEEDBACK / FALLBACK LOOP BELOW STAGE 4             -->
+  <!-- ========================================================= -->
+  <path d="M 1226 496 L 1226 518 L 1042 518 L 1042 501" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" stroke-linejoin="round" marker-end="url(#arrowDashed)" />
+  <rect x="1004" y="524" width="388" height="22" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <text x="1198" y="539" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">
+    auto-fallback on 429 / timeout (Nemotron &#8594; openrouter/free &#8594; Gemini)
+  </text>
+
+  <!-- ========================================================= -->
+  <!-- BOTTOM FULL-STACK INFRASTRUCTURE + LEGEND (y=588..864)    -->
+  <!-- ========================================================= -->
+  <rect x="40" y="588" width="1196" height="276" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.6" stroke-dasharray="7,5" />
+  <rect x="520" y="852" width="236" height="22" rx="4" fill="#FFFFFF" />
+  <text x="638" y="868" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">FULL-STACK INFRASTRUCTURE</text>
+
+  <!-- Frontend Main Box -->
+  <rect x="72" y="638" width="276" height="170" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="210" y="688" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Frontend</text>
+  <text x="210" y="718" text-anchor="middle" font-size="12.5" fill="#1E293B">Next.js 15 App Router +</text>
+  <text x="210" y="738" text-anchor="middle" font-size="12.5" fill="#1E293B">React + Tailwind CSS +</text>
+  <text x="210" y="758" text-anchor="middle" font-size="12.5" fill="#1E293B">Three.js WebGL Viewer</text>
+
+  <!-- Primary Arrow Frontend -> Backend -->
+  <path d="M 348 723 L 403 723" fill="none" stroke="#0F172A" stroke-width="2.4" marker-end="url(#arrowSolid)" />
+
+  <!-- Backend Main Box -->
+  <rect x="408" y="638" width="308" height="170" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" filter="url(#cardShadow)" />
+  <text x="562" y="692" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Backend</text>
+  <text x="562" y="722" text-anchor="middle" font-size="12.5" fill="#1E293B">Node.js Serverless API Routes</text>
+  <text x="562" y="744" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">(maxDuration = 60s)</text>
+
+  <!-- 3 Infrastructure Sub-Component Boxes -->
+  <rect x="776" y="616" width="424" height="58" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="988" y="641" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">PostgreSQL (Neon Serverless)</text>
+  <text x="988" y="660" text-anchor="middle" font-size="11.5" fill="#1E293B">Users, Printers, Print Audits &amp; Daily Quota</text>
+
+  <rect x="776" y="694" width="424" height="58" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="988" y="719" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Better Auth + Email OTP</text>
+  <text x="988" y="738" text-anchor="middle" font-size="11.5" fill="#1E293B">Verified Sessions &amp; Gmail SMTP Transport</text>
+
+  <rect x="776" y="772" width="424" height="58" rx="6" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="988" y="797" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">Security Layer</text>
+  <text x="988" y="816" text-anchor="middle" font-size="11.5" fill="#1E293B">Zod Schemas, Env Vars, IDOR Scope &amp; 20/day Quota</text>
+
+  <!-- Dashed Connections inside Infrastructure -->
+  <path d="M 716 723 L 746 723 L 746 645 L 771 645" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowDashed)" />
+  <path d="M 716 723 L 771 723" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowDashed)" />
+  <path d="M 746 723 L 746 801 L 771 801" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowDashed)" />
+
+  <!-- Dashed Connections from Infrastructure Up to Top Stages -->
+  <path d="M 176 638 L 176 501" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowDashed)" />
+  <path d="M 275 638 L 275 554 L 488 554 L 488 501" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" stroke-linejoin="round" marker-end="url(#arrowDashed)" />
+  <path d="M 562 638 L 562 562 L 800 562 L 800 501" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" stroke-linejoin="round" marker-end="url(#arrowDashed)" />
+  <path d="M 650 638 L 650 572 L 990 572 L 990 501" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" stroke-linejoin="round" marker-end="url(#arrowDashed)" />
+
+  <!-- ========================================================= -->
+  <!-- BOTTOM-RIGHT LEGEND BOX (x=1276..1560, y=612..864)        -->
+  <!-- ========================================================= -->
+  <rect x="1276" y="612" width="284" height="252" rx="9" fill="#FFFFFF" stroke="#334155" stroke-width="1.6" filter="url(#cardShadow)" />
+
+  <!-- Legend Row 1: Solid arrow -->
+  <path d="M 1298 652 L 1352 652" fill="none" stroke="#0F172A" stroke-width="2.4" marker-end="url(#arrowSolid)" />
+  <text x="1370" y="657" font-size="13.5" font-weight="500" fill="#0F172A">Primary data flow</text>
+
+  <!-- Legend Row 2: Dashed arrow -->
+  <path d="M 1298 698 L 1352 698" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowDashed)" />
+  <text x="1370" y="703" font-size="13.5" font-weight="500" fill="#0F172A">Internal / API / Fallback</text>
+
+  <!-- Legend Row 3: Main component -->
+  <rect x="1298" y="728" width="58" height="28" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6" />
+  <text x="1370" y="747" font-size="13.5" font-weight="500" fill="#0F172A">Main component</text>
+
+  <!-- Legend Row 4: Sub-component -->
+  <rect x="1298" y="772" width="58" height="28" rx="4" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" />
+  <text x="1370" y="791" font-size="13.5" font-weight="500" fill="#0F172A">Sub-component</text>
+
+  <!-- Legend Row 5: External AI API -->
+  <polygon points="1306,816 1348,816 1356,824 1356,836 1348,844 1306,844 1298,836 1298,824" fill="#475569" stroke="#0F172A" stroke-width="1.3" />
+  <text x="1370" y="835" font-size="13.5" font-weight="500" fill="#0F172A">External AI API</text>
+</svg>

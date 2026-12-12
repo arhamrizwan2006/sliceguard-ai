@@ -328,3 +328,34 @@ hr {
   border-top: 1px solid #E2E8F0;
   margin: 14pt 0;
 }
+
+/* Diagrams & Embedded Figures */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 8pt auto;
+  border-radius: 6px;
+}
+
+.diagram-figure {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 8pt 0 12pt 0;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.diagram-figure img {
+  margin: 0 auto 4pt auto;
+}
+
+.diagram-caption {
+  font-size: 8.5pt;
+  color: #475569;
+  font-style: italic;
+  margin: 0;
+}
