@@ -152,8 +152,8 @@ const FILAMENT_SPECS: Record<FilamentKey, FilamentSpec> = {
     chemicalName: "Thermoplastic Polyurethane",
     category: "Flexible Elastomer",
     tagline: "Shock-absorbing, abrasion-resistant, flexible",
-    nozzleTempC: "210–240 °C",
-    bedTempC: "30–60 °C",
+    nozzleTempC: "215–240 °C",
+    bedTempC: "40–60 °C",
     coolingFanPct: "30–70%",
     retractionAndSpeed:
       "900–2400 mm/min (15–40 mm/s) · Direct-drive 0.0–0.8 mm (avoid >2 mm)",
@@ -201,7 +201,7 @@ interface HeroScenario {
 const HERO_SCENARIOS: Record<"safe" | "critical", HeroScenario> = {
   safe: {
     id: "safe",
-    tabLabel: "Safe PLA Benchy • Risk 8 / Low",
+    tabLabel: "Safe PLA • Risk 8 / Low",
     fileName: "3dbenchy_pla_0.2mm.gcode",
     printerLabel: "Ender-3 V2 • 260 °C Hotend / 100 °C Bed Max",
     filament: "PLA",
@@ -221,7 +221,7 @@ const HERO_SCENARIOS: Record<"safe" | "critical", HeroScenario> = {
   },
   critical: {
     id: "critical",
-    tabLabel: "Over-Temp 280 °C ABS • Risk 94 / Critical",
+    tabLabel: "280°C ABS • Risk 94",
     fileName: "voron_bracket_abs_draft.gcode",
     printerLabel: "Ender-3 V2 • 260 °C Hotend / 100 °C Bed Max",
     filament: "ABS",
@@ -255,7 +255,7 @@ const STEPS = [
   {
     n: "3",
     title: "Get hybrid AI + guardrail audit",
-    text: "Gemini evaluates material physics against your printer limits, backed by a deterministic thermal override.",
+    text: "Dual-engine AI diagnostics (Gemini 3.5 Flash-Lite or NVIDIA Nemotron 3 Super) evaluate material physics against your printer limits, backed by a deterministic thermal override.",
   },
 ] as const;
 
@@ -308,11 +308,14 @@ export default function HomePage() {
                 Pre-flight FDM G-code failure inspection
               </p>
 
-              <h1 className="animate-fade-slide-up anim-delay-100 mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-5xl">
+              <h1
+                aria-label="Catch the failed print before you print it."
+                className="animate-fade-slide-up anim-delay-100 mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-5xl"
+              >
                 Catch the failed print{" "}
                 <span className="bg-gradient-to-r from-[#EA580C] to-[#DC2626] bg-clip-text text-transparent">
-                  before
-                </span>{" "}
+                  {" "}before{" "}
+                </span>
                 you print it.
               </h1>
 
@@ -322,7 +325,7 @@ export default function HomePage() {
                 <p className="text-base leading-relaxed text-slate-700 sm:text-lg">
                   SliceGuard AI inspects your sliced <code>.gcode</code> in
                   seconds—pairing browser-extracted telemetry, saved printer
-                  thermal ceilings, and Gemini diagnostics so bad slicer
+                  thermal ceilings, and dual-engine AI diagnostics (Gemini 3.5 Flash-Lite + NVIDIA Nemotron 3 Super) so bad slicer
                   carry-overs never waste filament or melt a PTFE hotend.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -704,7 +707,7 @@ export default function HomePage() {
               {
                 icon: Camera,
                 title: "Photo Context (optional)",
-                text: "Attach a compressed failed-print or first-layer photo for multimodal Gemini analysis.",
+                text: "Attach a compressed failed-print or first-layer photo for multimodal AI analysis.",
               },
             ].map(({ icon: Icon, title, text }) => (
               <article key={title} className={`${CARD_SURFACE} p-5`}>

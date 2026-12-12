@@ -89,7 +89,45 @@ function triggerMarkdownDownload(filename: string, markdown: string) {
   URL.revokeObjectURL(url);
 }
 
-/** Lightweight safe Markdown renderer for copilot chat replies. */
+function withUnit(raw: string, unit: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === "—") return trimmed || "—";
+  if (unit === "°C") {
+    if (/°\s*C/i.test(trimmed)) return trimmed;
+    if (trimmed.endsWith("°")) return `${trimmed}C`;
+    if (/c$/i.test(trimmed)) return `${trimmed.slice(0, -1).trim()} °C`;
+    return `${trimmed} °C`;
+  }
+  if (unit === "%") {
+    return trimmed.includes("%") ? trimmed : `${trimmed}%`;
+  }
+  if (unit === "mm/s") {
+    return /mm\/(?:s|min)/i.test(trimmed) ? trimmed : `${trimmed} mm/s`;
+  }
+  if (unit === "mm") {
+    return /mm$/i.test(trimmed) ? trimmed : `${trimmed} mm`;
+  }
+  return `${trimmed} ${unit}`;
+}
+
+function formatModelBadge(modelVersion: string): string {
+  const base = modelVersion.split(":")[0].trim().toLowerCase();
+  if (base === "openrouter/free") return "OpenRouter Free (Fallback)";
+  if (base.includes("nemotron-3-super")) return "NVIDIA Nemotron 3 Super";
+  if (base.includes("gemini-3.5-flash-lite")) return "Gemini 3.5 Flash-Lite";
+  return modelVersion.split(":")[0];
+}
+
+function splitTableRow(line: string): string[] {
+  const cleaned = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  return cleaned.split("|").map((c) => c.trim());
+}
+
+function isTableDivider(line: string): boolean {
+  return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(line);
+}
+
+/** GFM-aware Markdown renderer supporting pipe tables, horizontal rules, task lists, headings, bold, and code. */
 function FormattedMarkdown({ content }: { content: string }) {
   const lines = content.split(/\r?\n/);
 
@@ -117,29 +155,118 @@ function FormattedMarkdown({ content }: { content: string }) {
     });
   };
 
-  return (
-    <div className="space-y-1.5 text-xs leading-relaxed text-slate-700">
-      {lines.map((line, i) => {
-        const trimmed = line.trim();
-        if (!trimmed) return <div key={i} className="h-1" />;
-        if (/^#{1,3}\s+/.test(trimmed)) {
-          return (
-            <p key={i} className="pt-1 text-xs font-bold text-slate-900">
-              {renderInline(trimmed.replace(/^#{1,3}\s+/, ""))}
-            </p>
-          );
-        }
-        if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
-          return (
-            <p key={i} className="pl-2.5 text-xs text-slate-700">
-              {renderInline(trimmed)}
-            </p>
-          );
-        }
-        return <p key={i}>{renderInline(trimmed)}</p>;
-      })}
-    </div>
-  );
+  const blocks: ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      blocks.push(<div key={`sp-${i}`} className="h-1" />);
+      i += 1;
+      continue;
+    }
+
+    // GFM Pipe Table
+    if (trimmed.includes("|") && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
+      const headers = splitTableRow(trimmed);
+      const rows: string[][] = [];
+      let r = i + 2;
+      while (r < lines.length && lines[r].trim().includes("|") && !isTableDivider(lines[r])) {
+        rows.push(splitTableRow(lines[r]));
+        r += 1;
+      }
+      blocks.push(
+        <div
+          key={`tbl-${i}`}
+          className="my-2 overflow-x-auto rounded-lg border border-[#E2E8F0] bg-[#FAFAFA]"
+        >
+          <table className="w-full border-collapse text-left text-[11px]">
+            <thead className="border-b border-[#E2E8F0] bg-slate-100/80 text-slate-700">
+              <tr>
+                {headers.map((h, hIdx) => (
+                  <th key={hIdx} className="px-2.5 py-1.5 font-semibold">
+                    {renderInline(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0] bg-white">
+              {rows.map((row, rIdx) => (
+                <tr key={rIdx} className="align-top">
+                  {headers.map((_, cIdx) => (
+                    <td key={cIdx} className="px-2.5 py-1.5 text-slate-700">
+                      {renderInline(row[cIdx] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      i = r;
+      continue;
+    }
+
+    // Horizontal Rule
+    if (/^([-*_])(?:\s*\1){2,}$/.test(trimmed)) {
+      blocks.push(<hr key={`hr-${i}`} className="my-2 border-[#E2E8F0]" />);
+      i += 1;
+      continue;
+    }
+
+    // Task Checkbox (- [ ] / - [x])
+    const taskMatch = trimmed.match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
+    if (taskMatch) {
+      const checked = taskMatch[1].toLowerCase() === "x";
+      blocks.push(
+        <div key={`task-${i}`} className="flex items-start gap-2 pl-1 text-xs text-slate-700">
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] font-bold ${
+              checked
+                ? "border-[#EA580C] bg-[#EA580C] text-white"
+                : "border-slate-300 bg-white"
+            }`}
+          >
+            {checked ? "✓" : ""}
+          </span>
+          <span>{renderInline(taskMatch[2])}</span>
+        </div>
+      );
+      i += 1;
+      continue;
+    }
+
+    // Headings
+    if (/^#{1,3}\s+/.test(trimmed)) {
+      blocks.push(
+        <p key={`h-${i}`} className="pt-1 text-xs font-bold text-slate-900">
+          {renderInline(trimmed.replace(/^#{1,3}\s+/, ""))}
+        </p>
+      );
+      i += 1;
+      continue;
+    }
+
+    // Standard bullet / numbered lists
+    if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
+      blocks.push(
+        <p key={`li-${i}`} className="pl-2.5 text-xs text-slate-700">
+          {renderInline(trimmed)}
+        </p>
+      );
+      i += 1;
+      continue;
+    }
+
+    blocks.push(<p key={`p-${i}`}>{renderInline(trimmed)}</p>);
+    i += 1;
+  }
+
+  return <div className="space-y-1.5 text-xs leading-relaxed text-slate-700">{blocks}</div>;
 }
 
 function CopilotUrlSync({
@@ -221,6 +348,30 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
   const [dfamResult, setDfamResult] = useState<ProjectAdvisorOutput | null>(null);
   const [dfamModelVersion, setDfamModelVersion] = useState<string | null>(null);
   const [copiedPreset, setCopiedPreset] = useState(false);
+  const dfamReportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onQuotaUpdated(e: Event) {
+      const detail = (e as CustomEvent<{ remainingQuota?: number }>).detail;
+      if (detail && typeof detail.remainingQuota === "number") {
+        setRemainingQuota(detail.remainingQuota);
+      }
+    }
+    window.addEventListener("sliceguard:quota-updated", onQuotaUpdated);
+    return () =>
+      window.removeEventListener("sliceguard:quota-updated", onQuotaUpdated);
+  }, []);
+
+  useEffect(() => {
+    if (!dfamResult) return;
+    const t = setTimeout(() => {
+      dfamReportRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [dfamResult]);
 
   // Auto-open ONLY on workbench routes when viewport >= 1280px (never on '/')
   useEffect(() => {
@@ -719,7 +870,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                           </span>
                           {m.modelVersion && (
                             <span className="truncate font-mono normal-case">
-                              {m.modelVersion.split(":")[0]}
+                              {formatModelBadge(m.modelVersion)}
                             </span>
                           )}
                         </div>
@@ -769,7 +920,12 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 }}
                 className="border-t border-[#E2E8F0] bg-[#FAFAFA] p-3"
               >
+                <label htmlFor="copilot-chat-input" className="sr-only">
+                  Ask AI Copilot
+                </label>
                 <textarea
+                  id="copilot-chat-input"
+                  name="chatPrompt"
                   rows={3}
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
@@ -812,6 +968,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   </label>
                   <textarea
                     id="copilot-goal"
+                    name="projectGoal"
                     rows={3}
                     value={projectGoal}
                     onChange={(e) => setProjectGoal(e.target.value)}
@@ -853,30 +1010,39 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   </span>
                   <div className="mt-1 grid grid-cols-3 gap-1.5">
                     <input
+                      id="copilot-dim-x"
+                      name="dimX"
                       type="number"
                       min="0"
                       step="any"
                       value={dimX}
                       onChange={(e) => setDimX(e.target.value)}
                       placeholder="X (mm)"
+                      aria-label="Part width X in mm"
                       className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs tabular-nums focus:border-[#EA580C] focus:outline-none"
                     />
                     <input
+                      id="copilot-dim-y"
+                      name="dimY"
                       type="number"
                       min="0"
                       step="any"
                       value={dimY}
                       onChange={(e) => setDimY(e.target.value)}
                       placeholder="Y (mm)"
+                      aria-label="Part depth Y in mm"
                       className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs tabular-nums focus:border-[#EA580C] focus:outline-none"
                     />
                     <input
+                      id="copilot-dim-z"
+                      name="dimZ"
                       type="number"
                       min="0"
                       step="any"
                       value={dimZ}
                       onChange={(e) => setDimZ(e.target.value)}
                       placeholder="Z (mm)"
+                      aria-label="Part height Z in mm"
                       className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs tabular-nums focus:border-[#EA580C] focus:outline-none"
                     />
                   </div>
@@ -892,6 +1058,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                     </label>
                     <select
                       id="copilot-fil"
+                      name="selectedFilament"
                       value={selectedFilament}
                       onChange={(e) => setSelectedFilament(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs focus:border-[#EA580C] focus:outline-none"
@@ -913,6 +1080,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                     </label>
                     <select
                       id="copilot-prn"
+                      name="selectedPrinterId"
                       value={selectedPrinterId}
                       onChange={(e) => setSelectedPrinterId(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs focus:border-[#EA580C] focus:outline-none"
@@ -957,7 +1125,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
               </form>
 
               {dfamResult && (
-                <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
+                <div ref={dfamReportRef} className="space-y-3 border-t border-[#E2E8F0] pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900">
                       Engineering Report
@@ -1058,13 +1226,13 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                     </div>
                     <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]">
                       {[
-                        ["Layer", dfamResult.recommendedSlicerProfile.layerHeightMm],
+                        ["Layer", withUnit(dfamResult.recommendedSlicerProfile.layerHeightMm, "mm")],
                         ["Walls", dfamResult.recommendedSlicerProfile.wallLoops],
-                        ["Infill", `${dfamResult.recommendedSlicerProfile.infillPct} (${dfamResult.recommendedSlicerProfile.infillPattern})`],
-                        ["Nozzle", dfamResult.recommendedSlicerProfile.nozzleTempC],
-                        ["Bed", dfamResult.recommendedSlicerProfile.bedTempC],
-                        ["Fan", dfamResult.recommendedSlicerProfile.coolingFanPct],
-                        ["Speed", dfamResult.recommendedSlicerProfile.speedMmS],
+                        ["Infill", `${withUnit(dfamResult.recommendedSlicerProfile.infillPct, "%")} (${dfamResult.recommendedSlicerProfile.infillPattern})`],
+                        ["Nozzle", withUnit(dfamResult.recommendedSlicerProfile.nozzleTempC, "°C")],
+                        ["Bed", withUnit(dfamResult.recommendedSlicerProfile.bedTempC, "°C")],
+                        ["Fan", withUnit(dfamResult.recommendedSlicerProfile.coolingFanPct, "%")],
+                        ["Speed", withUnit(dfamResult.recommendedSlicerProfile.speedMmS, "mm/s")],
                       ].map(([k, v]) => (
                         <div
                           key={k}

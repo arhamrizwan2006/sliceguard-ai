@@ -93,7 +93,7 @@ interface WrappedYAxisTickProps {
 
 function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
   const text = String(payload?.value ?? "");
-  const maxCharsPerLine = 24;
+  const maxCharsPerLine = 30;
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let current = "";
@@ -118,6 +118,7 @@ function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
 
   return (
     <g transform={`translate(${x},${y})`}>
+      <title>{text}</title>
       <text
         x={-6}
         y={0}
@@ -462,7 +463,7 @@ export default function DashboardPage() {
                         <YAxis
                           type="category"
                           dataKey="mode"
-                          width={195}
+                          width={235}
                           interval={0}
                           tick={<WrappedYAxisTick />}
                         />

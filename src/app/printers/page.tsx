@@ -140,10 +140,15 @@ const PRINTER_PRESETS: Array<{
   },
 ];
 
+function normalizeNozzle(val: number | string): number {
+  const num = Number(val);
+  return Number.isFinite(num) ? Number(num.toFixed(2)) : 0.4;
+}
+
 function toForm(p: Printer): FormState {
   return {
     name: p.name,
-    nozzleMm: String(p.nozzle_mm),
+    nozzleMm: String(normalizeNozzle(p.nozzle_mm)),
     hotendMaxC: String(p.hotend_max_c),
     bedMaxC: String(p.bed_max_c),
     buildXMm: String(p.build_x_mm),
@@ -156,7 +161,7 @@ function toForm(p: Printer): FormState {
 function toBody(f: FormState) {
   return {
     name: f.name.trim(),
-    nozzleMm: Number(f.nozzleMm),
+    nozzleMm: normalizeNozzle(f.nozzleMm),
     hotendMaxC: Number(f.hotendMaxC),
     bedMaxC: Number(f.bedMaxC),
     buildXMm: Number(f.buildXMm),
@@ -184,7 +189,15 @@ export default function PrintersPage() {
       const res = await fetch("/api/printers");
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error ? String(data.error) : "Could not load printers.");
-      setPrinters(Array.isArray(data?.printers) ? (data.printers as Printer[]) : []);
+      const rawList = Array.isArray(data?.printers)
+        ? (data.printers as Printer[])
+        : [];
+      setPrinters(
+        rawList.map((item) => ({
+          ...item,
+          nozzle_mm: normalizeNozzle(item.nozzle_mm),
+        }))
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load printers.");
     } finally {
@@ -357,10 +370,11 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-slate-900">{editingId ? "Edit printer" : "Add a printer"}</h2>
           {!editingId && (
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <span>Quick Printer Preset</span>
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <label htmlFor="printer-preset">Quick Printer Preset</label>
               <select
-                aria-label="Quick Printer Preset"
+                id="printer-preset"
+                name="printerPreset"
                 value={selectedPresetId}
                 onChange={(e) => {
                   const id = e.target.value;
@@ -379,44 +393,59 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
           )}
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-slate-800 sm:col-span-2">
-            Name
+          <div className="sm:col-span-2">
+            <label htmlFor="printer-name" className="block text-sm font-semibold text-slate-800">
+              Name
+            </label>
             <input
+              id="printer-name"
+              name="name"
               value={form.name}
               onChange={(e) => set("name", e.target.value)}
               placeholder="e.g. Prusa MK4"
               required
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-orange-500 focus:outline-none"
             />
-          </label>
-          {fields.map(([key, label, ph]) => (
-            <label key={key} className="block text-sm font-semibold text-slate-800">
-              {label}
-              <input
-                type="number"
-                step="any"
-                min="0"
-                value={form[key]}
-                onChange={(e) => set(key, e.target.value)}
-                placeholder={ph}
-                required
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-orange-500 focus:outline-none"
-              />
+          </div>
+          {fields.map(([key, label, ph]) => {
+            const fieldId = `printer-${key}`;
+            return (
+              <div key={key}>
+                <label htmlFor={fieldId} className="block text-sm font-semibold text-slate-800">
+                  {label}
+                </label>
+                <input
+                  id={fieldId}
+                  name={key}
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={form[key]}
+                  onChange={(e) => set(key, e.target.value)}
+                  placeholder={ph}
+                  required
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+            );
+          })}
+          <div className="sm:col-span-2">
+            <label htmlFor="printer-notes" className="block text-sm font-semibold text-slate-800">
+              Notes (optional)
             </label>
-          ))}
-          <label className="block text-sm font-semibold text-slate-800 sm:col-span-2">
-            Notes (optional)
             <input
+              id="printer-notes"
+              name="notes"
               value={form.notes}
               onChange={(e) => set("notes", e.target.value)}
               placeholder="e.g. Enclosed, PEI sheet"
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-orange-500 focus:outline-none"
             />
-          </label>
+          </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
@@ -491,7 +520,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
                         <span className="truncate">{p.name}</span>
                       </h3>
                       <p className="mt-1 text-xs font-medium text-slate-500">
-                        {p.nozzle_mm} mm nozzle · {p.build_x_mm} × {p.build_y_mm} × {p.build_z_mm} mm
+                        {normalizeNozzle(p.nozzle_mm)} mm nozzle · {p.build_x_mm} × {p.build_y_mm} × {p.build_z_mm} mm
                       </p>
                     </div>
                     <span

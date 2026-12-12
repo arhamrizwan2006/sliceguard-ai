@@ -376,7 +376,14 @@ function InspectPageInner() {
         return;
       }
       setResult(normalizeAnalysis(data.analysis));
-      if (typeof data.remainingQuota === "number") setQuota(data.remainingQuota);
+      if (typeof data.remainingQuota === "number") {
+        setQuota(data.remainingQuota);
+        window.dispatchEvent(
+          new CustomEvent("sliceguard:quota-updated", {
+            detail: { remainingQuota: data.remainingQuota },
+          })
+        );
+      }
       setWasAccurate(null);
       setActualOutcome("");
     } catch {
@@ -450,9 +457,9 @@ function InspectPageInner() {
             label: "Part Size",
             value:
               dims && (dims.x > 0 || dims.y > 0)
-                ? `${dims.x}×${dims.y}×${dims.z}`
+                ? `${dims.x}×${dims.y}×${dims.z} mm`
                 : `Z ${telemetry.maxZHeightMm} mm`,
-            sub: "X × Y × Z mm",
+            sub: "X × Y × Z bounding",
           },
           {
             label: "Extruded / Weight",
@@ -567,7 +574,12 @@ function InspectPageInner() {
             >
               Choose a .gcode file
             </button>
+            <label htmlFor="gcode-file-input" className="sr-only">
+              Upload G-code file
+            </label>
             <input
+              id="gcode-file-input"
+              name="gcodeFile"
               ref={fileRef}
               type="file"
               accept=".gcode"
@@ -588,7 +600,7 @@ function InspectPageInner() {
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   1-Click Sample Presets
                 </p>
-                <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {SAMPLE_GCODES.map((preset) => (
                     <button
                       key={preset.id}
@@ -601,7 +613,7 @@ function InspectPageInner() {
                           preset.filament
                         )
                       }
-                      className="truncate rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50 hover:text-[#EA580C]"
+                      className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50 hover:text-[#EA580C]"
                     >
                       {preset.label}
                     </button>
@@ -617,7 +629,7 @@ function InspectPageInner() {
             className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5"
           >
             <h2 className="text-sm font-bold text-slate-900">Print Setup</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
               <div>
                 <label
                   htmlFor="filament"
@@ -627,6 +639,7 @@ function InspectPageInner() {
                 </label>
                 <select
                   id="filament"
+                  name="filament"
                   value={filament}
                   onChange={(e) => setFilament(e.target.value as FilamentType)}
                   className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium focus:border-[#EA580C] focus:outline-none"
@@ -648,6 +661,7 @@ function InspectPageInner() {
                 </label>
                 <select
                   id="printer"
+                  name="printerId"
                   value={printerId}
                   onChange={(e) => setPrinterId(e.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium focus:border-[#EA580C] focus:outline-none"
@@ -668,7 +682,10 @@ function InspectPageInner() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label
+                htmlFor="failed-print-photo"
+                className="block text-xs font-semibold uppercase tracking-wider text-slate-600"
+              >
                 Failed-print photo (optional)
               </label>
               <div className="mt-1.5 flex flex-wrap items-center gap-3">
@@ -704,6 +721,8 @@ function InspectPageInner() {
                 )}
               </div>
               <input
+                id="failed-print-photo"
+                name="failedPrintPhoto"
                 ref={photoRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -910,7 +929,7 @@ function InspectPageInner() {
               <h2 className="text-sm font-bold text-slate-900">
                 Telemetry &amp; Extrusion Physics
               </h2>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-3 2xl:grid-cols-4">
                 {kpiCards.map((card) => (
                   <div
                     key={card.label}
@@ -1102,6 +1121,7 @@ function InspectPageInner() {
                 </label>
                 <input
                   id="actualOutcome"
+                  name="actualOutcome"
                   value={actualOutcome}
                   onChange={(e) => setActualOutcome(e.target.value)}
                   placeholder="e.g. Print failed with warping on layer 12"

@@ -244,8 +244,8 @@ export function ZHeightZoneVisualizer({
   }
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-      <div className="flex items-center justify-between gap-2">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-slate-900">Z-height failure zones</h3>
         {typeof maxZHeightMm === "number" && maxZHeightMm > 0 && (
           <span className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-600">
@@ -257,7 +257,7 @@ export function ZHeightZoneVisualizer({
         Cross-section of print height showing which vertical bands need attention.
       </p>
 
-      <div className="mt-4 grid items-center gap-4 sm:grid-cols-[132px_1fr]">
+      <div className="mt-4 grid min-w-0 items-center gap-4 sm:grid-cols-[132px_minmax(0,1fr)]">
         <svg
           viewBox="0 0 132 224"
           className="mx-auto h-52 w-32 shrink-0"
@@ -305,24 +305,27 @@ export function ZHeightZoneVisualizer({
           <line x1="26" y1="213" x2="122" y2="213" stroke="#EA580C" strokeWidth="1.5" />
         </svg>
 
-        <div className="space-y-2.5">
+        <div className="min-w-0 space-y-2.5 overflow-hidden">
           {zones.map((z) => {
             const st = zoneStatus[z.key];
             const palette = zoneFill(st.rank, st.level);
             return (
               <div
                 key={z.key}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-orange-300/70"
+                className="min-w-0 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-orange-300/70"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-900">{z.label}</span>
-                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${palette.text}`}>
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-xs font-bold text-slate-900">{z.label}</span>
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${palette.text}`}>
                     {palette.badge}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-slate-500">{z.range}</p>
                 {st.modes.length > 0 && (
-                  <p className="mt-1 truncate text-[11px] font-medium text-slate-700" title={st.modes.join(", ")}>
+                  <p
+                    className="mt-1 min-w-0 break-words whitespace-normal line-clamp-2 text-[11px] font-medium leading-snug text-slate-700"
+                    title={st.modes.join(", ")}
+                  >
                     {st.modes[0]}
                     {st.modes.length > 1 ? ` (+${st.modes.length - 1})` : ""}
                   </p>
