@@ -51,6 +51,95 @@ const EMPTY_FORM: FormState = {
   notes: "",
 };
 
+const PRINTER_PRESETS: Array<{
+  id: string;
+  label: string;
+  extruderType: string;
+  enclosure: string;
+  form: FormState;
+}> = [
+  {
+    id: "bambu-p1s",
+    label: "Bambu Lab P1S",
+    extruderType: "Direct-Drive",
+    enclosure: "Enclosed",
+    form: {
+      name: "Bambu Lab P1S",
+      nozzleMm: "0.4",
+      hotendMaxC: "300",
+      bedMaxC: "100",
+      buildXMm: "256",
+      buildYMm: "256",
+      buildZMm: "256",
+      notes: "Direct-Drive extruder · Enclosed CoreXY · Textured PEI",
+    },
+  },
+  {
+    id: "bambu-x1c",
+    label: "Bambu Lab X1C",
+    extruderType: "Direct-Drive (Hardened)",
+    enclosure: "Enclosed",
+    form: {
+      name: "Bambu Lab X1C",
+      nozzleMm: "0.4",
+      hotendMaxC: "300",
+      bedMaxC: "110",
+      buildXMm: "256",
+      buildYMm: "256",
+      buildZMm: "256",
+      notes: "Hardened Direct-Drive extruder · Enclosed CoreXY · Lidar ABL",
+    },
+  },
+  {
+    id: "prusa-mk4s",
+    label: "Prusa MK4S",
+    extruderType: "Nextruder Direct-Drive",
+    enclosure: "Open Frame",
+    form: {
+      name: "Prusa MK4S",
+      nozzleMm: "0.4",
+      hotendMaxC: "290",
+      bedMaxC: "120",
+      buildXMm: "250",
+      buildYMm: "210",
+      buildZMm: "220",
+      notes: "Nextruder Direct-Drive · Open frame · High-flow nozzle",
+    },
+  },
+  {
+    id: "ender-3-v3",
+    label: "Creality Ender-3 V3",
+    extruderType: "Direct-Drive",
+    enclosure: "Open Frame",
+    form: {
+      name: "Creality Ender-3 V3",
+      nozzleMm: "0.4",
+      hotendMaxC: "300",
+      bedMaxC: "110",
+      buildXMm: "220",
+      buildYMm: "220",
+      buildZMm: "250",
+      notes: "Direct-Drive extruder · Open frame CoreXZ",
+    },
+  },
+  {
+    id: "ender-3-v2",
+    label: "Creality Ender-3 V2",
+    extruderType: "Bowden (PTFE-Lined)",
+    enclosure: "Open Frame",
+    form: {
+      name: "Creality Ender-3 V2",
+      nozzleMm: "0.4",
+      hotendMaxC: "260",
+      bedMaxC: "100",
+      buildXMm: "220",
+      buildYMm: "220",
+      buildZMm: "250",
+      notes: "Bowden PTFE-lined hotend (260 °C max) · Open frame",
+    },
+  },
+];
+
 function toForm(p: Printer): FormState {
   return {
     name: p.name,
@@ -82,6 +171,7 @@ export default function PrintersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [selectedPresetId, setSelectedPresetId] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -264,7 +354,34 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
         onSubmit={handleSubmit}
         className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#EA580C]/40"
       >
-        <h2 className="font-semibold text-slate-900">{editingId ? "Edit printer" : "Add a printer"}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold text-slate-900">{editingId ? "Edit printer" : "Add a printer"}</h2>
+          {!editingId && (
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <span>Quick Printer Preset</span>
+              <select
+                aria-label="Quick Printer Preset"
+                value={selectedPresetId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSelectedPresetId(id);
+                  const preset = PRINTER_PRESETS.find((p) => p.id === id);
+                  if (preset) {
+                    setForm(preset.form);
+                  }
+                }}
+                className="rounded-lg border border-slate-300 bg-[#FAFAFA] px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-orange-500 focus:outline-none"
+              >
+                <option value="">Choose a preset…</option>
+                {PRINTER_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label} ({p.extruderType} · {p.enclosure})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block text-sm font-semibold text-slate-800 sm:col-span-2">
             Name
@@ -328,9 +445,26 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
 
       <section aria-label="Saved printers" className="mt-6">
         {loading ? (
-          <p className="flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white p-5 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading printers…
-          </p>
+          <div className="grid gap-4 md:grid-cols-2" aria-label="Loading saved printers">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-56 animate-pulse rounded-xl border border-[#E2E8F0] bg-white p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-5 w-36 rounded bg-slate-200" />
+                  <div className="h-5 w-24 rounded-full bg-slate-200" />
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-4">
+                  <div className="space-y-3">
+                    <div className="h-6 rounded bg-slate-100" />
+                    <div className="h-6 rounded bg-slate-100" />
+                  </div>
+                  <div className="h-28 rounded-xl bg-slate-100" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : printers.length === 0 ? (
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 text-center">
             <p className="font-semibold text-slate-900">No printers yet</p>
@@ -460,11 +594,11 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
                       </button>
                     )}
                     <Link
-                      href={`/advisor?printerId=${encodeURIComponent(p.id)}`}
+                      href={`/inspect?copilot=open&copilotMode=dfam&printerId=${encodeURIComponent(p.id)}`}
                       className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-1.5 text-xs font-semibold text-[#EA580C] transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50"
                     >
                       <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                      Open in DfAM Advisor →
+                      Open in AI Copilot →
                     </Link>
                   </div>
                 </li>

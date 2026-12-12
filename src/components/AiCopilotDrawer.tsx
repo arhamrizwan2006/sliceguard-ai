@@ -23,10 +23,12 @@ import {
 } from "lucide-react";
 import {
   ADVISOR_ENV_TAGS,
+  DAILY_QUOTA_LIMIT,
   FILAMENT_TYPES,
   type FilamentType,
   type ProjectAdvisorOutput,
 } from "@/lib/validators";
+import { authClient } from "@/lib/auth-client";
 
 type CopilotMode = "chat" | "dfam";
 
@@ -175,15 +177,29 @@ function CopilotUrlSync({
   return null;
 }
 
+const WORKBENCH_ROUTES = ["/inspect", "/printers", "/history", "/dashboard"];
+
+function isWorkbenchPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+  return WORKBENCH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+}
+
 export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isAuthRoute =
     pathname === "/auth" || pathname?.startsWith("/auth/") === true;
+  const { data: session } = authClient.useSession();
+  const isSignedIn = Boolean(session?.user);
 
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const userToggledRef = useRef<boolean | null>(null);
+  const urlForcedOpenRef = useRef(false);
   const [mode, setMode] = useState<CopilotMode>("chat");
   const [useOpenRouter, setUseOpenRouter] = useState(false);
   const [printers, setPrinters] = useState<PrinterOption[]>([]);
+  const [remainingQuota, setRemainingQuota] = useState<number | null>(null);
 
   // Chat sub-mode state
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -192,7 +208,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
   const [chatError, setChatError] = useState<string | null>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
-  // Full DfAM Spec Builder state
+  // DfAM Planner state
   const [projectGoal, setProjectGoal] = useState("");
   const [envTags, setEnvTags] = useState<string[]>([]);
   const [dimX, setDimX] = useState("");
@@ -206,15 +222,36 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
   const [dfamModelVersion, setDfamModelVersion] = useState<string | null>(null);
   const [copiedPreset, setCopiedPreset] = useState(false);
 
-  // Start collapsed on narrow viewports (< 1024px) unless explicitly opened via URL
+  // Auto-open ONLY on workbench routes when viewport >= 1280px (never on '/')
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+    if (isAuthRoute) {
       setIsOpen(false);
+      return;
     }
-  }, []);
+    if (urlForcedOpenRef.current) {
+      urlForcedOpenRef.current = false;
+      return;
+    }
+    if (pathname === "/") {
+      setIsOpen(false);
+      return;
+    }
+    if (
+      isWorkbenchPath(pathname) &&
+      typeof window !== "undefined" &&
+      window.innerWidth >= 1280 &&
+      userToggledRef.current !== false
+    ) {
+      setIsOpen(true);
+    }
+  }, [pathname, isAuthRoute]);
 
   useEffect(() => {
-    if (isAuthRoute) return;
+    if (isAuthRoute || !isSignedIn) {
+      setPrinters([]);
+      setRemainingQuota(null);
+      return;
+    }
     fetch("/api/printers")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -223,7 +260,20 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
         }
       })
       .catch(() => undefined);
-  }, [isAuthRoute, pathname]);
+
+    fetch("/api/stats")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (
+          d &&
+          typeof d.dailyQuotaLimit === "number" &&
+          typeof d.dailyQuotaUsed === "number"
+        ) {
+          setRemainingQuota(Math.max(0, d.dailyQuotaLimit - d.dailyQuotaUsed));
+        }
+      })
+      .catch(() => undefined);
+  }, [isAuthRoute, isSignedIn, pathname]);
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -236,7 +286,11 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       printerId?: string | null;
       filament?: FilamentType | null;
     }) => {
-      if (opts.open) setIsOpen(true);
+      if (opts.open) {
+        urlForcedOpenRef.current = true;
+        userToggledRef.current = true;
+        setIsOpen(true);
+      }
       if (opts.mode) setMode(opts.mode);
       if (opts.printerId) setSelectedPrinterId(opts.printerId);
       if (opts.filament) setSelectedFilament(opts.filament);
@@ -274,12 +328,15 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       if (!res.ok || !data?.reply) {
         setChatError(
           res.status === 401
-            ? "Sign in to chat with SliceGuard AI Copilot."
+            ? "Sign in to chat with AI Copilot."
             : data?.error
               ? String(data.error)
               : "Could not get a copilot response."
         );
         return;
+      }
+      if (typeof data.remainingQuota === "number") {
+        setRemainingQuota(data.remainingQuota);
       }
       setMessages((prev) => [
         ...prev,
@@ -355,10 +412,10 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       if (!res.ok || !data?.recommendation) {
         setDfamError(
           res.status === 401
-            ? "Sign in to run the Full DfAM Spec Builder."
+            ? "Sign in to run DfAM Planner."
             : data?.error
               ? String(data.error)
-              : "Project advisor failed. Please try again."
+              : "DfAM Planner failed. Please try again."
         );
         return;
       }
@@ -366,8 +423,11 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       setDfamModelVersion(
         typeof data.modelVersion === "string" ? data.modelVersion : null
       );
+      if (typeof data.remainingQuota === "number") {
+        setRemainingQuota(data.remainingQuota);
+      }
     } catch {
-      setDfamError("Network error calling DfAM Spec Builder.");
+      setDfamError("Network error calling DfAM Planner.");
     } finally {
       setDfamLoading(false);
     }
@@ -462,7 +522,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
     <div
       className={
         isOpen
-          ? "transition-[padding] duration-200 lg:pr-[440px]"
+          ? "transition-[padding] duration-200 xl:pr-[420px]"
           : "transition-[padding] duration-200"
       }
     >
@@ -476,8 +536,11 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       {!isOpen && (
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Open SliceGuard AI Copilot"
+          onClick={() => {
+            userToggledRef.current = true;
+            setIsOpen(true);
+          }}
+          aria-label="Open AI Copilot"
           className="group fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg transition-all hover:scale-105 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
         >
           <ShieldCheck className="h-6 w-6" aria-hidden="true" />
@@ -494,31 +557,36 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       {/* Docked Right-Side Engineering Copilot Drawer */}
       {isOpen && (
         <aside
-          aria-label="SliceGuard AI Copilot"
-          className="fixed bottom-0 right-0 top-14 z-40 flex w-full flex-col border-l border-slate-200 bg-white shadow-xl sm:w-[440px]"
+          aria-label="AI Copilot"
+          className="fixed bottom-0 right-0 top-14 z-40 flex w-full flex-col border-l border-slate-200 bg-white shadow-xl sm:w-[420px]"
         >
           {/* Drawer Header */}
           <div className="border-b border-[#E2E8F0] px-4 py-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EA580C] text-white">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EA580C] text-white">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-sm font-bold text-slate-900">
-                    SliceGuard AI Copilot
+                    AI Copilot
                   </h2>
-                  <p className="text-[11px] text-slate-500">
-                    Chat &amp; DfAM Spec Builder
+                  <p className="truncate text-[11px] text-slate-500">
+                    {isSignedIn
+                      ? "Grounded in your saved printers and recent audits"
+                      : "Sign in to ground answers in your saved printers and audit history"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  userToggledRef.current = false;
+                  setIsOpen(false);
+                }}
                 aria-label="Minimize AI Copilot"
                 title="Minimize AI Copilot"
-                className="rounded-md border border-[#E2E8F0] p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                className="shrink-0 rounded-md border border-[#E2E8F0] p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -557,7 +625,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   }`}
                 >
                   <Compass className="h-3 w-3" aria-hidden="true" />
-                  DfAM Spec
+                  DfAM Planner
                 </button>
               </div>
 
@@ -607,7 +675,9 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       Ask anything about FDM printing, CAD tolerances, or slicer tuning
                     </p>
                     <p className="mt-1 text-xs text-slate-600">
-                      Grounded in your saved printer fleet and recent audit history. Try a starter:
+                      {isSignedIn
+                        ? "Grounded in your saved printers and recent audits. Try a starter:"
+                        : "Sign in to ground answers in your saved printers and audit history. Try a starter:"}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {QUICK_STARTERS.map((starter) => (
@@ -881,8 +951,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                     <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   {dfamLoading
-                    ? "Generating Engineering Spec…"
-                    : "Generate Full DfAM Spec"}
+                    ? "Running DfAM Planner…"
+                    : "Run DfAM Planner"}
                 </button>
               </form>
 
@@ -1042,6 +1112,16 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   </Link>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Drawer Quota Footer */}
+          {remainingQuota !== null && (
+            <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFAFA] px-4 py-2 text-[11px] tabular-nums text-slate-500">
+              <span>Daily AI quota remaining</span>
+              <span className="font-semibold text-slate-800">
+                {remainingQuota} / {DAILY_QUOTA_LIMIT}
+              </span>
             </div>
           )}
         </aside>

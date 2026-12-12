@@ -199,6 +199,7 @@ function InspectPageInner() {
   const searchParams = useSearchParams();
   const filamentFromUrl = parseFilamentParam(searchParams.get("filament"));
   const printerFromUrl = searchParams.get("printerId");
+  const sampleFromUrl = searchParams.get("sample");
 
   const [fileName, setFileName] = useState("");
   const [rawGcode, setRawGcode] = useState("");
@@ -249,6 +250,16 @@ function InspectPageInner() {
       setPrinterId(printerFromUrl);
     }
   }, [printerFromUrl]);
+
+  useEffect(() => {
+    if (sampleFromUrl?.toLowerCase() === "benchy") {
+      const benchy = SAMPLE_GCODES.find((s) => s.id === "benchy-pla");
+      if (benchy) {
+        loadGcodeContent(getSampleFileName(benchy), benchy.gcode, benchy.filament);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sampleFromUrl]);
 
   useEffect(() => {
     fetch("/api/printers")
@@ -1123,8 +1134,12 @@ export default function InspectPage() {
       fallback={
         <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
           <Navbar />
-          <div className="mx-auto max-w-7xl px-4 py-10 text-sm text-slate-600">
-            Loading 3D inspector…
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+            <div className="h-24 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="h-96 animate-pulse rounded-xl border border-[#E2E8F0] bg-white lg:col-span-5" />
+              <div className="h-[460px] animate-pulse rounded-xl border border-[#E2E8F0] bg-white lg:col-span-7" />
+            </div>
           </div>
         </div>
       }

@@ -18,14 +18,24 @@ const commissioner = Commissioner({
 });
 
 export const metadata: Metadata = {
-  title: "SliceGuard AI — Pre-Flight G-Code Failure Inspection",
+  metadataBase: new URL("https://sliceguard-ai.vercel.app"),
+  title: {
+    default: "SliceGuard AI — Pre-Flight G-Code Failure Inspection",
+    template: "%s | SliceGuard AI",
+  },
   description:
     "Upload FDM 3D-printer .gcode files for instant browser telemetry extraction, hardware thermal guardrail checks, and AI slicer diagnostics before you print.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "SliceGuard AI — Pre-Flight G-Code Failure Inspection",
     description:
       "Upload FDM 3D-printer .gcode files for instant browser telemetry extraction, hardware thermal guardrail checks, and AI slicer diagnostics before you print.",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 

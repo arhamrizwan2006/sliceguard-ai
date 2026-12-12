@@ -10,7 +10,6 @@ import {
   Flame,
   Gauge,
   History,
-  Loader2,
   Printer,
   Search,
   ShieldAlert,
@@ -394,15 +393,19 @@ export default function HistoryPage() {
         badge="Saved pre-flight ledger"
         badgeIcon={<History className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Inspection history"
-        description={`${total} matching inspection${total === 1 ? "" : "s"}. Filter by severity, sort by risk, and inspect saved telemetry.`}
+        description={
+          loading
+            ? "Loading saved pre-flight inspections, severity filters, and telemetry…"
+            : `${total} matching inspection${total === 1 ? "" : "s"}. Filter by severity, sort by risk, and inspect saved telemetry.`
+        }
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/advisor"
+              href="/inspect?copilot=open"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
             >
               <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
-              DfAM Advisor
+              AI Copilot
             </Link>
             <Link
               href="/inspect"
@@ -419,50 +422,67 @@ export default function HistoryPage() {
         aria-label="Audit summary"
         className="animate-fade-slide-up anim-delay-100 mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
-          <div className={`${HOVER_CARD_CLASS} p-4`}>
-            <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-              <span>Total Audits</span>
-              <Activity className="h-4 w-4 text-orange-600" aria-hidden="true" />
+        {loading && summaryStats === null ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={`${HOVER_CARD_CLASS} p-4`}>
+              <div className="h-3.5 w-24 animate-pulse rounded bg-slate-200" />
+              <div className="mt-2.5 h-7 w-16 animate-pulse rounded bg-slate-200" />
             </div>
-            <p className="mt-1.5 text-2xl font-bold text-zinc-900">
-              {summaryStats?.totalAudits ?? total}
-            </p>
-          </div>
+          ))
+        ) : (
+          <>
+            <div className={`${HOVER_CARD_CLASS} p-4`}>
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Total Audits</span>
+                <Activity className="h-4 w-4 text-orange-600" aria-hidden="true" />
+              </div>
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900">
+                {summaryStats?.totalAudits ?? total}
+              </p>
+            </div>
 
-          <div className={`${HOVER_CARD_CLASS} p-4`}>
-            <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-              <span>Critical / High Flagged</span>
-              <ShieldAlert className="h-4 w-4 text-red-600" aria-hidden="true" />
+            <div className={`${HOVER_CARD_CLASS} p-4`}>
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Critical / High Flagged</span>
+                <ShieldAlert className="h-4 w-4 text-red-600" aria-hidden="true" />
+              </div>
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-red-700">
+                {summaryStats?.flaggedCount ?? 0}
+              </p>
             </div>
-            <p className="mt-1.5 text-2xl font-bold text-red-700">
-              {summaryStats?.flaggedCount ?? 0}
-            </p>
-          </div>
 
-          <div className={`${HOVER_CARD_CLASS} p-4`}>
-            <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-              <span>Low-Risk Ready</span>
-              <ShieldCheck
-                className="h-4 w-4 text-emerald-600"
-                aria-hidden="true"
-              />
+            <div className={`${HOVER_CARD_CLASS} p-4`}>
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Low-Risk Ready</span>
+                <ShieldCheck
+                  className="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                />
+              </div>
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-emerald-700">
+                {summaryStats?.lowReadyCount ?? 0}
+              </p>
             </div>
-            <p className="mt-1.5 text-2xl font-bold text-emerald-700">
-              {summaryStats?.lowReadyCount ?? 0}
-            </p>
-          </div>
 
-          <div className={`${HOVER_CARD_CLASS} p-4`}>
-            <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-              <span>Average Risk Score</span>
-              <Gauge className="h-4 w-4 text-orange-600" aria-hidden="true" />
+            <div className={`${HOVER_CARD_CLASS} p-4`}>
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Average Risk Score</span>
+                <Gauge className="h-4 w-4 text-orange-600" aria-hidden="true" />
+              </div>
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900">
+                {(summaryStats?.totalAudits ?? total) > 0 && summaryStats ? (
+                  <>
+                    {summaryStats.avgRiskScore}
+                    <span className="text-xs font-normal text-zinc-400"> / 100</span>
+                  </>
+                ) : (
+                  "—"
+                )}
+              </p>
             </div>
-            <p className="mt-1.5 text-2xl font-bold text-zinc-900">
-              {summaryStats?.avgRiskScore ?? 0}
-              <span className="text-xs font-normal text-zinc-400"> / 100</span>
-            </p>
-          </div>
-        </section>
+          </>
+        )}
+      </section>
 
         {/* Search, Quick-Filter Pills & Sort */}
         <section className="mt-5 rounded-xl border border-[#E2E8F0] bg-white p-4">
@@ -474,19 +494,19 @@ export default function HistoryPage() {
             }}
             className="flex flex-col gap-3 sm:flex-row"
           >
-            <label className="relative flex-1">
-              <span className="sr-only">Search inspections</span>
+            <div className="relative flex-1">
               <Search
                 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
                 aria-hidden="true"
               />
               <input
+                aria-label="Search inspections"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by file name, filament, or diagnosis…"
                 className="w-full rounded-lg border border-zinc-300 py-2 pl-9 pr-3 text-sm focus:border-orange-500 focus:outline-none"
               />
-            </label>
+            </div>
             <select
               value={sort}
               onChange={(e) => {
@@ -546,10 +566,25 @@ export default function HistoryPage() {
         )}
 
         {loading ? (
-          <p className="mt-4 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white p-5 text-sm text-zinc-600">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{" "}
-            Loading history…
-          </p>
+          <div className="mt-4 space-y-3" aria-label="Loading inspection history">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-36 animate-pulse rounded-xl border border-[#E2E8F0] bg-white p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-4 w-48 rounded bg-slate-200" />
+                  <div className="h-7 w-24 rounded-full bg-slate-200" />
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <div className="h-5 w-24 rounded bg-slate-100" />
+                  <div className="h-5 w-24 rounded bg-slate-100" />
+                  <div className="h-5 w-28 rounded bg-slate-100" />
+                </div>
+                <div className="mt-3 h-3 w-3/4 rounded bg-slate-100" />
+              </div>
+            ))}
+          </div>
         ) : items.length === 0 ? (
           <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-8 text-center">
             <History

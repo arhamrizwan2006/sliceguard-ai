@@ -23,7 +23,6 @@ import {
   Compass,
   Flame,
   Gauge,
-  Loader2,
   PieChart as PieChartIcon,
   Search,
 } from "lucide-react";
@@ -186,11 +185,11 @@ export default function DashboardPage() {
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/advisor"
+              href="/inspect?copilot=open"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
             >
               <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
-              DfAM Advisor
+              AI Copilot
             </Link>
             <Link
               href="/inspect"
@@ -214,10 +213,22 @@ export default function DashboardPage() {
         )}
 
         {loading ? (
-          <p className="mt-4 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white p-5 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{" "}
-            Loading dashboard…
-          </p>
+          <div className="mt-6 space-y-6" aria-label="Loading dashboard">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className={`${HOVER_CARD_CLASS} h-32 animate-pulse`}>
+                  <div className="h-4 w-28 rounded bg-slate-200" />
+                  <div className="mt-3 h-8 w-20 rounded bg-slate-200" />
+                  <div className="mt-2 h-3 w-24 rounded bg-slate-100" />
+                </div>
+              ))}
+            </div>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className={`${HOVER_CARD_CLASS} h-80 animate-pulse`} />
+              <div className={`${HOVER_CARD_CLASS} h-80 animate-pulse`} />
+              <div className={`${HOVER_CARD_CLASS} h-88 animate-pulse lg:col-span-2`} />
+            </div>
+          </div>
         ) : stats ? (
           <>
             <section

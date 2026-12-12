@@ -343,36 +343,43 @@ export default function HomePage() {
                     </span>
                   ))}
                 </div>
+                <p className="mt-3 text-xs text-slate-500">
+                  Note: Raw <code className="font-mono">.gcode</code> toolpaths stay in your browser; only extracted numeric telemetry and any optional attached photo are sent to the AI.
+                </p>
               </div>
 
-              {/* Session-Aware CTA Row */}
-              <div className="animate-fade-slide-up anim-delay-300 mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              {/* Session-Aware CTA Row: Single Primary Solid CTA + Demoted Secondary Links */}
+              <div className="animate-fade-slide-up anim-delay-300 mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Link
                   href="/inspect"
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626]"
                 >
-                  Inspect a G-code file
+                  Inspect a G-Code File
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
 
                 <Link
-                  href="/advisor"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                  href="/inspect?sample=benchy"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
                 >
-                  <Compass className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
-                  Project &amp; Filament Advisor
+                  Try 3DBenchy Sample
+                </Link>
+
+                <Link
+                  href="/inspect?copilot=open"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
+                >
+                  <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+                  AI Copilot
                 </Link>
 
                 {!sessionPending && user ? (
                   <>
                     <Link
                       href="/dashboard"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#EA580C]/50"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
                     >
-                      <BarChart3
-                        className="h-4 w-4 text-[#EA580C]"
-                        aria-hidden="true"
-                      />
+                      <BarChart3 className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
                       Open Dashboard
                     </Link>
                     <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
@@ -386,7 +393,7 @@ export default function HomePage() {
                 ) : (
                   <Link
                     href="/auth"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#EA580C]/50"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
                   >
                     Sign in / Create account
                   </Link>
@@ -622,21 +629,21 @@ export default function HomePage() {
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                  Pre-Slice Planning
+                  AI Chat &amp; DfAM Planner
                 </span>
                 <h2 className="mt-3 text-lg font-bold text-slate-950">
-                  Project &amp; Filament DfAM Advisor
+                  AI Copilot
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  Match polymers (PLA, PETG, ABS, ASA, TPU) and saved printer hardware to outdoor UV, heat, or load constraints using Gemini 3.5 Flash-Lite or NVIDIA Nemotron 3 Super, then copy baseline slicer presets.
+                  Use the built-in AI Chat and DfAM Planner to match polymers (PLA, PETG, ABS, ASA, TPU) and saved printer hardware to outdoor UV, heat, or load constraints using Gemini 3.5 Flash-Lite or NVIDIA Nemotron 3 Super.
                 </p>
               </div>
               <div className="mt-4 pt-2">
                 <Link
-                  href="/advisor"
+                  href="/inspect?copilot=open"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
                 >
-                  Open Project &amp; Filament Advisor
+                  Open AI Copilot
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>

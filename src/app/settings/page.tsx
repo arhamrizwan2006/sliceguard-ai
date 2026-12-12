@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Flame,
   Gauge,
-  Loader2,
   Sliders,
   User as UserIcon,
 } from "lucide-react";
@@ -110,9 +109,14 @@ export default function SettingsPage() {
           <h2 className="font-semibold text-slate-900">Account</h2>
         </div>
         {isPending ? (
-          <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading session…
-          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3" aria-label="Loading account session">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-16 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]"
+              />
+            ))}
+          </div>
         ) : user ? (
           <dl className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-sm">
@@ -145,9 +149,20 @@ export default function SettingsPage() {
       >
         <h2 className="font-semibold text-slate-900">Default preferences</h2>
         {loadingPrefs ? (
-          <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading preferences…
-          </p>
+          <div className="mt-4 space-y-5" aria-label="Loading preferences">
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-24 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]"
+                />
+              ))}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="h-20 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]" />
+              <div className="h-20 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]" />
+            </div>
+          </div>
         ) : (
           <div className="mt-4 space-y-6">
             <div>
