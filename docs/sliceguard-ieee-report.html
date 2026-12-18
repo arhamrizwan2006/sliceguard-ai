@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SliceGuard AI: Pre-Flight FDM G-Code Failure Inspection, Deterministic Thermal Guardrails, and Dual-Engine AI Diagnostics</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.75in 0.625in 1.0in 0.625in;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 10pt;
+      line-height: 11.5pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* IEEE Full-Width Header */
+    .ieee-header {
+      text-align: center;
+      margin-bottom: 14pt;
+    }
+
+    .ieee-title {
+      font-size: 24pt;
+      line-height: 27pt;
+      font-weight: normal;
+      letter-spacing: -0.2pt;
+      margin: 0 0 10pt 0;
+      color: #000000;
+    }
+
+    .ieee-authors {
+      font-size: 11pt;
+      line-height: 14pt;
+      margin: 0;
+      color: #111111;
+    }
+
+    .ieee-author-name {
+      font-size: 11.5pt;
+    }
+
+    .ieee-affiliation {
+      font-size: 10pt;
+      font-style: italic;
+      line-height: 13pt;
+      margin-top: 2pt;
+    }
+
+    .ieee-links {
+      font-size: 9pt;
+      line-height: 12pt;
+      font-family: "Times New Roman", Times, serif;
+      margin-top: 2pt;
+    }
+
+    /* Strict Two-Column Flow */
+    .ieee-columns {
+      column-count: 2;
+      column-gap: 0.25in;
+      column-fill: balance;
+    }
+
+    /* Abstract & Index Terms */
+    .abstract-block {
+      margin: 0 0 7pt 0;
+      text-align: justify;
+      hyphens: auto;
+      font-size: 9pt;
+      line-height: 10.8pt;
+    }
+
+    .abstract-label {
+      font-weight: bold;
+      font-style: italic;
+    }
+
+    .index-terms-block {
+      margin: 0 0 10pt 0;
+      text-align: justify;
+      hyphens: auto;
+      font-size: 9pt;
+      line-height: 10.8pt;
+    }
+
+    .index-label {
+      font-weight: bold;
+      font-style: italic;
+    }
+
+    /* IEEE Section & Subsection Headings */
+    h2.ieee-section {
+      font-size: 10pt;
+      line-height: 12pt;
+      font-weight: normal;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.3pt;
+      margin: 11pt 0 5pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+      color: #000000;
+    }
+
+    h3.ieee-subsection {
+      font-size: 10pt;
+      line-height: 11.5pt;
+      font-weight: normal;
+      font-style: italic;
+      text-align: left;
+      margin: 8pt 0 3.5pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+      color: #000000;
+    }
+
+    p {
+      margin: 0 0 4.5pt 0;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    p.indent {
+      text-indent: 1em;
+    }
+
+    ul.ieee-list {
+      margin: 3pt 0 6pt 0;
+      padding-left: 14pt;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    ul.ieee-list li {
+      margin-bottom: 2.5pt;
+    }
+
+    code, .mono {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 8.5pt;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+
+    .ieee-table-caption code {
+      font-variant: normal;
+      text-transform: none;
+      font-size: 8pt;
+    }
+
+    /* IEEE Equation Block */
+    .equation-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 5pt 0 6pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .equation-expr {
+      flex: 1;
+      text-align: center;
+      font-style: italic;
+      font-size: 9.5pt;
+    }
+
+    .equation-num {
+      font-size: 9.5pt;
+      padding-left: 6pt;
+    }
+
+    /* IEEE Three-Line Booktabs Tables */
+    .ieee-table-wrap {
+      margin: 8pt 0 9pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .ieee-table-wrap.span-all {
+      column-span: all;
+      margin: 9pt 0 10pt 0;
+    }
+
+    .ieee-table-caption {
+      text-align: center;
+      font-size: 8pt;
+      line-height: 10pt;
+      margin-bottom: 4pt;
+      color: #000000;
+    }
+
+    .ieee-table-caption .tbl-num {
+      display: block;
+      font-variant: small-caps;
+      letter-spacing: 0.4pt;
+      margin-bottom: 1pt;
+    }
+
+    .ieee-table-caption .tbl-title {
+      font-variant: small-caps;
+    }
+
+    table.ieee-booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1.2pt solid #000000;
+      border-bottom: 1.2pt solid #000000;
+      font-size: 8pt;
+      line-height: 9.8pt;
+    }
+
+    table.ieee-booktabs thead th {
+      border-bottom: 0.75pt solid #000000;
+      padding: 3.5pt 4pt;
+      text-align: left;
+      font-weight: bold;
+      vertical-align: bottom;
+    }
+
+    table.ieee-booktabs tbody td {
+      padding: 3pt 4pt;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    table.ieee-booktabs tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* IEEE Figure Block */
+    .ieee-figure {
+      margin: 7pt 0 9pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      text-align: center;
+    }
+
+    .ieee-figure.span-all {
+      column-span: all;
+      margin: 8pt 0 10pt 0;
+    }
+
+    .ieee-figure-box {
+      border: 0.6pt solid #cbd5e1;
+      padding: 6pt;
+      background: #ffffff;
+    }
+
+    .ieee-figure-caption {
+      font-size: 8pt;
+      line-height: 10pt;
+      text-align: left;
+      margin-top: 4pt;
+      color: #111111;
+    }
+
+    /* Compact Code Box */
+    .ieee-code-box {
+      border-top: 0.75pt solid #000000;
+      border-bottom: 0.75pt solid #000000;
+      background: #f8fafc;
+      padding: 4.5pt 6pt;
+      margin: 5pt 0 6pt 0;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 7.7pt;
+      line-height: 9.4pt;
+      white-space: pre-wrap;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* IEEE References (8pt) */
+    ol.ieee-refs {
+      margin: 4pt 0 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 8pt;
+      line-height: 9.6pt;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    ol.ieee-refs li {
+      position: relative;
+      padding-left: 18pt;
+      margin-bottom: 3.5pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    ol.ieee-refs li span.ref-num {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Width IEEE Title & Author Block -->
+  <header class="ieee-header">
+    <h1 class="ieee-title">
+      SliceGuard AI: Pre-Flight FDM G-Code Failure Inspection, Deterministic Thermal Guardrails, and Dual-Engine AI Diagnostics
+    </h1>
+    <div class="ieee-authors">
+      <div class="ieee-author-name">Arham Rizwan</div>
+      <div class="ieee-affiliation">University of Lahore, Lahore, Pakistan</div>
+      <div class="ieee-links">
+        Live System: https://sliceguard-ai.vercel.app &nbsp;|&nbsp; Source: https://github.com/arhamrizwan2006/sliceguard-ai
+      </div>
+    </div>
+  </header>
+
+  <!-- Strict Two-Column Flow -->
+  <main class="ieee-columns">
+    <p class="abstract-block">
+      <span class="abstract-label">Abstract&mdash;</span>Fused Deposition Modeling (FDM) 3D printing remains prone to costly mid-print failures and hardware damage caused by misconfigured slicer exports, inter-material profile carry-over, and hotend temperatures exceeding Polytetrafluoroethylene (PTFE) thermal limits. Existing print-monitoring tools operate reactively via post-failure camera detection, while general-purpose language models cannot reliably ingest multi-megabyte toolpath files or enforce hard numeric safety thresholds. This paper presents <strong>SliceGuard AI v1.1.0</strong>, a privacy-preserving full-stack pre-flight inspection workbench built on a 24-route Next.js 15 App Router architecture and Neon Serverless PostgreSQL. Raw <code>.gcode</code> files are parsed entirely in the browser to extract thermal commands, motion speeds, extrusion mass, volumetric flow, and interactive Three.js 3D toolpaths without uploading raw machine code. Extracted telemetry is evaluated by a dual-engine AI router (Google Gemini 3.5 Flash-Lite primary with NVIDIA Nemotron 3 Super 120B MoE fallback), grounded in saved printer hardware limits and historical audits, and strictly overridden by deterministic thermal guardrails alongside an in-browser <code>.gcode</code> auto-patcher. The platform further integrates a role-based access-controlled (RBAC) <code>/admin</code> Command Center and Better Auth OTP recovery. Evaluation across a 25-case benchmark achieves 100% deterministic guardrail accuracy (84.0% overall tier accuracy), while live production stress-testing on a 3.15 MB (91,566-line) OrcaSlicer part and headless Puppeteer QA confirm zero console/WebGL errors and zero-defect RBAC isolation.
+    </p>
+
+    <p class="index-terms-block">
+      <span class="index-label">Index Terms&mdash;</span>Additive manufacturing, FDM, G-code analysis, pre-flight inspection, large language models, deterministic guardrails, WebGL, role-based access control.
+    </p>
+
+    <h2 class="ieee-section">I. Introduction</h2>
+    <p>
+      Desktop Fused Deposition Modeling (FDM) printers convert CAD meshes into sequential toolpath commands (<code>.gcode</code>) via slicers such as Cura, PrusaSlicer, OrcaSlicer, and Bambu Studio [1]. Because production toolpaths frequently exceed tens of thousands of lines, operators rarely audit raw G-code prior to extrusion. Stage 1 discovery interviews with five university and makerspace FDM practitioners (<code>U-01</code>&ndash;<code>U-05</code>) identified three systemic failure drivers: opaque raw machine code (5/5 users), slicer profile carry-over errors such as leaving 100% PLA part-cooling fan enabled for ABS/ASA or applying 6 mm Bowden retraction to direct-drive TPU (4/5 users), and missing hardware thermal ceilings on stock 260 &deg;C PTFE hotends [2].
+    </p>
+    <p class="indent">
+      Existing mitigations either intervene too late&mdash;such as webcam-based spaghetti detectors triggered only after filament is wasted&mdash;or rely on unconstrained prompt pasting that hits token limits and lacks deterministic safety enforcement. To bridge the gap between slicing and physical extrusion, this work makes four engineering contributions:
+    </p>
+    <ul class="ieee-list">
+      <li><strong>Zero-Upload Browser Telemetry &amp; 3D Engine:</strong> A client-side parser and physics estimator handling spaced and compact G-code variants locally alongside interactive Three.js WebGL toolpaths and a zero-WebGL-conflict 2D CAD ambient scan backdrop.</li>
+      <li><strong>Deterministic Guardrails &amp; Auto-Patcher:</strong> Post-inference hardware ceiling enforcement and line-diff <code>.gcode</code> remediation that clamps unsafe temperatures, caps ABS/ASA fan speeds, and injects <code>M420 S1</code> bed-mesh recall.</li>
+      <li><strong>Dual-Engine AI Routing &amp; Copilot:</strong> Fault-tolerant structured diagnostics pairing Google Gemini 3.5 Flash-Lite with NVIDIA Nemotron 3 Super 120B MoE (via OpenRouter) inside an inspection workbench and global 420 px AI Copilot drawer.</li>
+      <li><strong>RBAC Governance &amp; Security Hygiene:</strong> Server-enforced <code>requireAdmin()</code> guards (<code>401</code>/<code>403</code>/<code>400</code>), a dedicated 4-section <code>/admin</code> Command Center, branded Gmail SMTP OTP recovery, and session-gated client fetches yielding zero signed-out <code>401</code> console errors.</li>
+    </ul>
+
+    <h2 class="ieee-section">II. System Architecture &amp; Tech Stack</h2>
+    <p>
+      SliceGuard AI v1.1.0 is structured as a five-stage full-stack web application comprising 24 compiled Next.js 15 App Router entries (pages, metadata layouts, and Node.js serverless API routes) deployed on Vercel and backed by Neon Serverless PostgreSQL [2], [3]. Fig. 1 illustrates the complete end-to-end architecture, decoupling client-side toolpath parsing and WebGL rendering from server-side persistence, RBAC governance, and dual-engine LLM orchestration.
+    </p>
+
+    <!-- Full-Width Architecture Figure (Spanning 2 Columns cleanly) -->
+    <figure class="ieee-figure span-all">
+      <div class="ieee-figure-box">
+        <svg viewBox="0 0 980 315" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SliceGuard AI v1.1.0 High-Level System Architecture">
+          <defs>
+            <marker id="arrSolid" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#111111" />
+            </marker>
+            <marker id="arrDash" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#475569" />
+            </marker>
+          </defs>
+          <style>
+            .stg { fill: #f8fafc; stroke: #475569; stroke-width: 1; stroke-dasharray: 4 3; rx: 6; }
+            .stglbl { font: bold 8.5px "Times New Roman", serif; fill: #0f172a; letter-spacing: 0.4px; }
+            .mainb { fill: #ffffff; stroke: #0f172a; stroke-width: 1.2; rx: 4; }
+            .mainbt { font: bold 9.5px "Times New Roman", serif; fill: #000000; text-anchor: middle; }
+            .subb { fill: #e2e8f0; stroke: #475569; stroke-width: 0.8; rx: 3; }
+            .subbt { font: 8px "Times New Roman", serif; fill: #0f172a; text-anchor: middle; }
+            .apib { fill: #1e293b; stroke: #000000; stroke-width: 0.9; rx: 4; }
+            .apibt { font: bold 8px "Times New Roman", serif; fill: #ffffff; text-anchor: middle; }
+            .flow { fill: none; stroke: #111111; stroke-width: 1.3; marker-end: url(#arrSolid); }
+            .dflow { fill: none; stroke: #475569; stroke-width: 1; stroke-dasharray: 3.5 2.5; marker-end: url(#arrDash); }
+          </style>
+
+          <!-- Top 5 Stage Containers -->
+          <!-- Stage 1 -->
+          <rect class="stg" x="8" y="14" width="174" height="190" />
+          <text class="stglbl" x="95" y="11" text-anchor="middle">1. USER &amp; CLIENT INPUT</text>
+          <rect class="mainb" x="18" y="22" width="154" height="28" />
+          <text class="mainbt" x="95" y="39">User, Auth &amp; UI Shell</text>
+          <rect class="subb" x="18" y="57" width="154" height="30" />
+          <text class="subbt" x="95" y="70">Better Auth + Branded OTP</text>
+          <text class="subbt" x="95" y="81">(Session-Gated Zero-401)</text>
+          <rect class="subb" x="18" y="93" width="154" height="30" />
+          <text class="subbt" x="95" y="106">.gcode Upload / Samples</text>
+          <text class="subbt" x="95" y="117">&amp; Canvas JPEG Photo</text>
+          <rect class="subb" x="18" y="129" width="154" height="30" />
+          <text class="subbt" x="95" y="142">4-Stage Three.js Landing</text>
+          <text class="subbt" x="95" y="153">&amp; Global 420px AI Copilot</text>
+          <rect class="subb" x="18" y="165" width="154" height="30" />
+          <text class="subbt" x="95" y="178">/admin RBAC Console</text>
+          <text class="subbt" x="95" y="189">(4 Command Sections)</text>
+
+          <!-- Stage 2 -->
+          <rect class="stg" x="202" y="14" width="174" height="190" />
+          <text class="stglbl" x="289" y="11" text-anchor="middle">2. IN-BROWSER ENGINE</text>
+          <rect class="mainb" x="212" y="22" width="154" height="28" />
+          <text class="mainbt" x="289" y="39">Local Parser &amp; 3D Engine</text>
+          <rect class="subb" x="212" y="57" width="154" height="34" />
+          <text class="subbt" x="289" y="71">parseGcodeText()</text>
+          <text class="subbt" x="289" y="83">Zero Raw G-Code Upload</text>
+          <rect class="subb" x="212" y="97" width="154" height="34" />
+          <text class="subbt" x="289" y="111">Extrusion Physics &amp; Bounds</text>
+          <text class="subbt" x="289" y="123">Length, Mass (g), Flow (mm³/s)</text>
+          <rect class="subb" x="212" y="137" width="154" height="58" />
+          <text class="subbt" x="289" y="153">Gcode3DViewer (WebGL)</text>
+          <text class="subbt" x="289" y="165">D-Pad, Zoom &amp; Layer Steppers</text>
+          <text class="subbt" x="289" y="177">+ InspectAmbientScene (2D CAD)</text>
+          <text class="subbt" x="289" y="188">Zero WebGL Contention</text>
+
+          <!-- Stage 3 -->
+          <rect class="stg" x="396" y="14" width="174" height="190" />
+          <text class="stglbl" x="483" y="11" text-anchor="middle">3. SAFETY &amp; PATCHER</text>
+          <rect class="mainb" x="406" y="22" width="154" height="28" />
+          <text class="mainbt" x="483" y="39">Deterministic Guardrails</text>
+          <rect class="subb" x="406" y="57" width="154" height="38" />
+          <text class="subbt" x="483" y="72">Saved Printer Ceilings</text>
+          <text class="subbt" x="483" y="85">hotend_max_c / bed_max_c</text>
+          <rect class="subb" x="406" y="102" width="154" height="38" />
+          <text class="subbt" x="483" y="117">5-Polymer Envelopes</text>
+          <text class="subbt" x="483" y="130">PLA / PETG / ABS / ASA / TPU</text>
+          <rect class="subb" x="406" y="147" width="154" height="48" />
+          <text class="subbt" x="483" y="163">patchGcodeSafely()</text>
+          <text class="subbt" x="483" y="175">Clamp Temps, Cap M106,</text>
+          <text class="subbt" x="483" y="187">Inject M420 S1 + Line Diff</text>
+
+          <!-- Stage 4 -->
+          <rect class="stg" x="590" y="14" width="182" height="190" />
+          <text class="stglbl" x="681" y="11" text-anchor="middle">4. DUAL-ENGINE AI LAYER</text>
+          <rect class="mainb" x="600" y="22" width="162" height="28" />
+          <text class="mainbt" x="681" y="39">AI Diagnostic &amp; Copilot Router</text>
+          <rect class="apib" x="600" y="56" width="162" height="26" />
+          <text class="apibt" x="681" y="72">Google Gemini 3.5 Flash-Lite API</text>
+          <rect class="apib" x="600" y="87" width="162" height="28" />
+          <text class="apibt" x="681" y="99">OpenRouter: NVIDIA Nemotron 3</text>
+          <text class="apibt" x="681" y="110">Super 120B MoE</text>
+          <rect class="subb" x="600" y="121" width="162" height="34" />
+          <text class="subbt" x="681" y="135">&lt;think&gt; Stripper + JSON</text>
+          <text class="subbt" x="681" y="147">Sanitizer + Zod Schema</text>
+          <rect class="subb" x="600" y="161" width="162" height="34" />
+          <text class="subbt" x="681" y="175">Fleet &amp; Last-3 Audit</text>
+          <text class="subbt" x="681" y="187">Context Grounding</text>
+
+          <!-- Stage 5 -->
+          <rect class="stg" x="792" y="14" width="180" height="190" />
+          <text class="stglbl" x="882" y="11" text-anchor="middle">5. OUTPUT &amp; ANALYTICS</text>
+          <rect class="mainb" x="802" y="22" width="160" height="28" />
+          <text class="mainbt" x="882" y="39">Workbench &amp; Admin Outputs</text>
+          <rect class="subb" x="802" y="57" width="160" height="30" />
+          <text class="subbt" x="882" y="70">Risk Gauge (0-100), Z-Zones</text>
+          <text class="subbt" x="882" y="81">&amp; Current vs. Rec Fix Table</text>
+          <rect class="subb" x="802" y="93" width="160" height="30" />
+          <text class="subbt" x="882" y="106">Safe Patched .gcode</text>
+          <text class="subbt" x="882" y="117">Line Diff &amp; Download</text>
+          <rect class="subb" x="802" y="129" width="160" height="30" />
+          <text class="subbt" x="882" y="142">AI Copilot Chat &amp; DfAM</text>
+          <text class="subbt" x="882" y="153">Engineering Report (.md)</text>
+          <rect class="subb" x="802" y="165" width="160" height="30" />
+          <text class="subbt" x="882" y="178">Recharts User Dashboard &amp;</text>
+          <text class="subbt" x="882" y="189">/admin Pooled Telemetry</text>
+
+          <!-- Primary Forward Flow Arrows -->
+          <path class="flow" d="M 172 36 L 210 36" />
+          <path class="flow" d="M 366 36 L 404 36" />
+          <path class="flow" d="M 560 36 L 598 36" />
+          <path class="flow" d="M 762 36 L 800 36" />
+
+          <!-- Fallback Loop under Stage 4 -->
+          <path class="dflow" d="M 732 204 L 732 218 L 630 218 L 630 206" />
+          <rect x="578" y="211" width="206" height="12" fill="#ffffff" />
+          <text x="681" y="220" text-anchor="middle" style="font: italic 7.5px 'Times New Roman', serif; fill:#334155;">Auto-fallback: Nemotron -&gt; openrouter/free -&gt; Gemini</text>
+
+          <!-- Bottom Infrastructure Container -->
+          <rect class="stg" x="8" y="232" width="764" height="75" />
+          <text class="stglbl" x="390" y="302" text-anchor="middle">FULL-STACK INFRASTRUCTURE (24 COMPILED APP ROUTER ENTRIES)</text>
+
+          <rect class="mainb" x="20" y="242" width="172" height="46" />
+          <text class="mainbt" x="106" y="258">Next.js 15 + React + Three.js</text>
+          <text class="subbt" x="106" y="271">Per-Route SEO Metadata &amp; 307 Redirects</text>
+          <text class="subbt" x="106" y="282">Tailwind Workbench + SVG Favicon</text>
+
+          <rect class="mainb" x="216" y="242" width="194" height="46" />
+          <text class="mainbt" x="313" y="258">Node.js Serverless API Routes</text>
+          <text class="subbt" x="313" y="271">maxDuration = 60s (AI &amp; Auth OTP)</text>
+          <text class="subbt" x="313" y="282">4-Query Pooled /api/admin/overview</text>
+
+          <rect class="subb" x="434" y="239" width="326" height="16" />
+          <text class="subbt" x="597" y="250">Neon Serverless PostgreSQL (8 Tables + user.role RBAC)</text>
+          <rect class="subb" x="434" y="258" width="326" height="16" />
+          <text class="subbt" x="597" y="269">Better Auth + Nodemailer Gmail SMTP + trustedOrigins</text>
+          <rect class="subb" x="434" y="277" width="326" height="16" />
+          <text class="subbt" x="597" y="288">Security: requireAdmin() (401/403/400), Zod, 20/day Quota, 30 req/min</text>
+
+          <path class="flow" d="M 192 265 L 214 265" />
+          <path class="dflow" d="M 410 265 L 432 247" />
+          <path class="dflow" d="M 410 265 L 432 266" />
+          <path class="dflow" d="M 410 265 L 432 285" />
+          <path class="dflow" d="M 106 242 L 106 206" />
+          <path class="dflow" d="M 289 242 L 289 206" />
+          <path class="dflow" d="M 483 232 L 483 206" />
+
+          <!-- Legend -->
+          <rect class="mainb" x="792" y="232" width="180" height="75" />
+          <text class="stglbl" x="882" y="244" text-anchor="middle">LEGEND</text>
+          <path class="flow" d="M 804 254 L 832 254" />
+          <text x="838" y="257" style="font: 7.8px 'Times New Roman', serif;">Primary data flow</text>
+          <path class="dflow" d="M 804 267 L 832 267" />
+          <text x="838" y="270" style="font: 7.8px 'Times New Roman', serif;">API / Fallback / DB call</text>
+          <rect class="mainb" x="804" y="276" width="26" height="9" />
+          <text x="838" y="284" style="font: 7.8px 'Times New Roman', serif;">Main component</text>
+          <rect class="subb" x="804" y="290" width="26" height="9" />
+          <text x="838" y="298" style="font: 7.8px 'Times New Roman', serif;">Sub-module</text>
+          <rect class="apib" x="900" y="290" width="22" height="9" />
+          <text x="926" y="298" style="font: 7.8px 'Times New Roman', serif;">AI API</text>
+        </svg>
+      </div>
+      <figcaption class="ieee-figure-caption">
+        <strong>Fig. 1.</strong> High-level five-stage system architecture of SliceGuard AI v1.1.0, illustrating client-side <code>.gcode</code> telemetry and dual-canvas 3D/2D visualization, deterministic hardware guardrails, dual-engine AI fallback routing, Neon PostgreSQL persistence, and role-based <code>/admin</code> governance across 24 compiled App Router entries.
+      </figcaption>
+    </figure>
+
+    <h3 class="ieee-subsection">A. Full-Stack Next.js 15 &amp; Neon PostgreSQL Design</h3>
+    <p>
+      The frontend employs Next.js 15 App Router with React 19 and strict TypeScript across 24 routes, comprising user workbench routes (<code>/</code>, <code>/inspect</code>, <code>/printers</code>, <code>/history</code>, <code>/dashboard</code>, <code>/settings</code>, <code>/auth</code>), a server-side HTTP <code>307</code> redirect on <code>/advisor</code> (&rarr; <code>/inspect?copilot=open</code>), an SVG app favicon (<code>src/app/icon.svg</code>), and the isolated <code>/admin</code> Command Center. All stateful APIs run on Node.js serverless handlers (<code>export const runtime = "nodejs"</code>) backed by a singleton <code>pg.Pool</code> (<code>max: 5</code>, 30 s idle timeout) connected to Neon Serverless PostgreSQL [3].
+    </p>
+    <p class="indent">
+      The schema organizes <strong>8 relational tables</strong>: four Better Auth identity tables (<code>user</code>, <code>session</code>, <code>account</code>, <code>verification</code>) extended with <code>default_filament</code>, <code>speed_unit</code>, and RBAC <code>role</code> (<code>'user'</code> default, <code>'admin'</code> elevated), plus four domain tables defined in <code>schema.sql</code>: <code>printer_profiles</code>, <code>print_analyses</code> (storing JSONB telemetry, failure modes, and slicer fixes), <code>analysis_feedback</code>, and <code>daily_usage</code> keyed on <code>(user_id, usage_date)</code> [4].
+    </p>
+
+    <h3 class="ieee-subsection">B. Better Auth, Trusted Origins &amp; Branded OTP Delivery</h3>
+    <p>
+      Identity and session continuity are managed by Better Auth v1.7.30 [4] paired with Nodemailer Gmail SMTP. To prevent cross-origin mismatches across local and cloud previews, <code>src/lib/auth.ts</code> deduplicates <code>trustedOrigins</code> across <code>localhost:3000</code>, <code>127.0.0.1:3000</code>, the Vercel production domain, and deployment environment variables (<code>BETTER_AUTH_URL</code>, <code>NEXT_PUBLIC_APP_URL</code>, <code>VERCEL_PROJECT_PRODUCTION_URL</code>, <code>VERCEL_URL</code>), while <code>src/lib/<wbr />auth-client.ts</code> binds <code>baseURL</code> dynamically to <code>window.location.origin</code>.
+    </p>
+    <p class="indent">
+      Furthermore, <code>/api/auth/[...all]</code> exports <code>maxDuration = 60</code> so SMTP handshakes never abort prematurely in serverless execution, while <code>handleForgotEmailSubmit</code> normalizes addresses to lowercase and enforces double-submit locks so password reset OTPs dispatch cleanly on the first submit. Branded templates in <code>src/lib/<wbr />email.ts</code> (<code>buildOtpEmailTemplate()</code>) generate differentiated HTML and plain-text messages for <code>forget-password</code>, <code>email-verification</code>, and <code>sign-in</code> events with centered <code>user-select: all</code> dashed code boxes and isolated plain-text code lines.
+    </p>
+
+    <h2 class="ieee-section">III. Core Inspection Pipeline &amp; Guardrails</h2>
+
+    <h3 class="ieee-subsection">A. Client-Side G-Code Parsing &amp; Extrusion Physics</h3>
+    <p>
+      Uploading raw multi-megabyte toolpaths to cloud backends wastes bandwidth and exposes proprietary CAD geometry. Instead, <code>parseGcodeText(rawText)</code> (<code>src/lib/gcode-parser.ts</code>) executes entirely in-browser. To parse compact slicer dialects identically to space-delimited lines (e.g., <code>G1X10Y10E0.5F1800</code> vs. <code>G1 X10 Y10 E0.5 F1800</code>), <code>getParam(code, letter)</code> matches <code>(?:^|[^A-Z])${letter}(-?\d+(?:\.\d+)?)</code> case-insensitively. The parser extracts hotend setpoints (<code>M104</code>/<code>M109</code>), bed setpoints (<code>M140</code>/<code>M190</code>), normalized cooling fan percentages (<code>M106</code>), print versus travel feedrates (<code>mm/min</code> and <code>mm/s</code>), layer counts, retraction spans (<code>G10</code> and retract-only <code>G1 E-</code> moves), auto bed leveling flags (<code>G29</code>), and <code>partDimensionsMm</code> (<code>X &times; Y &times; Z</code>).
+    </p>
+    <p class="indent">
+      From accumulated positive <code>E</code>-axis deltas <em>L<sub>e</sub></em> (mm), filament diameter <em>d</em> = 1.75 mm, and polymer density &rho; (PLA 1.24, PETG 1.27, ABS 1.04, ASA 1.07, TPU 1.21 g/cm&sup3;), the workbench computes extruded polymer mass <em>m</em> and peak volumetric flow rate <em>Q<sub>max</sub></em> locally:
+    </p>
+    <div class="equation-row">
+      <div class="equation-expr" style="line-height: 13pt;">
+        <i>m</i> = &pi;(<i>d</i> / 2)<sup>2</sup> &middot; <i>L<sub>e</sub></i> &middot; (&rho; / 1000) &nbsp;[g]<br />
+        <i>Q<sub>max</sub></i> = max(&pi;(<i>d</i> / 2)<sup>2</sup> &middot; &Delta;<i>E</i> / &Delta;<i>t</i>) &nbsp;[mm<sup>3</sup>/s]
+      </div>
+      <div class="equation-num">(1)</div>
+    </div>
+
+    <h3 class="ieee-subsection">B. Deterministic Thermal Guardrail &amp; Safe Auto-Patcher</h3>
+    <p>
+      Probabilistic LLMs can occasionally misjudge numeric safety margins or emit inconsistent tier labels. Therefore, <code>runPrintPreflightAudit</code> in <code>src/lib/ai.ts</code> enforces an unconditional post-inference deterministic override against the user's attached <code>printer_profiles</code> ceilings:
+    </p>
+    <div class="ieee-code-box">const maxHotend = Math.max(0, ...telemetry.hotendTempsC);
+const maxBed    = Math.max(0, ...telemetry.bedTempsC);
+if (printer &amp;&amp; (maxHotend &gt; printer.hotend_max_c || maxBed &gt; printer.bed_max_c)) {
+  audit.riskLevel = "critical";
+  audit.riskScore = Math.max(audit.riskScore, 92);
+}</div>
+    <p>
+      When thermal, cooling, or bed-leveling issues are detected, <code>patchGcodeSafely</code> (<code>src/lib/<wbr />gcode-patcher.ts</code>) deterministically clamps <code>M104</code>/<code>M109</code> and <code>M140</code>/<code>M190</code> setpoints to hardware limits, caps <code>M106</code> fan speeds for ABS/ASA prints, and injects <code>M420 S1</code> after <code>G28</code> if leveling is absent, presenting an auditable line-by-line diff and one-click patched <code>.gcode</code> download.
+    </p>
+
+    <h3 class="ieee-subsection">C. Dual-Engine AI Diagnostics &amp; 3D/2D Visual Workbench</h3>
+    <p>
+      Using Vercel AI SDK [6], primary audits and multimodal failed-print photo checks (<code>&lt;canvas&gt;</code>-compressed &le;1280 px JPEGs) route to <code>gemini-3.5-flash-lite</code> with strict schema enforcement (<code>PrintAuditOutputSchema</code>), grounded in the user's last three Neon audits. In the global 420 px right-side <strong>AI Copilot</strong> drawer (<strong>AI Chat</strong> + <strong>DfAM Planner</strong> with 12 environmental tags) and on text-only audit fallback, users can select <strong>NVIDIA Nemotron 3 Super 120B MoE</strong> via <code>@ai-sdk/openai-compatible</code> OpenRouter routing [7]. A custom <code>extractJsonObject()</code> sanitizer strips <code>&lt;think&gt;...&lt;/think&gt;</code> reasoning blocks prior to Zod parsing, backed by automatic cascade fallback (<code>Nemotron &rarr; openrouter/free &rarr; Gemini</code>).
+    </p>
+    <p class="indent">
+      On the visual tier, <code>LandingScrollScene.tsx</code> renders a four-stage choreographed Three.js [5] FDM printer gantry across scroll milestones (<code>01 HERO</code>, <code>02 TOOLPATH</code>, <code>03 THERMAL</code>, <code>04 BLUEPRINT</code>) over a pinned <code>#070b14</code> dark canvas/body backdrop preventing overscroll flashes. Inside <code>/inspect</code>, <code>Gcode3DViewer.tsx</code> provides WebGL extrusion/travel inspection with a 4-way pan D-pad, zoom, and layer steppers, while <code>InspectAmbientScene.tsx</code> draws a revolving CAD wireframe and sweeping <code>#EA580C</code> laser scan on a pure HTML5 2D <code>&lt;canvas&gt;</code> behind frosted workbench cards&mdash;avoiding WebGL context contention and honoring <code>prefers-reduced-motion</code>.
+    </p>
+
+    <h2 class="ieee-section">IV. Security, RBAC &amp; Admin Console</h2>
+    <p>
+      Multi-tenant engineering applications require strict server-side authorization and clean client session hygiene:
+    </p>
+    <ul class="ieee-list">
+      <li><strong>RBAC Gatekeeper (<code>src/lib/admin.ts</code>):</strong> All <code>/api/admin/**</code> endpoints invoke <code>requireAdmin()</code>, which validates the Better Auth session (returning clean HTTP <code>401</code> JSON when missing) and queries <code>"user".role</code> in PostgreSQL (returning <code>403</code> JSON when <code>role !== 'admin'</code>). Role updates on <code>PATCH /api/admin/users/[id]/role</code> reject self-demotion attempts with HTTP <code>400</code>.</li>
+      <li><strong>Pooled 4-Query Aggregation:</strong> The endpoint <code>GET /api/admin/overview</code> runs four parallel SQL queries via <code>Promise.all</code> to return platform KPIs, 14-day audit volume, polymer/severity distributions, user quota/role rosters, and global thermal guardrail trigger logs.</li>
+      <li><strong>IDOR &amp; Quota Isolation:</strong> Every user resource route validates UUIDs via Zod (<code>400</code>) and scopes mutations by session <code>user_id</code> (<code>404</code> on mismatch). <code>POST /api/analyses</code>, <code>/api/advisor</code>, and <code>/api/copilot</code> share an atomic <code>20 req/day</code> limit in <code>daily_usage</code> (<code>429</code> on exhaustion; upstream <code>502</code> failures never decrement user quota).</li>
+      <li><strong>Zero-Console-Error Session Gating:</strong> Protected client fetches across <code>Navbar.tsx</code>, <code>AiCopilotDrawer.tsx</code>, <code>/dashboard</code>, <code>/history</code>, <code>/printers</code>, and <code>/inspect</code> gate on <code>!sessionPending &amp;&amp; Boolean(session?.user)</code>, eliminating unauthenticated <code>401</code> console errors.</li>
+      <li><strong>Dedicated 4-Section Admin Console (<code>/admin</code>):</strong> Renders an isolated light-theme shell (AI Copilot hidden) with responsive navigation across <strong>Overview</strong>, <strong>Analytics</strong> (fixed 280 px Recharts [8] containers with <code>isAnimationActive={false}</code>), <strong>Users &amp; Quotas</strong>, and <strong>Global Audit Log</strong>, paired with a <code>"&larr; Back to User App"</code> switcher so evaluator account <code>ffarhamff1234@gmail.com</code> inspects governance and maker workflows seamlessly with one login.</li>
+    </ul>
+
+    <h2 class="ieee-section">V. Experimental Evaluation &amp; Live QA</h2>
+    <p>
+      SliceGuard AI v1.1.0 was evaluated through (1) a 25-case live LLM + guardrail benchmark (<code>scripts/eval-benchmark.ts</code> across Cura, PrusaSlicer, OrcaSlicer, and Bambu Studio), (2) a 5-participant live usability study on the production Vercel URL (<code>100%</code> task completion across <code>/auth</code>, <code>/printers</code>, <code>/inspect</code>, and <code>/history</code> + <code>/dashboard</code> in <code>3m 27s</code> average, range <code>2m 55s</code>&ndash;<code>4m 05s</code>), (3) automated headless Chrome Puppeteer production QA across desktop (<code>1366&times;768</code>) and tablet (<code>768&times;900</code>) viewports, and (4) a multi-polymer stress test using a full-scale production G-code file.
+    </p>
+    <p class="indent">
+      Table I summarizes live v1.1.0 browser QA and RBAC verification results, while Table II evaluates a 3.15 MB (91,566-line, 260-layer, 14.78 m filament) OrcaSlicer mechanical housing part across three polymer profiles in production.
+    </p>
+
+    <div class="ieee-table-wrap span-all">
+      <div class="ieee-table-caption">
+        <span class="tbl-num">TABLE I</span>
+        <span class="tbl-title">v1.1.0 Production Browser QA &amp; Security Verification Matrix (1366&times;768 &amp; 768&times;900)</span>
+      </div>
+      <table class="ieee-booktabs">
+        <thead>
+          <tr>
+            <th style="width: 24%;">Verification Suite / Route</th>
+            <th style="width: 22%;">Test Condition</th>
+            <th style="width: 20%;">Measured Outcome</th>
+            <th style="width: 34%;">Verified Behavioral Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Landing Page (<code>/</code>)</strong></td>
+            <td>Signed-out, 0%&ndash;100% scroll (<code>1366&times;768</code>, <code>768&times;900</code>)</td>
+            <td>HTTP <code>200</code>, <code>0</code> errors, <code>0px</code> overflow</td>
+            <td>Pinned <code>rgb(7, 11, 20)</code> dark backdrop; active Three.js WebGL across all 4 stages (<code>HERO</code>&ndash;<code>BLUEPRINT</code>); 0 signed-out <code>401</code>s.</td>
+          </tr>
+          <tr>
+            <td><strong>Inspection Workbench (<code>/inspect</code>)</strong></td>
+            <td>Signed-out + <code>Safe 3DBenchy PLA</code> sample load</td>
+            <td><code>0</code> WebGL/console errors, <code>0px</code> overflow</td>
+            <td>2D <code>InspectAmbientScene</code> rendered 5,368 non-empty pixels alongside WebGL <code>Gcode3DViewer</code> with zero context conflict.</td>
+          </tr>
+          <tr>
+            <td><strong>Admin Console (<code>/admin</code>)</strong></td>
+            <td>Authenticated Admin (<code>role = 'admin'</code>), 4 tabs</td>
+            <td>HTTP <code>200</code>, <code>0</code> errors, <code>0px</code> overflow</td>
+            <td><code>"&larr; Back to User App"</code> header active; user Copilot hidden; Recharts SVG area &amp; bar charts rendered cleanly in <code>Analytics</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>RBAC &amp; Self-Demotion Gate</strong></td>
+            <td><code>GET /api/admin/overview</code> &amp; <code>PATCH .../role</code></td>
+            <td><code>401</code> / <code>403</code> / <code>200</code> / <code>400</code> enforced</td>
+            <td>Unauthenticated rejected (<code>401</code>); non-admin user blocked with <code>403</code> API + UI; self-demotion rejected (<code>400</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Auth Recovery &amp; OTP Mail</strong></td>
+            <td><code>/auth</code> Forgot Password first-submit + unit check</td>
+            <td>HTTP <code>200</code> on first click, 3/3 templates pass</td>
+            <td><code>POST /api/auth/email-otp/request-password-reset</code> fired immediately; branded HTML/text codes include <code>user-select: all</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ieee-table-wrap span-all">
+      <div class="ieee-table-caption">
+        <span class="tbl-num">TABLE II</span>
+        <span class="tbl-title">Production Stress-Test Evaluation on 3.15 MB OrcaSlicer G-Code (<code>planetary_gearbox_housing_petg.gcode</code>)</span>
+      </div>
+      <table class="ieee-booktabs">
+        <thead>
+          <tr>
+            <th style="width: 15%;">Selected Polymer</th>
+            <th style="width: 21%;">Parsed G-Code Telemetry</th>
+            <th style="width: 19%;">Calculated Mass (Eq. 1)</th>
+            <th style="width: 17%;">Risk Score / Tier</th>
+            <th style="width: 28%;">Primary Pre-Flight Diagnosis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PETG</strong> (Matched)</td>
+            <td>3.15 MB, 91,566 lines, 260 layers, 14.78 m filament</td>
+            <td><strong>45.16 g</strong> (&rho; = 1.27 g/cm&sup3;)</td>
+            <td><strong>15 / 100</strong> (<code>low</code>)</td>
+            <td>Thermal/cooling parameters align with PETG envelope; safe to print.</td>
+          </tr>
+          <tr>
+            <td><strong>PLA</strong> (Mismatch)</td>
+            <td>3.15 MB, 91,566 lines, 260 layers, 14.78 m filament</td>
+            <td><strong>44.09 g</strong> (&rho; = 1.24 g/cm&sup3;)</td>
+            <td><strong>90 / 100</strong> (<code>critical</code>)</td>
+            <td>Excessive PETG hotend/bed thermal profile vs. PLA glass-transition envelope; heat-creep risk.</td>
+          </tr>
+          <tr>
+            <td><strong>TPU</strong> (Mismatch)</td>
+            <td>3.15 MB, 91,566 lines, 260 layers, 14.78 m filament</td>
+            <td><strong>43.03 g</strong> (&rho; = 1.21 g/cm&sup3;)</td>
+            <td><strong>92 / 100</strong> (<code>critical</code>)</td>
+            <td>Severe thermal and extrusion speed mismatch for flexible elastomer; buckling/jamming hazard.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="indent">
+      Table II demonstrates the cross-polymer sensitivity of the inspection pipeline on a real 3.15 MB (91,566-line, 260-layer, 14.78 m extruded filament) OrcaSlicer mechanical housing part evaluated in production. Browser parsing extracted full layer geometry and mass estimates instantaneously across all three polymer densities without server file transfer, while the diagnostic engine cleanly approved the matched PETG profile (<code>15/100 Low</code>) and escalated mismatched PLA (<code>90/100 Critical</code>) and TPU (<code>92/100 Critical</code>) runs before extrusion.
+    </p>
+
+    <h3 class="ieee-subsection">A. 25-Case AI Benchmark &amp; Boundary Calibration</h3>
+    <p>
+      To quantify diagnostic accuracy across realistic slicing scenarios without exhausting user quotas, <code>scripts/eval-benchmark.ts</code> executed 25 synthetic G-code cases directly against <code>gemini-3.5-flash-lite</code> with 2,500 ms sequential pacing across PLA, PETG, ABS, ASA, and TPU (Table III). All eight safe baselines, all six severe material/cooling/retraction mismatches, and all five hardware thermal limit breaches classified with <strong>100% accuracy</strong> and zero missed safety hazards at <strong>1,795 ms</strong> mean latency (range 1,358&ndash;3,362 ms).
+    </p>
+
+    <div class="ieee-table-wrap">
+      <div class="ieee-table-caption">
+        <span class="tbl-num">TABLE III</span>
+        <span class="tbl-title">25-Case Live Gemini 3.5 Flash-Lite Benchmark Results</span>
+      </div>
+      <table class="ieee-booktabs">
+        <thead>
+          <tr>
+            <th style="width: 48%;">Benchmark Category</th>
+            <th style="width: 24%;">Exact Match</th>
+            <th style="width: 28%;">Accuracy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Safe Slicer Baselines (<code>low</code>)</td>
+            <td>8 / 8</td>
+            <td><strong>100.0%</strong></td>
+          </tr>
+          <tr>
+            <td>Hardware Thermal Breaches (<code>critical</code>)</td>
+            <td>5 / 5</td>
+            <td><strong>100.0%</strong></td>
+          </tr>
+          <tr>
+            <td>Severe Material / Cooling Errors (<code>high</code>/<code>crit</code>)</td>
+            <td>6 / 6</td>
+            <td><strong>100.0%</strong></td>
+          </tr>
+          <tr>
+            <td>Moderate Tuning Issues (<code>medium</code>)</td>
+            <td>2 / 6</td>
+            <td>33.3%</td>
+          </tr>
+          <tr>
+            <td><strong>Overall 25-Case Tier Accuracy</strong></td>
+            <td><strong>21 / 25</strong></td>
+            <td><strong>84.0%</strong> (1,795 ms avg)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="indent">
+      Unlike objective thermal ceiling breaches, moderate-tier thresholds (<code>low</code> vs. <code>medium</code> vs. <code>high</code>) reflect softer boundary calibration. Across all four borderline cases (<code>EV-20</code>, <code>EV-21</code> predicted <code>low</code>; <code>EV-23</code>, <code>EV-24</code> predicted <code>high</code>), the model still reported the exact underlying defect&mdash;first-layer adhesion risk, speed excess, ASA warping, and TPU extruder kinking&mdash;in its primary failure mode output.
+    </p>
+
+    <h3 class="ieee-subsection">B. Stage 8 Usability Walkthrough</h3>
+    <p>
+      All five Stage 1 discovery participants (<code>U-01</code>&ndash;<code>U-05</code>) completed onboarding, printer registration, G-code auditing, and history analytics on the live deployment with 100% task completion (mean <code>3m 27s</code>, Table IV). Qualitative feedback directly drove two shipped UX upgrades: inline <code>mm/s</code> equivalents beside raw <code>mm/min</code> feedrates and an empty-fleet onboarding callout on <code>/inspect</code>.
+    </p>
+
+    <div class="ieee-table-wrap">
+      <div class="ieee-table-caption">
+        <span class="tbl-num">TABLE IV</span>
+        <span class="tbl-title">Stage 8 Live Usability Walkthrough Timing (n = 5)</span>
+      </div>
+      <table class="ieee-booktabs">
+        <thead>
+          <tr>
+            <th style="width: 14%;">ID</th>
+            <th style="width: 36%;">Participant &amp; Profile</th>
+            <th style="width: 25%;">Completion</th>
+            <th style="width: 25%;">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>U-01</strong></td>
+            <td>Bilal Ahmed (Ender-3 V2 / Cura)</td>
+            <td>4 / 4 tasks</td>
+            <td>3m 48s</td>
+          </tr>
+          <tr>
+            <td><strong>U-02</strong></td>
+            <td>Hamza Tariq (Bambu P1S / Orca)</td>
+            <td>4 / 4 tasks</td>
+            <td>2m 55s</td>
+          </tr>
+          <tr>
+            <td><strong>U-03</strong></td>
+            <td>Sara Naveed (Prusa MK3S+)</td>
+            <td>4 / 4 tasks</td>
+            <td>3m 18s</td>
+          </tr>
+          <tr>
+            <td><strong>U-04</strong></td>
+            <td>Usman Khalid (Neptune 4 Pro)</td>
+            <td>4 / 4 tasks</td>
+            <td>3m 09s</td>
+          </tr>
+          <tr>
+            <td><strong>U-05</strong></td>
+            <td>Daniyal Raza (Makerspace Lead)</td>
+            <td>4 / 4 tasks</td>
+            <td>4m 05s</td>
+          </tr>
+          <tr>
+            <td colspan="2"><strong>Cohort Mean (100% Task Success)</strong></td>
+            <td><strong>20 / 20 tasks</strong></td>
+            <td><strong>3m 27s avg</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="ieee-section">VI. Conclusion &amp; Future Work</h2>
+    <p>
+      This paper presented SliceGuard AI v1.1.0, a production-deployed pre-flight G-code inspection and administrative governance platform. By unifying zero-upload browser telemetry, physics estimation, Three.js and 2D CAD visualization, dual-engine LLM reasoning (Gemini 3.5 Flash-Lite and NVIDIA Nemotron 3 Super 120B MoE), deterministic thermal overrides, safe <code>.gcode</code> auto-patching, and a 4-section RBAC Admin Console across 24 Next.js 15 routes, the system eliminates whole classes of thermal and profile carry-over print failures before filament leaves the spool.
+    </p>
+    <p class="indent">
+      Three concrete engineering extensions are planned for future iterations: (1) direct Klipper (Moonraker) and OctoPrint webhook push so verified or auto-patched <code>.gcode</code> files stream straight to networked printers after clearing pre-flight checks; (2) multi-extruder and IDEX tool-change telemetry tracking (<code>T0</code>/<code>T1</code> per-tool temperature and purge-tower verification); and (3) automated STL-to-G-code cross-checking to validate sliced wall thickness and overhang support coverage directly against source CAD meshes.
+    </p>
+
+    <h2 class="ieee-section">References</h2>
+    <ol class="ieee-refs">
+      <li><span class="ref-num">[1]</span>RepRap Contributors, &ldquo;G-code specification for additive manufacturing (M104, M109, M140, M190, M106, G28, G29, M420),&rdquo; <em>RepRap Wiki Technical Reference</em>, 2025. [Online]. Available: https://reprap.org/wiki/G-code</li>
+      <li><span class="ref-num">[2]</span>Vercel Inc., &ldquo;Next.js 15 App Router, route handlers, and serverless function duration documentation,&rdquo; 2025. [Online]. Available: https://nextjs.org/docs</li>
+      <li><span class="ref-num">[3]</span>Neon Inc., &ldquo;Neon Serverless PostgreSQL architecture and connection pooling documentation,&rdquo; 2025. [Online]. Available: https://neon.tech/docs</li>
+      <li><span class="ref-num">[4]</span>Better Auth Contributors, &ldquo;Better Auth authentication framework and Email OTP plugin documentation (v1.7.30),&rdquo; 2025. [Online]. Available: https://www.better-auth.com/docs</li>
+      <li><span class="ref-num">[5]</span>Three.js Authors, &ldquo;Three.js WebGL 3D rendering engine and OrbitControls documentation,&rdquo; 2025. [Online]. Available: https://threejs.org/docs</li>
+      <li><span class="ref-num">[6]</span>Vercel AI SDK &amp; Zod Contributors, &ldquo;Vercel AI SDK structured output generation and Zod schema validation documentation,&rdquo; 2025. [Online]. Available: https://ai-sdk.dev/docs</li>
+      <li><span class="ref-num">[7]</span>Google DeepMind &amp; OpenRouter, &ldquo;Gemini API structured JSON and multimodal documentation; OpenRouter OpenAI-compatible inference API (NVIDIA Nemotron 3 Super 120B MoE),&rdquo; 2026. [Online]. Available: https://ai.google.dev/</li>
+      <li><span class="ref-num">[8]</span>Recharts Group, &ldquo;Recharts composable SVG charting library documentation,&rdquo; 2025. [Online]. Available: https://recharts.org/en-US</li>
+    </ol>
+  </main>
+</body>
+</html>
