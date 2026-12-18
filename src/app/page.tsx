@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Activity,
@@ -25,6 +26,11 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { authClient } from "@/lib/auth-client";
+
+const LandingScrollScene = dynamic(
+  () => import("@/components/LandingScrollScene"),
+  { ssr: false }
+);
 
 type FilamentKey = "PLA" | "PETG" | "ABS" | "ASA" | "TPU";
 
@@ -260,7 +266,7 @@ const STEPS = [
 ] as const;
 
 const CARD_SURFACE =
-  "rounded-xl border border-[#E2E8F0] bg-white transition-colors duration-150 hover:border-[#EA580C]/40";
+  "rounded-2xl border border-white/10 bg-slate-950/50 backdrop-blur-md transition-colors duration-150 hover:border-cyan-400/40";
 
 export default function HomePage() {
   const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -294,26 +300,30 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
-      <Navbar />
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-slate-100">
+      <LandingScrollScene />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="relative z-10 pointer-events-auto">
+        <Navbar />
+      </div>
+
+      <main className="relative z-10 pointer-events-auto mx-auto max-w-7xl px-4 sm:px-6">
         {/* Hero Section */}
-        <section className="py-8 sm:py-12">
-          <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
+        <section className="py-10 sm:py-16">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Column */}
-            <div className="lg:col-span-7">
-              <p className="animate-fade-slide-up inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50/95 px-3.5 py-1 text-xs font-semibold text-orange-700 shadow-sm">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <div className="min-w-0 lg:col-span-6 xl:col-span-6">
+              <p className="animate-fade-slide-up inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-slate-950/50 px-3.5 py-1 text-xs font-semibold text-orange-300 backdrop-blur-md shadow-sm">
+                <ShieldCheck className="h-4 w-4 text-orange-400" aria-hidden="true" />
                 Pre-flight FDM G-code failure inspection
               </p>
 
               <h1
                 aria-label="Catch the failed print before you print it."
-                className="animate-fade-slide-up anim-delay-100 mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-5xl"
+                className="animate-fade-slide-up anim-delay-100 mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-5xl"
               >
                 Catch the failed print{" "}
-                <span className="bg-gradient-to-r from-[#EA580C] to-[#DC2626] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#FB923C] to-[#F87171] bg-clip-text text-transparent">
                   {" "}before{" "}
                 </span>
                 you print it.
@@ -322,8 +332,8 @@ export default function HomePage() {
               <div
                 className={`animate-fade-slide-up anim-delay-200 mt-5 ${CARD_SURFACE} p-5`}
               >
-                <p className="text-base leading-relaxed text-slate-700 sm:text-lg">
-                  SliceGuard AI inspects your sliced <code>.gcode</code> in
+                <p className="text-base leading-relaxed text-slate-200 sm:text-lg">
+                  SliceGuard AI inspects your sliced <code className="text-cyan-300">.gcode</code> in
                   seconds—pairing browser-extracted telemetry, saved printer
                   thermal ceilings, and dual-engine AI diagnostics (Gemini 3.5 Flash-Lite + NVIDIA Nemotron 3 Super) so bad slicer
                   carry-overs never waste filament or melt a PTFE hotend.
@@ -336,26 +346,26 @@ export default function HomePage() {
                   ].map((chip) => (
                     <span
                       key={chip}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/90 px-3 py-1 text-xs font-semibold text-slate-700"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-900/60 px-3 py-1 text-xs font-semibold text-slate-200"
                     >
                       <Sparkles
-                        className="h-3 w-3 text-[#EA580C]"
+                        className="h-3 w-3 text-[#FB923C]"
                         aria-hidden="true"
                       />
                       {chip}
                     </span>
                   ))}
                 </div>
-                <p className="mt-3 text-xs text-slate-500">
-                  Note: Raw <code className="font-mono">.gcode</code> toolpaths stay in your browser; only extracted numeric telemetry and any optional attached photo are sent to the AI.
+                <p className="mt-3 text-xs text-slate-300">
+                  Note: Raw <code className="font-mono text-slate-200">.gcode</code> toolpaths stay in your browser; only extracted numeric telemetry and any optional attached photo are sent to the AI.
                 </p>
               </div>
 
-              {/* Session-Aware CTA Row: Single Primary Solid CTA + Demoted Secondary Links */}
+              {/* Session-Aware CTA Row: Open Transparent Flow Above Live 3D Backdrop */}
               <div className="animate-fade-slide-up anim-delay-300 mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Link
                   href="/inspect"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-950/40 transition-colors hover:bg-[#DC2626]"
                 >
                   Inspect a G-Code File
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -363,16 +373,16 @@ export default function HomePage() {
 
                 <Link
                   href="/inspect?sample=benchy"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
                 >
                   Try 3DBenchy Sample
                 </Link>
 
                 <Link
                   href="/inspect?copilot=open"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
                 >
-                  <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+                  <Compass className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
                   AI Copilot
                 </Link>
 
@@ -380,14 +390,14 @@ export default function HomePage() {
                   <>
                     <Link
                       href="/dashboard"
-                      className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
                     >
-                      <BarChart3 className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+                      <BarChart3 className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
                       Open Dashboard
                     </Link>
-                    <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-sm">
                       <CheckCircle2
-                        className="h-3.5 w-3.5 text-emerald-600"
+                        className="h-3.5 w-3.5 text-emerald-400"
                         aria-hidden="true"
                       />
                       Signed in as {user.name || user.email}
@@ -396,34 +406,34 @@ export default function HomePage() {
                 ) : (
                   <Link
                     href="/auth"
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
                   >
                     Sign in / Create account
                   </Link>
                 )}
               </div>
-              <p className="animate-fade-slide-up anim-delay-400 mt-3 text-xs text-slate-500 sm:text-sm">
+              <p className="animate-fade-slide-up anim-delay-400 mt-3 text-xs text-slate-300 sm:text-sm">
                 Works with Cura, PrusaSlicer, OrcaSlicer, Bambu Studio, and
                 Simplify3D G-code.
               </p>
             </div>
 
             {/* Right Column: Interactive Live Pre-Flight Audit Preview */}
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-6 xl:col-span-6">
               <aside
                 aria-label="Live pre-flight audit preview"
-                className="rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#EA580C]/40"
+                className="rounded-2xl border border-white/10 bg-slate-950/50 p-5 backdrop-blur-md transition-colors hover:border-cyan-400/40"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-white">
                       <Activity className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                         Live Pre-Flight Audit Preview
                       </p>
-                      <p className="text-xs font-medium text-slate-700">
+                      <p className="text-xs font-medium text-slate-200">
                         {scenario.printerLabel}
                       </p>
                     </div>
@@ -434,7 +444,7 @@ export default function HomePage() {
                 <div
                   role="tablist"
                   aria-label="Audit preview scenarios"
-                  className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-slate-100/90 p-1.5 sm:grid-cols-2"
+                  className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-1.5 sm:grid-cols-2"
                 >
                   {(["safe", "critical"] as const).map((key) => {
                     const item = HERO_SCENARIOS[key];
@@ -450,8 +460,8 @@ export default function HomePage() {
                           active
                             ? key === "critical"
                               ? "bg-red-600 text-white shadow-sm"
-                              : "bg-white text-slate-900 shadow-sm"
-                            : "text-slate-600 hover:text-slate-900"
+                              : "bg-slate-800 text-cyan-300 shadow-sm"
+                            : "text-slate-400 hover:text-white"
                         }`}
                       >
                         {item.tabLabel}
@@ -463,18 +473,18 @@ export default function HomePage() {
                 {/* File & Risk Score */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-xs font-semibold text-slate-800">
+                    <p className="truncate font-mono text-xs font-semibold text-slate-100">
                       {scenario.fileName}
                     </p>
-                    <p className="text-xs text-slate-500">
-                      Filament: <strong>{scenario.filament}</strong>
+                    <p className="text-xs text-slate-400">
+                      Filament: <strong className="text-slate-200">{scenario.filament}</strong>
                     </p>
                   </div>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                       scenario.riskLevel === "critical"
-                        ? "border-red-200 bg-red-100 text-red-800"
-                        : "border-emerald-200 bg-emerald-100 text-emerald-800"
+                        ? "border-red-500/40 bg-red-500/15 text-red-300"
+                        : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                     }`}
                   >
                     {scenario.riskLevel === "critical" ? (
@@ -488,23 +498,23 @@ export default function HomePage() {
                 </div>
 
                 {/* Animated Temperature Bars */}
-                <div className="mt-4 space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5">
+                <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-900/75 p-3.5">
                   <div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">
+                      <span className="font-semibold text-slate-300">
                         Hotend Commanded vs. Printer Limit
                       </span>
                       <span
                         className={`font-mono font-bold ${
                           scenario.hotendC > scenario.hotendMaxC
-                            ? "text-red-700"
-                            : "text-emerald-700"
+                            ? "text-red-400"
+                            : "text-emerald-400"
                         }`}
                       >
                         {scenario.hotendC} °C / {scenario.hotendMaxC} °C max
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-800">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           scenario.hotendC > scenario.hotendMaxC
@@ -518,20 +528,20 @@ export default function HomePage() {
 
                   <div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">
+                      <span className="font-semibold text-slate-300">
                         Bed Commanded vs. Printer Limit
                       </span>
                       <span
                         className={`font-mono font-bold ${
                           scenario.bedC > scenario.bedMaxC
-                            ? "text-red-700"
-                            : "text-emerald-700"
+                            ? "text-red-400"
+                            : "text-emerald-400"
                         }`}
                       >
                         {scenario.bedC} °C / {scenario.bedMaxC} °C max
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-800">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           scenario.bedC > scenario.bedMaxC
@@ -560,9 +570,9 @@ export default function HomePage() {
                   ].map(([k, v]) => (
                     <span
                       key={k}
-                      className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700"
+                      className="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-slate-200"
                     >
-                      <span className="font-semibold text-slate-500">{k}:</span>{" "}
+                      <span className="font-semibold text-slate-400">{k}:</span>{" "}
                       {v}
                     </span>
                   ))}
@@ -572,29 +582,29 @@ export default function HomePage() {
                 <div
                   className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
                     scenario.guardrailTriggered
-                      ? "border-red-300 bg-red-50 text-red-900"
-                      : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      ? "border-red-500/40 bg-red-950/60 text-red-200"
+                      : "border-emerald-500/40 bg-emerald-950/50 text-emerald-200"
                   }`}
                 >
                   {scenario.guardrailTriggered ? (
                     <ShieldAlert
-                      className="h-4 w-4 shrink-0 animate-pulse text-red-600"
+                      className="h-4 w-4 shrink-0 animate-pulse text-red-400"
                       aria-hidden="true"
                     />
                   ) : (
                     <ShieldCheck
-                      className="h-4 w-4 shrink-0 text-emerald-600"
+                      className="h-4 w-4 shrink-0 text-emerald-400"
                       aria-hidden="true"
                     />
                   )}
                   <span>{scenario.guardrailText}</span>
                 </div>
 
-                <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-xs">
-                  <p className="font-semibold text-slate-800">
+                <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-xs">
+                  <p className="font-semibold text-slate-100">
                     {scenario.fixTitle}
                   </p>
-                  <p className="mt-0.5 text-slate-600">{scenario.fixChange}</p>
+                  <p className="mt-0.5 text-slate-400">{scenario.fixChange}</p>
                 </div>
               </aside>
             </div>
@@ -606,21 +616,21 @@ export default function HomePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <article className={`${CARD_SURFACE} flex flex-col justify-between p-6`}>
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/40 bg-orange-500/15 px-2.5 py-0.5 text-xs font-semibold text-orange-300">
                   <Box className="h-3.5 w-3.5" aria-hidden="true" />
                   Post-Slice Verification
                 </span>
-                <h2 className="mt-3 text-lg font-bold text-slate-950">
+                <h2 className="mt-3 text-lg font-bold text-white">
                   3D G-Code Pre-Flight Inspector
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  Preview extruded vs. travel toolpaths in interactive 3D, inspect print weight &amp; volumetric flow physics, enforce deterministic thermal guardrails, and download a safe patched <span className="font-mono">.gcode</span> file.
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                  Preview extruded vs. travel toolpaths in interactive 3D, inspect print weight &amp; volumetric flow physics, enforce deterministic thermal guardrails, and download a safe patched <span className="font-mono text-cyan-300">.gcode</span> file.
                 </p>
               </div>
               <div className="mt-4 pt-2">
                 <Link
                   href="/inspect"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-400 hover:underline"
                 >
                   Open 3D G-Code Inspector
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -630,21 +640,21 @@ export default function HomePage() {
 
             <article className={`${CARD_SURFACE} flex flex-col justify-between p-6`}>
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                   AI Chat &amp; DfAM Planner
                 </span>
-                <h2 className="mt-3 text-lg font-bold text-slate-950">
+                <h2 className="mt-3 text-lg font-bold text-white">
                   AI Copilot
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
                   Use the built-in AI Chat and DfAM Planner to match polymers (PLA, PETG, ABS, ASA, TPU) and saved printer hardware to outdoor UV, heat, or load constraints using Gemini 3.5 Flash-Lite or NVIDIA Nemotron 3 Super.
                 </p>
               </div>
               <div className="mt-4 pt-2">
                 <Link
                   href="/inspect?copilot=open"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 hover:underline"
                 >
                   Open AI Copilot
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -655,17 +665,14 @@ export default function HomePage() {
         </section>
 
         {/* How It Works */}
-        <section aria-label="How it works" className="py-6 sm:py-8">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
-                How it works — 3 steps
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Fast client-side parsing paired with hardware-aware AI
-                diagnostics.
-              </p>
-            </div>
+        <section aria-label="How it works" className="py-10 sm:py-12">
+          <div>
+            <h2 className="text-xl font-bold text-white sm:text-2xl">
+              How it works — 3 steps
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              Fast client-side parsing paired with hardware-aware AI diagnostics.
+            </p>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {STEPS.map((s) => (
@@ -673,8 +680,8 @@ export default function HomePage() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-sm font-bold text-white shadow-sm">
                   {s.n}
                 </span>
-                <h3 className="mt-3 font-semibold text-slate-900">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                <h3 className="mt-3 font-semibold text-white">{s.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
                   {s.text}
                 </p>
               </article>
@@ -683,8 +690,8 @@ export default function HomePage() {
         </section>
 
         {/* What the Audit Checks */}
-        <section aria-label="What it checks" className="py-6 sm:py-8">
-          <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
+        <section aria-label="What it checks" className="py-10 sm:py-12">
+          <h2 className="text-xl font-bold text-white sm:text-2xl">
             What the audit checks
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -711,11 +718,11 @@ export default function HomePage() {
               },
             ].map(({ icon: Icon, title, text }) => (
               <article key={title} className={`${CARD_SURFACE} p-5`}>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/15 text-cyan-300">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 font-semibold text-slate-900">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                <h3 className="mt-3 font-semibold text-white">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
                   {text}
                 </p>
               </article>
@@ -731,19 +738,19 @@ export default function HomePage() {
           <div className={`${CARD_SURFACE} p-6 sm:p-7`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
+                <h2 className="text-xl font-bold text-white sm:text-2xl">
                   Supported filaments
                 </h2>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-300">
                   <Info
-                    className="h-4 w-4 shrink-0 text-[#EA580C]"
+                    className="h-4 w-4 shrink-0 text-cyan-400"
                     aria-hidden="true"
                   />
                   Click any filament for full material specs, applications &amp;
                   slicer tips
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-300">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />5 Material
                 Profiles
               </span>
@@ -757,26 +764,26 @@ export default function HomePage() {
                     key={key}
                     type="button"
                     onClick={() => setActiveFilament(key)}
-                    className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/75 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-500/50 hover:bg-orange-50/60 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#EA580C]/40"
+                    className="group flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/50 hover:bg-slate-900 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="text-base font-extrabold text-slate-900 group-hover:text-[#EA580C]">
+                        <span className="text-base font-extrabold text-white group-hover:text-cyan-300">
                           {spec.code}
                         </span>
                         <Flame
-                          className="h-4 w-4 text-orange-500 opacity-75 transition-opacity group-hover:opacity-100"
+                          className="h-4 w-4 text-orange-400 opacity-80 transition-opacity group-hover:opacity-100"
                           aria-hidden="true"
                         />
                       </div>
-                      <p className="mt-1 text-xs font-semibold text-slate-700">
+                      <p className="mt-1 text-xs font-semibold text-slate-200">
                         {spec.chemicalName}
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-500">
+                      <p className="mt-1 text-[11px] text-slate-400">
                         Nozzle {spec.nozzleTempC} · Bed {spec.bedTempC}
                       </p>
                     </div>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C]">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">
                       View specs
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -788,10 +795,10 @@ export default function HomePage() {
               })}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
-              <p className="flex items-center gap-2 text-sm text-slate-600">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
+              <p className="flex items-center gap-2 text-sm text-slate-300">
                 <FileUp
-                  className="h-4 w-4 shrink-0 text-[#EA580C]"
+                  className="h-4 w-4 shrink-0 text-orange-400"
                   aria-hidden="true"
                 />
                 Ready to test your sliced G-code? Pre-flight audits run in
@@ -799,7 +806,7 @@ export default function HomePage() {
               </p>
               <Link
                 href="/inspect"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-md"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#DC2626] hover:shadow-md"
               >
                 Start an inspection
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -809,7 +816,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#E2E8F0] bg-white py-6 text-center text-sm text-slate-500">
+      <footer className="relative z-10 pointer-events-auto border-t border-white/10 bg-slate-950/55 py-6 text-center text-sm text-slate-300 backdrop-blur-md">
         SliceGuard AI — check before you print.
       </footer>
 
@@ -820,35 +827,35 @@ export default function HomePage() {
           aria-modal="true"
           aria-labelledby="filament-modal-title"
           onClick={() => setActiveFilament(null)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-xs sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-800 bg-slate-950 p-5 text-slate-100 shadow-2xl sm:rounded-2xl sm:p-6"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] px-2.5 py-1 text-sm font-extrabold text-white">
                     {selectedSpec.code}
                   </span>
-                  <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800">
+                  <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
                     {selectedSpec.category}
                   </span>
                 </div>
                 <h3
                   id="filament-modal-title"
-                  className="mt-2 text-lg font-bold text-slate-950"
+                  className="mt-2 text-lg font-bold text-white"
                 >
                   {selectedSpec.chemicalName} — {selectedSpec.category}
                 </h3>
-                <p className="text-sm text-slate-600">{selectedSpec.tagline}</p>
+                <p className="text-sm text-slate-400">{selectedSpec.tagline}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveFilament(null)}
                 aria-label="Close material specs"
-                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+                className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -856,40 +863,40 @@ export default function HomePage() {
 
             {/* Recommended Slicer Envelope */}
             <section className="mt-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Recommended Slicer Envelope
               </h4>
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                  <span className="block font-medium text-slate-500">
+                <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                  <span className="block font-medium text-slate-400">
                     Nozzle Temp
                   </span>
-                  <span className="mt-0.5 block text-sm font-bold text-slate-900">
+                  <span className="mt-0.5 block text-sm font-bold text-white">
                     {selectedSpec.nozzleTempC}
                   </span>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                  <span className="block font-medium text-slate-500">
+                <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                  <span className="block font-medium text-slate-400">
                     Bed Temp
                   </span>
-                  <span className="mt-0.5 block text-sm font-bold text-slate-900">
+                  <span className="mt-0.5 block text-sm font-bold text-white">
                     {selectedSpec.bedTempC}
                   </span>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                  <span className="block font-medium text-slate-500">
+                <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                  <span className="block font-medium text-slate-400">
                     Cooling Fan
                   </span>
-                  <span className="mt-0.5 block text-sm font-bold text-slate-900">
+                  <span className="mt-0.5 block text-sm font-bold text-white">
                     {selectedSpec.coolingFanPct}
                   </span>
                 </div>
               </div>
-              <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                <span className="block font-medium text-slate-500">
+              <div className="mt-2 rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                <span className="block font-medium text-slate-400">
                   Speed &amp; Retraction Guidance
                 </span>
-                <span className="mt-0.5 block font-semibold text-slate-800">
+                <span className="mt-0.5 block font-semibold text-slate-200">
                   {selectedSpec.retractionAndSpeed}
                 </span>
               </div>
@@ -897,14 +904,14 @@ export default function HomePage() {
 
             {/* Ideal Applications */}
             <section className="mt-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Ideal Applications &amp; Use Cases
               </h4>
-              <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+              <ul className="mt-2 space-y-1.5 text-sm text-slate-300">
                 {selectedSpec.applications.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                       aria-hidden="true"
                     />
                     <span>{item}</span>
@@ -915,21 +922,21 @@ export default function HomePage() {
 
             {/* Common Failure Risks & SliceGuard Checks */}
             <section className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-red-200/80 bg-red-50/60 p-3.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-red-800">
+              <div className="rounded-xl border border-red-500/35 bg-red-950/40 p-3.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-red-300">
                   Common Failure Risks
                 </h4>
-                <ul className="mt-2 space-y-1.5 text-xs text-red-950">
+                <ul className="mt-2 space-y-1.5 text-xs text-red-100">
                   {selectedSpec.failureRisks.map((risk) => (
                     <li key={risk}>• {risk}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-xl border border-orange-200/80 bg-orange-50/70 p-3.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-orange-900">
+              <div className="rounded-xl border border-cyan-500/35 bg-cyan-950/35 p-3.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
                   What SliceGuard Checks
                 </h4>
-                <ul className="mt-2 space-y-1.5 text-xs text-orange-950">
+                <ul className="mt-2 space-y-1.5 text-xs text-cyan-100">
                   {selectedSpec.sliceGuardChecks.map((check) => (
                     <li key={check}>• {check}</li>
                   ))}
@@ -937,11 +944,11 @@ export default function HomePage() {
               </div>
             </section>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
               <button
                 type="button"
                 onClick={() => setActiveFilament(null)}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800"
               >
                 Close
               </button>

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const handler = toNextJsHandler(auth);
 

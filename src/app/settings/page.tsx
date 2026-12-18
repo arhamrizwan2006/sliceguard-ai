@@ -42,7 +42,14 @@ export default function SettingsPage() {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isPending) return;
+    if (!session?.user) {
+      setLoadingPrefs(false);
+      return;
+    }
+
     let cancelled = false;
+    setLoadingPrefs(true);
     fetch("/api/user/preferences")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -62,7 +69,7 @@ export default function SettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isPending, session?.user?.id]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();

@@ -317,7 +317,10 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isAuthRoute =
     pathname === "/auth" || pathname?.startsWith("/auth/") === true;
-  const { data: session } = authClient.useSession();
+  const isAdminRoute =
+    pathname === "/admin" || pathname?.startsWith("/admin/") === true;
+  const hideCopilotChrome = isAuthRoute || isAdminRoute;
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -375,7 +378,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
 
   // Auto-open ONLY on workbench routes when viewport >= 1280px (never on '/')
   useEffect(() => {
-    if (isAuthRoute) {
+    if (hideCopilotChrome) {
       setIsOpen(false);
       return;
     }
@@ -395,10 +398,10 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
     ) {
       setIsOpen(true);
     }
-  }, [pathname, isAuthRoute]);
+  }, [pathname, hideCopilotChrome]);
 
   useEffect(() => {
-    if (isAuthRoute || !isSignedIn) {
+    if (hideCopilotChrome || sessionPending || !isSignedIn) {
       setPrinters([]);
       setRemainingQuota(null);
       return;
@@ -665,7 +668,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       }`
     : "/inspect";
 
-  if (isAuthRoute) {
+  if (hideCopilotChrome) {
     return <>{children}</>;
   }
 
@@ -673,8 +676,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
     <div
       className={
         isOpen
-          ? "transition-[padding] duration-200 xl:pr-[420px]"
-          : "transition-[padding] duration-200"
+          ? "min-w-0 overflow-x-clip transition-[padding] duration-200 xl:pr-[420px]"
+          : "min-w-0 overflow-x-clip transition-[padding] duration-200"
       }
     >
       <Suspense fallback={null}>

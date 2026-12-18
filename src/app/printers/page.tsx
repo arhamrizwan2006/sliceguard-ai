@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import {
   AlertTriangle,
   Box,
@@ -172,6 +174,10 @@ function toBody(f: FormState) {
 }
 
 export default function PrintersPage() {
+  const router = useRouter();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const sessionUserId = session?.user?.id ?? null;
+
   const [printers, setPrinters] = useState<Printer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -182,11 +188,15 @@ export default function PrintersPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/printers");
+      if (res.status === 401) {
+        router.replace("/auth");
+        return;
+      }
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error ? String(data.error) : "Could not load printers.");
       const rawList = Array.isArray(data?.printers)
@@ -203,11 +213,17 @@ export default function PrintersPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [router]);
 
   useEffect(() => {
+    if (sessionPending) return;
+    if (!sessionUserId) {
+      setLoading(false);
+      router.replace("/auth");
+      return;
+    }
     void load();
-  }, []);
+  }, [sessionPending, sessionUserId, router, load]);
 
   function set<K extends keyof FormState>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -370,7 +386,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-slate-900">{editingId ? "Edit printer" : "Add a printer"}</h2>
           {!editingId && (
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
               <label htmlFor="printer-preset">Quick Printer Preset</label>
               <select
                 id="printer-preset"
@@ -384,7 +400,7 @@ function BuildVolumeSchematic({ xMm, yMm, zMm }: { xMm: number; yMm: number; zMm
                     setForm(preset.form);
                   }
                 }}
-                className="rounded-lg border border-slate-300 bg-[#FAFAFA] px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-orange-500 focus:outline-none"
+                className="min-w-0 max-w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-orange-500 focus:outline-none"
               >
                 <option value="">Choose a preset…</option>
                 {PRINTER_PRESETS.map((p) => (

@@ -4,18 +4,36 @@ import { emailOTP } from "better-auth/plugins";
 import { headers } from "next/headers";
 import nodemailer from "nodemailer";
 import { pool } from "./db";
+import { buildOtpEmailTemplate } from "./email";
 
-const trustedOrigins = [
-  process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined,
-  process.env.BETTER_AUTH_URL,
-  process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
-    : undefined,
-].filter((origin): origin is string => Boolean(origin && origin.trim()));
+function normalizeOriginUrl(raw: string | undefined): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  return trimmed.replace(/\/+$/, "");
+}
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+      "https://sliceguard-ai.vercel.app",
+      normalizeOriginUrl(process.env.BETTER_AUTH_URL),
+      normalizeOriginUrl(process.env.NEXT_PUBLIC_APP_URL),
+      process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+        : undefined,
+      process.env.VERCEL_URL?.trim()
+        ? `https://${process.env.VERCEL_URL.trim()}`
+        : undefined,
+    ].filter((origin): origin is string => Boolean(origin))
+  )
+);
 
 async function sendOtpViaGmail(email: string, otp: string, type: string) {
   const gmailUser = process.env.GMAIL_USER?.trim();
   const gmailPass = process.env.GMAIL_APP_PASSWORD?.trim();
+  const { subject, html, text } = buildOtpEmailTemplate(type, otp);
 
   if (!gmailUser || !gmailPass) {
     if (process.env.NODE_ENV === "production") {
@@ -33,25 +51,17 @@ async function sendOtpViaGmail(email: string, otp: string, type: string) {
       user: gmailUser,
       pass: gmailPass,
     },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
-
-  const subject =
-    type === "email-verification"
-      ? "Your SliceGuard AI 6-digit verification code"
-      : type === "forget-password"
-        ? "Your SliceGuard AI password reset code"
-        : "Your SliceGuard AI security code";
-
-  const text =
-    type === "forget-password"
-      ? `Your SliceGuard AI password reset code is ${otp}. It expires in 10 minutes.`
-      : `Your SliceGuard AI verification code is ${otp}. It expires in 10 minutes.`;
 
   await transporter.sendMail({
     from: `SliceGuard AI <${gmailUser}>`,
     to: email,
     subject,
     text,
+    html,
   });
 }
 

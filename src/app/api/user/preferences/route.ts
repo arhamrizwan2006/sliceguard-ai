@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { normalizeUserRole } from "@/lib/admin";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
 import {
@@ -33,8 +34,9 @@ export async function GET() {
     const result = await pool.query<{
       default_filament: string | null;
       speed_unit: string | null;
+      role: string | null;
     }>(
-      `SELECT default_filament, speed_unit
+      `SELECT default_filament, speed_unit, role
        FROM "user"
        WHERE id = $1`,
       [user.id]
@@ -46,6 +48,7 @@ export async function GET() {
 
     const row = result.rows[0];
     return NextResponse.json({
+      role: normalizeUserRole(row.role),
       preferences: {
         defaultFilament: normalizeFilament(row.default_filament),
         speedUnit: normalizeSpeedUnit(row.speed_unit),
@@ -84,13 +87,14 @@ async function handleUpdatePreferences(request: Request) {
     const result = await pool.query<{
       default_filament: string;
       speed_unit: string;
+      role: string | null;
     }>(
       `UPDATE "user"
        SET default_filament = COALESCE($2, default_filament),
            speed_unit = COALESCE($3, speed_unit),
            "updatedAt" = NOW()
        WHERE id = $1
-       RETURNING default_filament, speed_unit`,
+       RETURNING default_filament, speed_unit, role`,
       [user.id, defaultFilament ?? null, speedUnit ?? null]
     );
 
@@ -100,6 +104,7 @@ async function handleUpdatePreferences(request: Request) {
 
     const row = result.rows[0];
     return NextResponse.json({
+      role: normalizeUserRole(row.role),
       preferences: {
         defaultFilament: normalizeFilament(row.default_filament),
         speedUnit: normalizeSpeedUnit(row.speed_unit),

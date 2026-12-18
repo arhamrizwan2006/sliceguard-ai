@@ -305,10 +305,11 @@ function AuthFormInner() {
 
   async function handleForgotEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting || resending) return;
     setError(null);
     setNotice(null);
 
-    const normalizedEmail = resetEmail.trim();
+    const normalizedEmail = resetEmail.trim().toLowerCase();
     if (!normalizedEmail) {
       setError("Enter your account email address.");
       return;
@@ -323,7 +324,6 @@ function AuthFormInner() {
         setError(
           res.error.message || "Could not send password reset code."
         );
-        setSubmitting(false);
         return;
       }
 
@@ -333,7 +333,7 @@ function AuthFormInner() {
       setResetConfirmPassword("");
       setStep("forgot-reset");
       setNotice(
-        "If an account exists for that email, a 6-digit password reset code has been sent."
+        `A 6-digit password reset code has been sent to ${normalizedEmail}.`
       );
     } catch {
       setError("Failed to request password reset code.");
@@ -359,9 +359,10 @@ function AuthFormInner() {
     }
 
     setSubmitting(true);
+    const normalizedEmail = resetEmail.trim().toLowerCase();
     try {
       const res = await authClient.emailOtp.resetPassword({
-        email: resetEmail.trim(),
+        email: normalizedEmail,
         otp: trimmedOtp,
         password: resetPassword,
       });
@@ -369,11 +370,10 @@ function AuthFormInner() {
         setError(
           res.error.message || "Invalid or expired reset code."
         );
-        setSubmitting(false);
         return;
       }
 
-      setEmail(resetEmail.trim());
+      setEmail(normalizedEmail);
       setPassword("");
       setConfirmPassword("");
       setResetOtp("");
@@ -392,19 +392,22 @@ function AuthFormInner() {
   }
 
   async function handleResendResetOtp() {
-    if (!resetEmail || resending) return;
+    const normalizedEmail = resetEmail.trim().toLowerCase();
+    if (!normalizedEmail || resending || submitting) return;
     setError(null);
     setNotice(null);
     setResending(true);
 
     try {
       const res = await authClient.emailOtp.requestPasswordReset({
-        email: resetEmail.trim(),
+        email: normalizedEmail,
       });
       if (res.error) {
         setError(res.error.message || "Could not resend reset code.");
       } else {
-        setNotice("A fresh 6-digit password reset code has been sent.");
+        setNotice(
+          `A fresh 6-digit password reset code has been sent to ${normalizedEmail}.`
+        );
       }
     } catch {
       setError("Network error while resending code.");

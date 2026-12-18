@@ -4,19 +4,26 @@ import { Navbar } from "@/components/Navbar";
 interface InnerPageShellProps {
   children: ReactNode;
   maxWidthClass?: string;
+  backgroundLayer?: ReactNode;
 }
 
 /** Shared precision-engineering workbench canvas (#FAFAFA) for inner pages. */
 export function InnerPageShell({
   children,
   maxWidthClass = "max-w-6xl",
+  backgroundLayer,
 }: InnerPageShellProps) {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
-      <Navbar />
-      <main className={`mx-auto ${maxWidthClass} px-4 py-6 sm:px-6 sm:py-8`}>
-        {children}
-      </main>
+    <div className="relative min-h-screen overflow-x-clip bg-[#FAFAFA] text-slate-900">
+      {backgroundLayer}
+      <div className="relative z-10">
+        <Navbar />
+        <main
+          className={`mx-auto min-w-0 ${maxWidthClass} px-4 py-6 sm:px-6 sm:py-8`}
+        >
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
@@ -27,6 +34,7 @@ interface PageHeroHeaderProps {
   badge?: string;
   badgeIcon?: ReactNode;
   rightSlot?: ReactNode;
+  surfaceClassName?: string;
 }
 
 /** Clean 1px-bordered white workbench header card with restrained #EA580C accents. */
@@ -36,9 +44,12 @@ export function PageHeroHeader({
   badge,
   badgeIcon,
   rightSlot,
+  surfaceClassName = "bg-white",
 }: PageHeroHeaderProps) {
   return (
-    <header className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-4 sm:px-6">
+    <header
+      className={`rounded-xl border border-[#E2E8F0] px-5 py-4 sm:px-6 ${surfaceClassName}`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           {badge && (
@@ -52,7 +63,11 @@ export function PageHeroHeader({
           </h1>
           <p className="mt-1 text-sm text-slate-600">{description}</p>
         </div>
-        {rightSlot ? <div className="shrink-0">{rightSlot}</div> : null}
+        {rightSlot ? (
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            {rightSlot}
+          </div>
+        ) : null}
       </div>
     </header>
   );

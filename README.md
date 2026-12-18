@@ -19,7 +19,7 @@
   <a href="#architecture"><strong>Architecture</strong></a> ·
   <a href="#tech-stack--architectural-justification"><strong>Tech Stack</strong></a> ·
   <a href="#safety-guardrail"><strong>Safety Guardrail</strong></a> ·
-  <a href="#v100-production-features"><strong>v1.0.0 Features</strong></a> ·
+  <a href="#v110-production-features"><strong>v1.1.0 Features</strong></a> ·
   <a href="#benchmark--usability"><strong>Benchmark</strong></a> ·
   <a href="#application-screenshots"><strong>Screenshots</strong></a> ·
   <a href="#repository-tree"><strong>Repository Tree</strong></a> ·
@@ -45,10 +45,10 @@
 
 | Layer | Technology Choice | Architectural Justification |
 |---|---|---|
-| **Frontend** | Next.js 15 (App Router), React, TypeScript, Tailwind CSS, Three.js | Provides per-route SEO metadata, server-side HTTP `307` redirects (`/advisor` → `/inspect?copilot=open`), strict type safety across 17 compiled routes, responsive workbench layout with global `420px` AI Copilot drawer, and WebGL 3D G-code toolpath inspection entirely in-browser without uploading raw `.gcode` files. |
-| **Backend** | Node.js Serverless API Routes on Vercel (`maxDuration = 60`) | Unified TypeScript stack across `/api/analyses`, `/api/advisor`, `/api/copilot`, and CRUD routes; `60s` execution timeout accommodates 120B MoE reasoning latency with zero separate backend server maintenance. |
-| **Database** | PostgreSQL (Neon Serverless) | Relational integrity and ACID guarantees for normalized `user`, `printer_profiles`, `print_analyses`, `analysis_feedback`, and `daily_usage` quota records, cleanly supporting fleet-linked audits, filtering, sorting, and Recharts dashboard analytics. |
-| **Authentication** | Better Auth + Email OTP (Gmail SMTP) | Verified email onboarding (`6`-digit OTP), password recovery, session management, rate limiting (`30 req/min` per IP), and strict per-user (`user_id`) ownership scoping to prevent IDOR. |
+| **Frontend** | Next.js 15 (App Router), React, TypeScript, Tailwind CSS, Three.js | Provides per-route SEO metadata, server-side HTTP `307` redirects (`/advisor` → `/inspect?copilot=open`), strict type safety across 24 compiled App Router entries, a 4-stage Three.js scroll-choreographed landing scene (`LandingScrollScene.tsx`), zero-WebGL-conflict 2D CAD ambient laser-scan background on `/inspect` (`InspectAmbientScene.tsx`), dedicated `/admin` Command Center shell, responsive workbench with global `420px` AI Copilot drawer, and WebGL 3D G-code toolpath inspection entirely in-browser. |
+| **Backend** | Node.js Serverless API Routes on Vercel (`maxDuration = 60`) | Unified TypeScript stack across `/api/analyses`, `/api/advisor`, `/api/copilot`, `/api/admin/**`, `/api/auth/[...all]`, and CRUD routes; `60s` execution timeout accommodates 120B MoE reasoning and awaited Gmail SMTP OTP delivery with zero separate backend server maintenance. |
+| **Database** | PostgreSQL (Neon Serverless) | Relational integrity and ACID guarantees for normalized `user` (with `role` RBAC + preferences), `printer_profiles`, `print_analyses`, `analysis_feedback`, and `daily_usage` quota records, supporting pooled 4-query `/api/admin/overview` aggregation, filtering, sorting, and Recharts dashboard analytics. |
+| **Authentication** | Better Auth + Email OTP (`src/lib/email.ts`, Gmail SMTP) | Verified email onboarding (`6`-digit OTP), first-submit password recovery (`trustedOrigins` aligned for localhost/`127.0.0.1`/Vercel), branded HTML + plain-text OTP emails with one-click selectable code boxes, `30 req/min` rate limiting, strict `user_id` IDOR scoping, `requireAdmin()` (`401`/`403`/`400`), and session-gated client fetches (`0` signed-out `401` console errors). |
 | **AI / Model APIs** | Dual-Engine Google Gemini 3.5 Flash-Lite + NVIDIA Nemotron 3 Super (120B MoE via OpenRouter) | Pairs fast, strict structured JSON + multimodal inspection (Gemini) with deep open-weight 120B MoE engineering reasoning (Nemotron 3 Super), hardened with `<think>` block stripping, Zod schema validation, and automatic fallback (`Nemotron → openrouter/free → Gemini`). |
 
 ---
@@ -75,14 +75,16 @@ if (
 
 ---
 
-## v1.0.0 Production Features
+## v1.1.0 Production Features
 
-- **17 Compiled Routes & Clean Navigation (`Navbar.tsx`):** Single-row `56px` translucent navbar with five focused top-level routes (**Inspect**, **Printers**, **History**, **Dashboard**, **Settings**), per-route `<title>` and meta descriptions, Open Graph/Twitter cards, server-side HTTP `307` redirect from `/advisor` → `/inspect?copilot=open`, and hero **Try 3DBenchy Sample** deep-link (`/inspect?sample=benchy`).
-- **Global Right-Side AI Copilot Drawer (`420px`, `AiCopilotDrawer.tsx`):** Stays closed on `/` landing hero, auto-opens on workbench routes at `>= 1280px` (`xl:pr-[420px]`), collapses to a bottom-right circular launcher, displays auth-aware copy and live `sliceguard:quota-updated` counter, and houses two tabs:
+- **24 Compiled App Router Entries, 4-Stage 3D Landing & Zero-Error Session Hygiene (`Navbar.tsx`, `LandingScrollScene.tsx`):** Single-row `56px` translucent navbar across **Inspect**, **Printers**, **History**, **Dashboard**, **Settings**, plus an **Admin** shield link for administrator accounts; branded SVG app favicon (`src/app/icon.svg`); per-route `<title>` and meta descriptions; HTTP `307` redirect `/advisor` → `/inspect?copilot=open`; a 4-stage Three.js scroll-choreographed landing scene (`01 HERO` → `02 TOOLPATH` → `03 THERMAL` → `04 BLUEPRINT`) with pinned `#070b14` dark backdrop preventing scroll/overscroll flashes; and strict Better Auth session gating across all protected client fetches (`0` signed-out `401` console errors).
+- **Dedicated Role-Based Admin Command Center (`/admin`, `src/lib/admin.ts`):** Isolated light-theme Admin Console featuring a top header bar (`"← Back to User App"` + `"Sign out"`), responsive 4-section navigation (**Overview**, **Analytics**, **Users & Quotas**, **Global Audit Log**), `h-[280px]` Recharts area/bar visualizations (`isAnimationActive={false}`), platform KPIs, quota reset (`POST /api/admin/users/[id]/reset-quota`), role toggling (`PATCH /api/admin/users/[id]/role` with `400` self-demotion protection), and server-enforced `requireAdmin()` (`401`/`403`) + 4-query pooled `GET /api/admin/overview`.
+- **Branded HTML/Text OTP Emails & First-Submit Recovery (`src/lib/email.ts`, `src/lib/auth.ts`):** Distinct HTML and plain-text templates for password reset, email verification, and sign-in OTPs with centered `user-select: all` code blocks and standalone plain-text code lines, paired with awaited Nodemailer SMTP delivery, `maxDuration = 60`, explicit `trustedOrigins`, and single-submit OTP recovery UX.
+- **Global Right-Side AI Copilot Drawer (`420px`, `AiCopilotDrawer.tsx`):** Stays closed on `/` landing hero, auto-opens on workbench routes at `>= 1280px` (`xl:pr-[420px]`), hides on `/admin`, collapses to a bottom-right circular launcher, displays auth-aware copy and live `sliceguard:quota-updated` counter, and houses two tabs:
   - **AI Chat:** Multi-turn engineering Q&A across Gemini 3.5 Flash-Lite and NVIDIA Nemotron 3 Super with full GFM pipe table, horizontal rule, and task-checkbox Markdown rendering + `.md` transcript export.
   - **DfAM Planner:** Project brief with **12 operating environment tags**, `X × Y × Z` part dimensions, fleet printer matching, filament mismatch alerts, explicit-unit slicer baseline table, 4-category CAD/DfAM engineering recommendations, `.md` export, and **Apply to Inspect →** deep linking.
-- **3D Pre-Flight Inspection Workbench (`/inspect`):** 1-click synthetic sample presets (`SAMPLE_GCODES`), Three.js 3D toolpath viewer (`Gcode3DViewer.tsx`) with non-overlapping HUD, **4-direction camera pan D-pad (`↑ ↓ ← →`) + Zoom (`+` / `−`)**, `Max Layer` slider with `−` / `+` steppers, responsive `grid-cols-2 2xl:grid-cols-4` telemetry & extrusion physics KPI grid (`Hotend/Bed`, `Part Size (mm)`, `Extruded/Weight (g)`, `Peak Flow (mm³/s)`), animated Risk Score radial gauge, `Z-height failure zones` visualizer, and **Safe Patched `.gcode` Diff & Download**.
-- **Fleet, History & Analytics (`/printers`, `/history`, `/dashboard`, `/settings`):** Quick Printer Presets (`Bambu Lab P1S`, `Bambu Lab X1C`, `Prusa MK4S`, `Creality Ender-3 V3`, `Creality Ender-3 V2`), normalized nozzle formatting (`0.4 mm`), fixed-height `animate-pulse` loading skeletons, accurate zero-state displays (`—`), interactive Recharts risk/failure-mode visualizations, and full WCAG form accessibility (`id`/`name`/`htmlFor`/`autoComplete`, verified `0` missing attributes across `src/`).
+- **3D Pre-Flight Inspection Workbench & Ambient CAD Laser-Scan Backdrop (`/inspect`, `InspectAmbientScene.tsx`):** Pure HTML5 2D `<canvas>` revolving CAD wireframe and sweeping `#EA580C` laser-scan background with zero WebGL context contention behind `bg-white/85 backdrop-blur-sm` cards; 1-click synthetic sample presets (`SAMPLE_GCODES`); Three.js 3D toolpath viewer (`Gcode3DViewer.tsx`) with non-overlapping HUD, **4-direction camera pan D-pad (`↑ ↓ ← →`) + Zoom (`+` / `−`)**, `Max Layer` slider with `−` / `+` steppers; responsive `grid-cols-2 2xl:grid-cols-4` telemetry & extrusion physics KPI grid; animated Risk Score radial gauge; `Z-height failure zones` visualizer; and **Safe Patched `.gcode` Diff & Download**.
+- **Fleet, History & Analytics (`/printers`, `/history`, `/dashboard`, `/settings`):** Quick Printer Presets (`Bambu Lab P1S`, `X1C`, `Prusa MK4S`, `Creality Ender-3 V3`, `Ender-3 V2`), normalized nozzle formatting (`0.4 mm`), fixed-height `animate-pulse` loading skeletons, accurate zero-state displays (`—`), interactive Recharts risk/failure-mode visualizations, and full WCAG form accessibility (`id`/`name`/`htmlFor`/`autoComplete`).
 
 ---
 
@@ -95,7 +97,7 @@ Evaluated via `npx tsx scripts/eval-benchmark.ts` across 25 realistic G-code cas
 | **Overall 25-Case Tier Accuracy** | **21 / 25 (`84.0%`)** | Safe Baselines: `8/8` (`100%`) • Severe Mismatches: `6/6` (`100%`) |
 | **Deterministic Thermal Guardrail** | **5 / 5 (`100%`)** | Zero missed hardware thermal limit over-temperature hazards |
 | **Average Audit Latency** | **`1,795 ms`** | Measured end-to-end across all 25 sequential calls |
-| **Live Browser QA Audit (Chrome DevTools)** | **Pass (`0` errors)** | `91` network requests (`0` `4xx`/`5xx`), `0` JS/hydration/WebGL errors, `0` horizontal overflow |
+| **Live Production QA Audit (v1.1.0, `1366×768` & `768×900`)** | **Pass (`0` errors)** | `0` console/page/WebGL errors, `0` signed-out `401`s, `401`/`403`/`200` Admin RBAC verified, Recharts rendered on `/admin`, `0px` overflow |
 | **Stage 8 Live Usability (`n = 5`)** | **5 / 5 (`100%`)** | Average completion `3m 27s` across `/auth`, `/printers`, `/inspect`, `/history` & `/dashboard` |
 
 ---
@@ -149,8 +151,12 @@ SliceGuardAI/
 └── src/
     ├── app/
     │   ├── globals.css
+    │   ├── icon.svg                     # Branded SVG favicon
     │   ├── layout.tsx
-    │   ├── page.tsx
+    │   ├── page.tsx                     # 4-stage Three.js landing hero
+    │   ├── admin/
+    │   │   ├── layout.tsx
+    │   │   └── page.tsx                 # Dedicated 4-section Admin Console
     │   ├── advisor/
     │   │   └── page.tsx                 # Server 307 redirect -> /inspect?copilot=open
     │   ├── auth/
@@ -172,6 +178,11 @@ SliceGuardAI/
     │   │   ├── layout.tsx
     │   │   └── page.tsx
     │   └── api/
+    │       ├── admin/
+    │       │   ├── overview/route.ts    # 4-query pooled admin metrics & logs
+    │       │   └── users/[id]/
+    │       │       ├── reset-quota/route.ts
+    │       │       └── role/route.ts
     │       ├── advisor/route.ts
     │       ├── analyses/
     │       │   ├── route.ts
@@ -190,14 +201,18 @@ SliceGuardAI/
     │   ├── AuditVisuals.tsx
     │   ├── Gcode3DViewer.tsx
     │   ├── InnerPageShell.tsx
+    │   ├── InspectAmbientScene.tsx      # 2D CAD laser-scan backdrop (/inspect)
+    │   ├── LandingScrollScene.tsx       # 4-stage Three.js scroll scene (/)
     │   └── Navbar.tsx
     └── lib/
         ├── __tests__/
         │   └── gcode-parser.sample.ts
+        ├── admin.ts                     # requireAdmin() RBAC guard & role lookup
         ├── ai.ts
         ├── auth-client.ts
         ├── auth.ts
         ├── db.ts
+        ├── email.ts                     # Branded HTML/text OTP email builder
         ├── gcode-parser.ts
         ├── gcode-patcher.ts
         ├── image-compress.ts
@@ -245,19 +260,20 @@ npx.cmd tsx scripts/eval-benchmark.ts
 
 ---
 
-## Evaluator Demo Account
+## Evaluator Demo Account (Administrator)
 
-A verified demo account (**`Arham`**) is seeded in the Neon PostgreSQL database for evaluating [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
+An **Administrator Evaluator Account (`role = 'admin'`, name `Arham`)** is seeded in the Neon PostgreSQL database for evaluating [https://sliceguard-ai.vercel.app](https://sliceguard-ai.vercel.app):
 
 | Field | Value |
 |---|---|
+| **Account Type** | **Administrator Evaluator Account (`role = 'admin'`)** |
 | **Name** | `Arham` |
 | **Email** | `ffarhamff1234@gmail.com` |
 | **Password** | Provided in course submission notes *(not stored in repository or `.env.local`)* |
 | **Email Verified** | `true` |
-| **Pre-Loaded Sample Data** | `2` printer profiles & saved pre-flight audits |
+| **Pre-Loaded Sample Data** | Printer profiles & saved pre-flight audits |
 
-Evaluators can sign in at [`/auth`](https://sliceguard-ai.vercel.app/auth) using the demo password provided in the course submission notes, or register a new account via `/auth` with 6-digit email OTP verification (and reset forgotten passwords via the built-in OTP reset flow).
+With one sign-in at [`/auth`](https://sliceguard-ai.vercel.app/auth), evaluators have full access to the dedicated [`/admin`](https://sliceguard-ai.vercel.app/admin) **Admin Command Center** (**Overview**, **Analytics**, **Users & Quotas**, **Global Audit Log**) and can click **`"← Back to User App"`** in the Admin header (or the **`Admin`** shield link in the standard navbar) to switch seamlessly between the Admin Console and the standard maker workbench. Evaluators may also register a fresh non-admin account via `/auth` with 6-digit email OTP verification (and test password reset via the built-in OTP recovery flow).
 
 ---
 

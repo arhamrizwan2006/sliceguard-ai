@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { InnerPageShell, PageHeroHeader } from "@/components/InnerPageShell";
+import InspectAmbientScene from "@/components/InspectAmbientScene";
 import {
   RiskGaugeSvg,
   ZHeightZoneVisualizer,
@@ -33,6 +34,7 @@ import {
 import { patchGcodeSafely } from "@/lib/gcode-patcher";
 import { compressImageToJpeg } from "@/lib/image-compress";
 import { SAMPLE_GCODES, type SampleGcodePreset } from "@/lib/sample-gcodes";
+import { authClient } from "@/lib/auth-client";
 import { FILAMENT_TYPES, type FilamentType } from "@/lib/validators";
 
 const Gcode3DViewer = dynamic(() => import("@/components/Gcode3DViewer"), {
@@ -197,6 +199,8 @@ function getSampleFileName(preset: SampleGcodePreset): string {
 
 function InspectPageInner() {
   const searchParams = useSearchParams();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const sessionUserId = session?.user?.id ?? null;
   const filamentFromUrl = parseFilamentParam(searchParams.get("filament"));
   const printerFromUrl = searchParams.get("printerId");
   const sampleFromUrl = searchParams.get("sample");
@@ -262,16 +266,27 @@ function InspectPageInner() {
   }, [sampleFromUrl]);
 
   useEffect(() => {
+    if (sessionPending) return;
+    if (!sessionUserId) {
+      setPrinters([]);
+      setPrintersLoaded(false);
+      return;
+    }
+
+    let cancelled = false;
     fetch("/api/printers")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d && Array.isArray(d.printers)) {
+        if (!cancelled && d && Array.isArray(d.printers)) {
           setPrinters(d.printers as Printer[]);
           setPrintersLoaded(true);
         }
       })
       .catch(() => undefined);
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionPending, sessionUserId]);
 
   const selectedPrinter = printers.find((p) => p.id === printerId) ?? null;
 
@@ -501,17 +516,21 @@ function InspectPageInner() {
       : [];
 
   return (
-    <InnerPageShell maxWidthClass="max-w-7xl">
+    <InnerPageShell
+      maxWidthClass="max-w-7xl"
+      backgroundLayer={<InspectAmbientScene />}
+    >
       <PageHeroHeader
         badge="3D Pre-Flight Inspection Workbench"
         badgeIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Inspect a print"
         description="Upload sliced .gcode for 3D toolpath inspection, in-browser thermal & flow physics, AI diagnostics, and one-click safe patching."
+        surfaceClassName="bg-white/85 backdrop-blur-sm"
       />
 
       <div className="mx-auto mt-6 grid max-w-7xl grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left Column (lg:col-span-5): Upload & Presets, Print Setup, Safe Patched .gcode */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="min-w-0 space-y-5 lg:col-span-5">
           {printersLoaded && printers.length === 0 && (
             <div
               role="status"
@@ -552,7 +571,7 @@ function InspectPageInner() {
               const f = e.dataTransfer.files?.[0];
               if (f) void handleGcodeFile(f);
             }}
-            className={`rounded-xl border border-dashed bg-white p-5 text-center transition-colors ${
+            className={`rounded-xl border border-dashed bg-white/85 backdrop-blur-sm p-5 text-center transition-colors ${
               dragOver
                 ? "border-[#EA580C] bg-orange-50/50"
                 : "border-[#CBD5E1] hover:border-[#EA580C]/60"
@@ -626,7 +645,7 @@ function InspectPageInner() {
           {/* Print Setup Card */}
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5"
+            className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
           >
             <h2 className="text-sm font-bold text-slate-900">Print Setup</h2>
             <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
@@ -767,7 +786,7 @@ function InspectPageInner() {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-orange-200 bg-white p-4"
+              className="rounded-xl border border-orange-200 bg-white/85 p-4 backdrop-blur-sm"
             >
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5 text-slate-900">
@@ -820,7 +839,7 @@ function InspectPageInner() {
           {result && patchResult && patchResult.patchCount > 0 && (
             <section
               aria-label="Safe patched G-code diff"
-              className="rounded-xl border border-orange-200 bg-white p-5"
+              className="rounded-xl border border-orange-200 bg-white/85 p-5 backdrop-blur-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -874,10 +893,10 @@ function InspectPageInner() {
         </div>
 
         {/* Right Column (lg:col-span-7): 3D Toolpath Preview, 2x4 KPI Telemetry Grid, Diagnostics & Fixes */}
-        <div className="space-y-5 lg:col-span-7">
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           <section
             aria-label="3D Toolpath Preview"
-            className="rounded-xl border border-[#E2E8F0] bg-white p-5"
+            className="rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -924,7 +943,7 @@ function InspectPageInner() {
           {telemetry && (
             <section
               aria-label="Extracted telemetry and physics KPIs"
-              className="rounded-xl border border-[#E2E8F0] bg-white p-5"
+              className="rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
             >
               <h2 className="text-sm font-bold text-slate-900">
                 Telemetry &amp; Extrusion Physics
@@ -956,7 +975,7 @@ function InspectPageInner() {
           {result && (
             <section
               aria-label="Audit result"
-              className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5"
+              className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
             >
               <div className="flex flex-col gap-5 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center">
                 <RiskGaugeSvg

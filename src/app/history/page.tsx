@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import {
   Activity,
   AlertTriangle,
@@ -287,6 +289,10 @@ const HOVER_CARD_CLASS =
   "rounded-xl border border-[#E2E8F0] bg-white transition-colors duration-150 hover:border-[#EA580C]/40";
 
 export default function HistoryPage() {
+  const router = useRouter();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const sessionUserId = session?.user?.id ?? null;
+
   const [items, setItems] = useState<AnalysisRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -359,12 +365,19 @@ export default function HistoryPage() {
   );
 
   useEffect(() => {
+    if (sessionPending) return;
+    if (!sessionUserId) {
+      setLoading(false);
+      router.replace("/auth");
+      return;
+    }
     void loadSummary();
-  }, [loadSummary]);
+  }, [sessionPending, sessionUserId, router, loadSummary]);
 
   useEffect(() => {
+    if (sessionPending || !sessionUserId) return;
     void load(page, search, riskLevel, sort);
-  }, [page, search, riskLevel, sort, load]);
+  }, [sessionPending, sessionUserId, page, search, riskLevel, sort, load]);
 
   async function handleDelete(id: string) {
     setDeletingId(id);
@@ -420,7 +433,7 @@ export default function HistoryPage() {
       {/* Summary Strip */}
       <section
         aria-label="Audit summary"
-        className="animate-fade-slide-up anim-delay-100 mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+        className="animate-fade-slide-up anim-delay-100 mt-6 grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-4"
       >
         {loading && summaryStats === null ? (
           Array.from({ length: 4 }).map((_, i) => (
@@ -494,7 +507,7 @@ export default function HistoryPage() {
             }}
             className="flex flex-col gap-3 sm:flex-row"
           >
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search
                 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
                 aria-hidden="true"

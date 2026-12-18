@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import {
   Bar,
   BarChart,
@@ -138,28 +140,53 @@ function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
 }
 
 const HOVER_CARD_CLASS =
-  "rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors duration-150 hover:border-[#EA580C]/40";
+  "min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors duration-150 hover:border-[#EA580C]/40";
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const sessionUserId = session?.user?.id ?? null;
+
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (sessionPending) return;
+    if (!sessionUserId) {
+      setLoading(false);
+      router.replace("/auth");
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
     fetch("/api/stats")
       .then(async (res) => {
+        if (res.status === 401) {
+          router.replace("/auth");
+          return;
+        }
         const data = await res.json().catch(() => null);
         if (!res.ok)
           throw new Error(
             data?.error ? String(data.error) : "Could not load stats."
           );
-        setStats(data as Stats);
+        if (!cancelled) setStats(data as Stats);
       })
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "Could not load stats.")
-      )
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((e) => {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Could not load stats.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionPending, sessionUserId, router]);
 
   const quotaPct =
     stats && stats.dailyQuotaLimit > 0
