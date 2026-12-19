@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Eye,
   EyeOff,
@@ -38,7 +38,7 @@ function PasswordInput({
 
   return (
     <label htmlFor={id} className="flex flex-col gap-1">
-      <span className="font-label text-label-md text-[#4B5563]">{label}</span>
+      <span className="font-label text-label-md text-slate-300">{label}</span>
       <div className="relative flex items-center">
         <input
           id={id}
@@ -50,10 +50,10 @@ function PasswordInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border rounded-lg pl-3.5 pr-11 py-2 text-body-md focus:bg-white focus:outline-none transition-colors ${
+          className={`w-full bg-canvas-raised text-ink-primary placeholder-[#9CA3AF] border rounded-lg pl-3.5 pr-11 py-2 text-body-md focus:bg-slate-900 focus:outline-none transition-colors ${
             hasError
               ? "border-[#DC2626] focus:border-[#DC2626]"
-              : "border-[#E5E7EB] focus:border-[#EA580C]"
+              : "border-slate-700 focus:border-[#EA580C]"
           }`}
         />
         <button
@@ -61,7 +61,7 @@ function PasswordInput({
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute right-2.5 p-1.5 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB]/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#EA580C]/40"
+          className="absolute right-2.5 p-1.5 rounded-md text-ink-secondary hover:text-ink-primary hover:bg-slate-700/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#EA580C]/40"
         >
           {visible ? (
             <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -81,7 +81,6 @@ type AuthStep =
   | "forgot-reset";
 
 function AuthFormInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
   const verifyParam = searchParams.get("verify");
@@ -129,8 +128,20 @@ function AuthFormInner() {
     resetPassword.length < 8 || resetPassword !== resetConfirmPassword;
 
   async function handlePostAuthRedirect() {
-    router.push(nextParam || "/");
-    router.refresh();
+    const response = await fetch("/api/session/role", { cache: "no-store" });
+    if (!response.ok) {
+      setError("Could not confirm account access. Please sign in again.");
+      setSubmitting(false);
+      return;
+    }
+    const { role } = await response.json();
+    const next = new URL(nextParam || "/", window.location.origin);
+    const allowed = ["/", "/inspect", "/printers", "/dashboard", "/history", "/settings", "/advisor"];
+    const destination = next.origin === window.location.origin && allowed.includes(next.pathname)
+      ? next.pathname + next.search
+      : "/";
+    // Start with a fresh route cache when switching accounts.
+    window.location.replace(role === "admin" ? "/admin" : destination);
   }
 
   async function handleCredentialsSubmit(e: React.FormEvent) {
@@ -417,33 +428,33 @@ function AuthFormInner() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F8FA] px-4 py-8">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-canvas-base bg-engineering-grid px-4 py-8">
       <div className="w-full max-w-md flex flex-col gap-6">
         <Link
           href="/"
-          className="flex items-center justify-center gap-2.5 text-[#111827] hover:opacity-90 transition-opacity"
+          className="flex items-center justify-center gap-2.5 text-ink-primary hover:opacity-90 transition-opacity"
         >
-          <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-white flex items-center justify-center shadow-sm">
+          <span className="w-9 h-9 rounded-lg bg-primary text-canvas-base flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </span>
-          <span className="font-headline text-headline-md text-[#111827]">
+          <span className="font-headline text-headline-md text-ink-primary">
             SliceGuard AI
           </span>
         </Link>
 
-        <main className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm transition-all duration-200 hover:shadow-md">
+        <main className="glass-card rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm transition-all duration-200 hover:shadow-md">
           {step === "verify-otp" ? (
             <>
               <header className="flex flex-col gap-1 text-center items-center">
-                <span className="w-10 h-10 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669] mb-1">
+                <span className="w-10 h-10 rounded-full bg-emerald-950/50 border border-emerald-800 flex items-center justify-center text-safe mb-1">
                   <MailCheck className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <h1 className="font-headline text-headline-md text-[#111827]">
+                <h1 className="font-headline text-headline-md text-ink-primary">
                   Verify your email
                 </h1>
-                <p className="font-body text-body-md text-[#4B5563]">
+                <p className="font-body text-body-md text-slate-300">
                   Enter the 6-digit code sent to{" "}
-                  <span className="text-[#111827] font-semibold">
+                  <span className="text-ink-primary font-semibold">
                     {otpEmail}
                   </span>
                   .
@@ -453,7 +464,7 @@ function AuthFormInner() {
               {error && (
                 <div
                   role="alert"
-                  className="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-red-950/50 text-danger border border-red-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {error}
                 </div>
@@ -462,7 +473,7 @@ function AuthFormInner() {
               {notice && (
                 <div
                   role="status"
-                  className="bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-emerald-950/50 text-safe border border-emerald-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {notice}
                 </div>
@@ -473,7 +484,7 @@ function AuthFormInner() {
                 className="flex flex-col gap-4"
               >
                 <label htmlFor="verify-otp-code" className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-[#4B5563]">
+                  <span className="font-label text-label-md text-slate-300">
                     6-Digit Verification Code
                   </span>
                   <input
@@ -490,14 +501,14 @@ function AuthFormInner() {
                       setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     placeholder="123456"
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                    className="bg-canvas-raised text-ink-primary placeholder-[#9CA3AF] border border-slate-700 rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#EA580C] focus:bg-slate-900 focus:outline-none"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 btn-primary px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
                     <Loader2
@@ -511,12 +522,12 @@ function AuthFormInner() {
                 </button>
               </form>
 
-              <footer className="border-t border-[#E5E7EB] pt-4 flex items-center justify-between gap-2 text-body-sm">
+              <footer className="border-t border-slate-700 pt-4 flex items-center justify-between gap-2 text-body-sm">
                 <button
                   type="button"
                   onClick={handleResendOtp}
                   disabled={resending}
-                  className="text-[#EA580C] hover:text-[#DC2626] hover:underline font-label text-label-md disabled:opacity-50"
+                  className="text-orange-400 hover:text-danger hover:underline font-label text-label-md disabled:opacity-50"
                 >
                   {resending ? "Sending..." : "Resend Code"}
                 </button>
@@ -527,7 +538,7 @@ function AuthFormInner() {
                     setError(null);
                     setNotice(null);
                   }}
-                  className="text-[#4B5563] hover:text-[#111827] font-body text-body-sm"
+                  className="text-slate-300 hover:text-ink-primary font-body text-body-sm"
                 >
                   Use another email
                 </button>
@@ -536,13 +547,13 @@ function AuthFormInner() {
           ) : step === "forgot-email" ? (
             <>
               <header className="flex flex-col gap-1 text-center items-center">
-                <span className="w-10 h-10 rounded-full bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#EA580C] mb-1">
+                <span className="w-10 h-10 rounded-full bg-orange-950/50 border border-orange-800 flex items-center justify-center text-orange-400 mb-1">
                   <KeyRound className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <h1 className="font-headline text-headline-md text-[#111827]">
+                <h1 className="font-headline text-headline-md text-ink-primary">
                   Reset your password
                 </h1>
-                <p className="font-body text-body-md text-[#4B5563]">
+                <p className="font-body text-body-md text-slate-300">
                   Enter your account email and we will send a 6-digit reset
                   code.
                 </p>
@@ -551,7 +562,7 @@ function AuthFormInner() {
               {error && (
                 <div
                   role="alert"
-                  className="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-red-950/50 text-danger border border-red-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {error}
                 </div>
@@ -562,7 +573,7 @@ function AuthFormInner() {
                 className="flex flex-col gap-4"
               >
                 <label htmlFor="forgot-email" className="flex flex-col gap-1">
-                  <span className="font-label text-label-md text-[#4B5563]">
+                  <span className="font-label text-label-md text-slate-300">
                     Email
                   </span>
                   <input
@@ -574,14 +585,14 @@ function AuthFormInner() {
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                    className="bg-canvas-raised text-ink-primary placeholder-[#9CA3AF] border border-slate-700 rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-slate-900 focus:outline-none"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 btn-primary px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
                     <Loader2
@@ -593,7 +604,7 @@ function AuthFormInner() {
                 </button>
               </form>
 
-              <footer className="border-t border-[#E5E7EB] pt-4 text-center">
+              <footer className="border-t border-slate-700 pt-4 text-center">
                 <button
                   type="button"
                   onClick={() => {
@@ -602,7 +613,7 @@ function AuthFormInner() {
                     setError(null);
                     setNotice(null);
                   }}
-                  className="text-[#4B5563] hover:text-[#111827] font-label text-label-md"
+                  className="text-slate-300 hover:text-ink-primary font-label text-label-md"
                 >
                   Back to Sign In
                 </button>
@@ -611,15 +622,15 @@ function AuthFormInner() {
           ) : step === "forgot-reset" ? (
             <>
               <header className="flex flex-col gap-1 text-center items-center">
-                <span className="w-10 h-10 rounded-full bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center text-[#EA580C] mb-1">
+                <span className="w-10 h-10 rounded-full bg-orange-950/50 border border-orange-800 flex items-center justify-center text-orange-400 mb-1">
                   <KeyRound className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <h1 className="font-headline text-headline-md text-[#111827]">
+                <h1 className="font-headline text-headline-md text-ink-primary">
                   Set new password
                 </h1>
-                <p className="font-body text-body-md text-[#4B5563]">
+                <p className="font-body text-body-md text-slate-300">
                   Enter the 6-digit code sent to{" "}
-                  <span className="text-[#111827] font-semibold">
+                  <span className="text-ink-primary font-semibold">
                     {resetEmail}
                   </span>
                   .
@@ -629,7 +640,7 @@ function AuthFormInner() {
               {error && (
                 <div
                   role="alert"
-                  className="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-red-950/50 text-danger border border-red-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {error}
                 </div>
@@ -638,7 +649,7 @@ function AuthFormInner() {
               {notice && (
                 <div
                   role="status"
-                  className="bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-emerald-950/50 text-safe border border-emerald-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {notice}
                 </div>
@@ -649,7 +660,7 @@ function AuthFormInner() {
                 className="flex flex-col gap-4"
               >
                 <label htmlFor="reset-otp-code" className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-[#4B5563]">
+                  <span className="font-label text-label-md text-slate-300">
                     6-Digit Reset Code
                   </span>
                   <input
@@ -666,7 +677,7 @@ function AuthFormInner() {
                       setResetOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     placeholder="123456"
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                    className="bg-canvas-raised text-ink-primary placeholder-[#9CA3AF] border border-slate-700 rounded-lg px-4 py-2.5 font-mono text-mono-lg tracking-[0.35em] text-center focus:border-[#EA580C] focus:bg-slate-900 focus:outline-none"
                   />
                 </label>
 
@@ -692,7 +703,7 @@ function AuthFormInner() {
                   {resetMismatch && (
                     <p
                       role="alert"
-                      className="mt-1 text-xs font-medium text-[#DC2626]"
+                      className="mt-1 text-xs font-medium text-danger"
                     >
                       Passwords do not match.
                     </p>
@@ -702,7 +713,7 @@ function AuthFormInner() {
                 <button
                   type="submit"
                   disabled={submitting || resetBlocked}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 btn-primary px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
                     <Loader2
@@ -716,12 +727,12 @@ function AuthFormInner() {
                 </button>
               </form>
 
-              <footer className="border-t border-[#E5E7EB] pt-4 flex items-center justify-between gap-2 text-body-sm">
+              <footer className="border-t border-slate-700 pt-4 flex items-center justify-between gap-2 text-body-sm">
                 <button
                   type="button"
                   onClick={handleResendResetOtp}
                   disabled={resending}
-                  className="text-[#EA580C] hover:text-[#DC2626] hover:underline font-label text-label-md disabled:opacity-50"
+                  className="text-orange-400 hover:text-danger hover:underline font-label text-label-md disabled:opacity-50"
                 >
                   {resending ? "Sending..." : "Resend Code"}
                 </button>
@@ -733,7 +744,7 @@ function AuthFormInner() {
                     setError(null);
                     setNotice(null);
                   }}
-                  className="text-[#4B5563] hover:text-[#111827] font-body text-body-sm"
+                  className="text-slate-300 hover:text-ink-primary font-body text-body-sm"
                 >
                   Back to Sign In
                 </button>
@@ -742,12 +753,12 @@ function AuthFormInner() {
           ) : (
             <>
               <header className="flex flex-col gap-1 text-center">
-                <h1 className="font-headline text-headline-md text-[#111827]">
+                <h1 className="font-headline text-headline-md text-ink-primary">
                   {isSignIn
                     ? "Sign in to SliceGuard AI"
                     : "Create your SliceGuard AI account"}
                 </h1>
-                <p className="font-body text-body-md text-[#4B5563]">
+                <p className="font-body text-body-md text-slate-300">
                   Inspect G-code files, manage printer profiles, and track print
                   risk.
                 </p>
@@ -756,7 +767,7 @@ function AuthFormInner() {
               {error && (
                 <div
                   role="alert"
-                  className="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-red-950/50 text-danger border border-red-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {error}
                 </div>
@@ -765,7 +776,7 @@ function AuthFormInner() {
               {notice && (
                 <div
                   role="status"
-                  className="bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] rounded-lg px-4 py-2.5 font-body text-body-sm"
+                  className="bg-emerald-950/50 text-safe border border-emerald-800 rounded-lg px-4 py-2.5 font-body text-body-sm"
                 >
                   {notice}
                 </div>
@@ -777,7 +788,7 @@ function AuthFormInner() {
               >
                 {!isSignIn && (
                   <label htmlFor="auth-name" className="flex flex-col gap-1">
-                    <span className="font-label text-label-md text-[#4B5563]">
+                    <span className="font-label text-label-md text-slate-300">
                       Name
                     </span>
                     <input
@@ -789,13 +800,13 @@ function AuthFormInner() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Mercer"
-                      className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                      className="bg-canvas-raised text-ink-primary placeholder-[#9CA3AF] border border-slate-700 rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-slate-900 focus:outline-none"
                     />
                   </label>
                 )}
 
                 <label htmlFor="auth-email" className="flex flex-col gap-1">
-                  <span className="font-label text-label-md text-[#4B5563]">
+                  <span className="font-label text-label-md text-slate-300">
                     Email
                   </span>
                   <input
@@ -807,7 +818,7 @@ function AuthFormInner() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="bg-[#F9FAFB] text-[#111827] placeholder-[#9CA3AF] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                    className="bg-canvas-raised text-ink-primary placeholder-[#9CA3AF] border border-slate-700 rounded-lg px-3.5 py-2 text-body-md focus:border-[#EA580C] focus:bg-slate-900 focus:outline-none"
                   />
                 </label>
 
@@ -834,7 +845,7 @@ function AuthFormInner() {
                           setNotice(null);
                           setStep("forgot-email");
                         }}
-                        className="text-xs font-medium text-[#EA580C] hover:text-[#DC2626] hover:underline"
+                        className="text-xs font-medium text-orange-400 hover:text-danger hover:underline"
                       >
                         Forgot password?
                       </button>
@@ -856,7 +867,7 @@ function AuthFormInner() {
                     {signUpMismatch && (
                       <p
                         role="alert"
-                        className="mt-1 text-xs font-medium text-[#DC2626]"
+                        className="mt-1 text-xs font-medium text-danger"
                       >
                         Passwords do not match.
                       </p>
@@ -867,7 +878,7 @@ function AuthFormInner() {
                 <button
                   type="submit"
                   disabled={submitting || signUpBlocked}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#DC2626] text-white px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors mt-1 disabled:opacity-60 shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 btn-primary px-6 py-2.5 rounded-lg font-label text-label-lg transition-colors mt-1 disabled:opacity-60 shadow-sm"
                 >
                   {submitting && (
                     <Loader2
@@ -887,8 +898,8 @@ function AuthFormInner() {
                 </button>
               </form>
 
-              <footer className="border-t border-[#E5E7EB] pt-4 text-center">
-                <p className="font-body text-body-md text-[#4B5563]">
+              <footer className="border-t border-slate-700 pt-4 text-center">
+                <p className="font-body text-body-md text-slate-300">
                   <span>
                     {isSignIn
                       ? "Don't have an account?"
@@ -902,7 +913,7 @@ function AuthFormInner() {
                       setError(null);
                       setNotice(null);
                     }}
-                    className="text-[#EA580C] hover:text-[#DC2626] hover:underline font-label text-label-md ml-1.5"
+                    className="text-orange-400 hover:text-danger hover:underline font-label text-label-md ml-1.5"
                   >
                     {isSignIn ? "Create Account" : "Sign In"}
                   </button>
@@ -915,7 +926,7 @@ function AuthFormInner() {
         <div className="text-center">
           <Link
             href="/"
-            className="font-body text-body-sm text-[#4B5563] hover:text-[#111827]"
+            className="font-body text-body-sm text-slate-300 hover:text-ink-primary"
           >
             ← Back to SliceGuard AI
           </Link>
@@ -929,7 +940,7 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] text-[#4B5563] font-body text-body-md">
+        <div className="min-h-screen flex items-center justify-center bg-canvas-base bg-engineering-grid text-slate-300 font-body text-body-md">
           Loading...
         </div>
       }

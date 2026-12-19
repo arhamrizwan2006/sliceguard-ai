@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runPrintPreflightAudit, type PrinterProfileContext } from "@/lib/ai";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import { mapAnalysisRow, type AnalysisRow } from "@/lib/mappers";
 import {
@@ -26,10 +26,8 @@ function escapeLikePattern(input: string): string {
 }
 
 export async function GET(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const { searchParams } = new URL(request.url);
   const parsedQuery = ListAnalysesQuerySchema.safeParse({
@@ -127,10 +125,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const body = await request.json().catch(() => null);
   const parsed = CreateAnalysisInputSchema.safeParse(body);

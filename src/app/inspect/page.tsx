@@ -7,12 +7,12 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   Box,
+  Camera,
   CheckCircle2,
   Download,
   Flame,
   Loader2,
   Printer as PrinterIcon,
-  ShieldCheck,
   Sparkles,
   Upload,
   Wrench,
@@ -40,8 +40,8 @@ import { FILAMENT_TYPES, type FilamentType } from "@/lib/validators";
 const Gcode3DViewer = dynamic(() => import("@/components/Gcode3DViewer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[420px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] text-xs font-medium text-slate-500">
-      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#EA580C]" aria-hidden="true" />
+    <div className="flex h-[420px] items-center justify-center rounded-xl border border-white/10 bg-canvas-raised text-xs font-medium text-ink-secondary">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin text-orange-300" aria-hidden="true" />
       Initializing 3D toolpath viewport…
     </div>
   ),
@@ -521,42 +521,13 @@ function InspectPageInner() {
       backgroundLayer={<InspectAmbientScene />}
     >
       <PageHeroHeader
-        badge="3D Pre-Flight Inspection Workbench"
-        badgeIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Inspect a print"
-        description="Upload sliced .gcode for 3D toolpath inspection, in-browser thermal & flow physics, AI diagnostics, and one-click safe patching."
-        surfaceClassName="bg-white/85 backdrop-blur-sm"
+        description="Preview toolpaths locally and check temperatures against your printer limits."
       />
 
-      <div className="mx-auto mt-6 grid max-w-7xl grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="mx-auto mt-4 grid max-w-7xl grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* Left Column (lg:col-span-5): Upload & Presets, Print Setup, Safe Patched .gcode */}
-        <div className="min-w-0 space-y-5 lg:col-span-5">
-          {printersLoaded && printers.length === 0 && (
-            <div
-              role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-200 bg-orange-50/75 p-4 text-sm text-orange-950"
-            >
-              <div className="flex items-start gap-2.5">
-                <PrinterIcon
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-semibold">No printer profile saved yet</p>
-                  <p className="text-xs text-orange-900/80">
-                    Add your printer&apos;s thermal limits so SliceGuard enforces exact hardware ceilings.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/printers"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
-              >
-                Add printer
-              </Link>
-            </div>
-          )}
-
+        <div className="min-w-0 space-y-4 lg:col-span-5">
           {/* G-Code Upload & Sample Presets Card */}
           <section
             aria-label="G-code upload"
@@ -571,28 +542,26 @@ function InspectPageInner() {
               const f = e.dataTransfer.files?.[0];
               if (f) void handleGcodeFile(f);
             }}
-            className={`rounded-xl border border-dashed bg-white/85 backdrop-blur-sm p-5 text-center transition-colors ${
-              dragOver
-                ? "border-[#EA580C] bg-orange-50/50"
-                : "border-[#CBD5E1] hover:border-[#EA580C]/60"
+            className={`glass-card rounded-2xl p-4 ${
+              dragOver ? "ring-2 ring-primary" : ""
             }`}
           >
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 text-[#EA580C]">
-              <Upload className="h-5 w-5" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-3">
+              <Upload className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold" title={fileName || undefined}>
+                  {fileName || "Drop a .gcode file here"}
+                </p>
+                {!fileName && <p className="mt-1 text-xs text-ink-secondary">Raw G-code stays in your browser.</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="btn-secondary px-3 py-2 text-xs"
+              >
+                {fileName ? "Change file" : "Choose a .gcode file"}
+              </button>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-slate-900">
-              Drag &amp; drop a <span className="font-mono">.gcode</span> file
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Parsed locally in your browser — raw toolpaths stay on-device
-            </p>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="mt-3 rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
-            >
-              Choose a .gcode file
-            </button>
             <label htmlFor="gcode-file-input" className="sr-only">
               Upload G-code file
             </label>
@@ -608,23 +577,16 @@ function InspectPageInner() {
                 if (f) void handleGcodeFile(f);
               }}
             />
-            {fileName && (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-1 font-mono text-xs font-medium text-[#EA580C]">
-                {fileName}
-              </p>
-            )}
-
             {SAMPLE_GCODES.length > 0 && (
-              <div className="mt-4 border-t border-[#E2E8F0] pt-3 text-left">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  1-Click Sample Presets
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-3 border-t border-white/10 pt-3">
+                <p className="mb-2 text-xs font-semibold text-ink-secondary">Sample presets</p>
+                <div className="grid grid-cols-2 gap-1.5">
                   {SAMPLE_GCODES.map((preset) => (
                     <button
                       key={preset.id}
                       type="button"
                       title={preset.description}
+                      aria-pressed={fileName === getSampleFileName(preset)}
                       onClick={() =>
                         loadGcodeContent(
                           getSampleFileName(preset),
@@ -632,7 +594,7 @@ function InspectPageInner() {
                           preset.filament
                         )
                       }
-                      className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:bg-orange-50/50 hover:text-[#EA580C]"
+                      className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-left text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 aria-pressed:border-primary/60 aria-pressed:bg-primary/10 aria-pressed:text-orange-200"
                     >
                       {preset.label}
                     </button>
@@ -645,14 +607,20 @@ function InspectPageInner() {
           {/* Print Setup Card */}
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
+            className="glass-card space-y-3 rounded-2xl p-4 [container-type:inline-size]"
           >
-            <h2 className="text-sm font-bold text-slate-900">Print Setup</h2>
-            <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Print setup</h2>
+              <Link href="/printers" className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-300 hover:underline">
+                <PrinterIcon size={14} aria-hidden="true" />
+                {printersLoaded && printers.length === 0 ? "Add printer" : "Manage printers"}
+              </Link>
+            </div>
+            <div className="print-setup-fields grid gap-3">
               <div>
                 <label
                   htmlFor="filament"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
                 >
                   Filament
                 </label>
@@ -661,7 +629,7 @@ function InspectPageInner() {
                   name="filament"
                   value={filament}
                   onChange={(e) => setFilament(e.target.value as FilamentType)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium focus:border-primary focus:outline-none"
                 >
                   {FILAMENT_TYPES.map((f) => (
                     <option key={f} value={f}>
@@ -674,7 +642,7 @@ function InspectPageInner() {
               <div>
                 <label
                   htmlFor="printer"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
                 >
                   Target Printer
                 </label>
@@ -683,7 +651,7 @@ function InspectPageInner() {
                   name="printerId"
                   value={printerId}
                   onChange={(e) => setPrinterId(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium focus:border-primary focus:outline-none"
                 >
                   <option value="">Default (260 °C / 100 °C)</option>
                   {printers.map((p) => (
@@ -692,28 +660,24 @@ function InspectPageInner() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs text-slate-500">
-                  <Link href="/printers" className="font-medium text-[#EA580C] hover:underline">
-                    Manage printers
-                  </Link>
-                </p>
               </div>
             </div>
+            {printersLoaded && printers.length === 0 && (
+              <p role="status" className="text-xs text-warn">
+                Using default limits. Add a printer to check your hardware ceilings.
+              </p>
+            )}
 
             <div>
-              <label
-                htmlFor="failed-print-photo"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-600"
-              >
-                Failed-print photo (optional)
-              </label>
-              <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <label htmlFor="failed-print-photo" className="sr-only">Failed-print photo (optional)</label>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => photoRef.current?.click()}
-                  className="rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/60 hover:bg-[#FAFAFA]"
+                  className="btn-ghost inline-flex items-center gap-2 rounded-lg py-1 text-xs font-medium"
                 >
-                  Choose photo
+                  <Camera size={15} aria-hidden="true" />
+                  {photoDataUrl ? "Change photo" : "Attach a failed-print photo (optional)"}
                 </button>
                 {photoDataUrl && (
                   <div className="flex items-center gap-2">
@@ -721,17 +685,17 @@ function InspectPageInner() {
                     <img
                       src={photoDataUrl}
                       alt="Failed print preview"
-                      className="h-11 w-11 rounded-lg border border-[#E2E8F0] object-cover"
+                      className="h-11 w-11 rounded-lg border border-white/10 object-cover"
                     />
                     <div className="text-xs">
-                      <p className="font-medium text-slate-700">{photoName}</p>
+                      <p className="max-w-44 truncate font-medium text-slate-200">{photoName}</p>
                       <button
                         type="button"
                         onClick={() => {
                           setPhotoDataUrl(null);
                           setPhotoName("");
                         }}
-                        className="inline-flex items-center gap-1 font-medium text-red-600 hover:text-red-700"
+                        className="inline-flex items-center gap-1 font-medium text-danger hover:text-red-200"
                       >
                         <X className="h-3.5 w-3.5" /> Remove
                       </button>
@@ -756,7 +720,7 @@ function InspectPageInner() {
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800"
+                className="flex items-start gap-2 rounded-lg border border-red-400/25 bg-red-400/10 p-3 text-xs font-medium text-danger"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {error}
@@ -766,7 +730,7 @@ function InspectPageInner() {
             <button
               type="submit"
               disabled={loading || !telemetry}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] disabled:opacity-50"
+              className="btn-primary w-full disabled:cursor-not-allowed"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -776,7 +740,7 @@ function InspectPageInner() {
               {loading ? "Running Pre-Flight Audit…" : "Run Pre-Flight Audit"}
             </button>
             {!telemetry && (
-              <p className="text-center text-xs text-slate-500">
+              <p className="text-center text-xs text-ink-secondary">
                 Upload a <span className="font-mono">.gcode</span> file or load a preset above to run an audit.
               </p>
             )}
@@ -786,18 +750,18 @@ function InspectPageInner() {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-orange-200 bg-white/85 p-4 backdrop-blur-sm"
+              className="glass-card rounded-2xl p-4"
             >
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="flex items-center gap-1.5 text-slate-900">
-                  <Flame className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-ink-primary">
+                  <Flame className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
                   Pre-flight pipeline running
                 </span>
-                <span className="tabular-nums text-[#EA580C]">
+                <span className="tabular-nums text-orange-300">
                   Step {auditStep + 1} / {AUDIT_STAGES.length}
                 </span>
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800/70">
                 <div
                   className="animate-shimmer-bar h-full rounded-full bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#DC2626] transition-all duration-500"
                   style={{
@@ -814,10 +778,10 @@ function InspectPageInner() {
                       key={stageLabel}
                       className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                         active
-                          ? "border-orange-200 bg-orange-50 text-[#EA580C]"
+                          ? "border-orange-400/25 bg-orange-400/10 text-orange-300"
                           : done
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-[#E2E8F0] bg-[#FAFAFA] text-slate-400"
+                            ? "border-emerald-400/25 bg-emerald-400/10 text-safe"
+                            : "border-white/10 bg-canvas-raised text-ink-secondary"
                       }`}
                     >
                       {done ? (
@@ -825,7 +789,7 @@ function InspectPageInner() {
                       ) : active ? (
                         <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
                       ) : (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-slate-300" />
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-slate-700" />
                       )}
                       <span>{stageLabel}</span>
                     </div>
@@ -839,15 +803,15 @@ function InspectPageInner() {
           {result && patchResult && patchResult.patchCount > 0 && (
             <section
               aria-label="Safe patched G-code diff"
-              className="rounded-xl border border-orange-200 bg-white/85 p-5 backdrop-blur-sm"
+              className="glass-card rounded-2xl p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <Wrench className="h-4 w-4 text-orange-300" aria-hidden="true" />
+                  <h3 className="text-sm font-bold text-ink-primary">
                     Safe Patched <span className="font-mono">.gcode</span>
                   </h3>
-                  <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#EA580C]">
+                  <span className="rounded-full border border-orange-400/25 bg-orange-400/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-orange-300">
                     {patchResult.patchCount} fix
                     {patchResult.patchCount === 1 ? "" : "es"}
                   </span>
@@ -855,13 +819,13 @@ function InspectPageInner() {
                 <button
                   type="button"
                   onClick={handleDownloadPatchedGcode}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-canvas-base transition-colors hover:bg-primary-hover"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   Download Safe Patched .gcode
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-slate-600">
+              <p className="mt-1.5 text-xs text-slate-300">
                 Clamps over-limit temperatures, caps ABS/ASA cooling fan speed, and injects stored mesh leveling after homing.
               </p>
 
@@ -869,20 +833,20 @@ function InspectPageInner() {
                 {patchResult.diffs.map((d, idx) => (
                   <div
                     key={`${d.lineNumber}-${idx}`}
-                    className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-2.5 text-xs"
+                    className="rounded-lg border border-white/10 bg-canvas-raised p-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold tabular-nums text-slate-700">
+                      <span className="font-mono font-bold tabular-nums text-slate-200">
                         Line {d.lineNumber}
                       </span>
-                      <span className="text-[11px] font-medium text-slate-600">
+                      <span className="text-[11px] font-medium text-slate-300">
                         {d.reason}
                       </span>
                     </div>
-                    <p className="mt-1 font-mono text-[11px] text-red-700">
+                    <p className="mt-1 font-mono text-[11px] text-danger">
                       − {d.original}
                     </p>
-                    <p className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-emerald-700">
+                    <p className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-safe">
                       + {d.updated}
                     </p>
                   </div>
@@ -893,20 +857,20 @@ function InspectPageInner() {
         </div>
 
         {/* Right Column (lg:col-span-7): 3D Toolpath Preview, 2x4 KPI Telemetry Grid, Diagnostics & Fixes */}
-        <div className="min-w-0 space-y-5 lg:col-span-7">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <section
             aria-label="3D Toolpath Preview"
-            className="rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
+            className="glass-card rounded-2xl p-4"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Box className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-slate-900">
+                <Box className="h-4 w-4 text-orange-300" aria-hidden="true" />
+                <h2 className="text-sm font-bold text-ink-primary">
                   3D Toolpath Preview
                 </h2>
               </div>
               {dims && (dims.x > 0 || dims.y > 0) ? (
-                <span className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-slate-700">
+                <span className="rounded-md border border-white/10 bg-canvas-raised px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-slate-200">
                   Footprint: {dims.x} × {dims.y} × {dims.z} mm
                 </span>
               ) : null}
@@ -927,13 +891,13 @@ function InspectPageInner() {
                 dimensionsMm={telemetry?.partDimensionsMm ?? null}
               />
             ) : (
-              <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#FAFAFA] px-4 text-center">
+              <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-canvas-raised px-4 text-center">
                 <Box className="h-9 w-9 text-slate-300" aria-hidden="true" />
-                <p className="mt-2.5 text-sm font-semibold text-slate-700">
+                <p className="mt-2.5 text-sm font-semibold text-slate-200">
                   No toolpath loaded
                 </p>
-                <p className="mt-1 max-w-sm text-xs text-slate-500">
-                  Upload a sliced <span className="font-mono">.gcode</span> file or click a preset on the left to inspect its 3D extrusion paths, layer clipping, and physics KPIs.
+                <p className="mt-1 max-w-sm text-xs text-ink-secondary">
+                  Choose a file or sample to explore its layers and travel moves.
                 </p>
               </div>
             )}
@@ -943,25 +907,25 @@ function InspectPageInner() {
           {telemetry && (
             <section
               aria-label="Extracted telemetry and physics KPIs"
-              className="rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
+              className="glass-card rounded-2xl p-4"
             >
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-ink-primary">
                 Telemetry &amp; Extrusion Physics
               </h2>
-              <div className="mt-3 grid grid-cols-2 gap-3 2xl:grid-cols-4">
+              <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-4 gap-y-3">
                 {kpiCards.map((card) => (
                   <div
                     key={card.label}
-                    className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-2.5"
+                    className="min-w-0 border-t border-white/10 pt-2"
                   >
-                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-secondary">
                       {card.label}
                     </span>
-                    <span className="mt-1 block truncate font-mono text-sm font-bold tabular-nums text-slate-900">
+                    <span className="mt-1 block break-words font-mono text-sm font-bold tabular-nums text-ink-primary">
                       {card.value}
                     </span>
                     {card.sub && (
-                      <span className="mt-0.5 block truncate text-[11px] tabular-nums text-slate-500">
+                      <span className="mt-0.5 block truncate text-[11px] tabular-nums text-ink-secondary">
                         {card.sub}
                       </span>
                     )}
@@ -975,9 +939,9 @@ function InspectPageInner() {
           {result && (
             <section
               aria-label="Audit result"
-              className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white/85 p-5 backdrop-blur-sm"
+              className="space-y-4 glass-card rounded-2xl p-4"
             >
-              <div className="flex flex-col gap-5 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-5 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
                 <RiskGaugeSvg
                   score={result.riskScore}
                   level={result.riskLevel}
@@ -986,7 +950,7 @@ function InspectPageInner() {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                    <h2 className="text-base font-bold text-ink-primary sm:text-lg">
                       AI Failure Diagnostics
                     </h2>
                     <span
@@ -998,10 +962,10 @@ function InspectPageInner() {
                       {getTierColorTokens(result.riskLevel, result.riskScore).label}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-200">
                     {result.diagnosisSummary}
                   </p>
-                  <p className="mt-2 font-mono text-xs text-slate-500">
+                  <p className="mt-2 font-mono text-xs text-ink-secondary">
                     {result.fileName} · {result.filamentType}
                     {quota !== null ? ` · Quota left: ${quota}` : ""}
                   </p>
@@ -1010,11 +974,11 @@ function InspectPageInner() {
 
               <div className="grid gap-4 xl:grid-cols-12">
                 <div className="xl:col-span-7">
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-bold text-ink-primary">
                     Failure Modes
                   </h3>
                   {result.failureModes.length === 0 ? (
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p className="mt-2 text-sm text-slate-300">
                       No failure modes found.
                     </p>
                   ) : (
@@ -1022,10 +986,10 @@ function InspectPageInner() {
                       {result.failureModes.map((m, i) => (
                         <li
                           key={`${m.mode}-${i}`}
-                          className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-3 text-sm"
+                          className="rounded-lg border border-white/10 bg-canvas-raised p-3 text-sm"
                         >
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-semibold text-ink-primary">
                               {m.mode}
                             </span>
                             <span
@@ -1036,13 +1000,13 @@ function InspectPageInner() {
                               {m.severity}
                             </span>
                             {m.zZone ? (
-                              <span className="rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 font-mono text-[11px] text-slate-600">
+                              <span className="rounded-md border border-white/10 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-300">
                                 Z: {m.zZone}
                               </span>
                             ) : null}
                           </div>
                           {m.description ? (
-                            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                            <p className="mt-1 text-xs leading-relaxed text-slate-300">
                               {m.description}
                             </p>
                           ) : null}
@@ -1060,18 +1024,18 @@ function InspectPageInner() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto border-t border-[#E2E8F0] pt-4">
-                <h3 className="text-sm font-bold text-slate-900">
+              <div className="overflow-x-auto border-t border-white/10 pt-4">
+                <h3 className="text-sm font-bold text-ink-primary">
                   Current vs. Recommended Slicer Fixes
                 </h3>
                 {result.slicerFixes.length === 0 ? (
-                  <p className="mt-2 text-sm text-slate-600">
+                  <p className="mt-2 text-sm text-slate-300">
                     No slicer fixes suggested.
                   </p>
                 ) : (
                   <table className="mt-2.5 w-full min-w-80 text-left text-xs sm:text-sm">
                     <thead>
-                      <tr className="border-b border-[#E2E8F0] text-slate-500">
+                      <tr className="border-b border-white/10 text-ink-secondary">
                         <th className="py-2 pr-3 font-semibold">Setting</th>
                         <th className="py-2 pr-3 font-semibold">Current</th>
                         <th className="py-2 font-semibold">Recommended</th>
@@ -1081,15 +1045,15 @@ function InspectPageInner() {
                       {result.slicerFixes.map((f, i) => (
                         <tr
                           key={`${f.setting}-${i}`}
-                          className="border-b border-slate-100 align-top last:border-b-0"
+                          className="border-b border-white/10 align-top last:border-b-0"
                         >
-                          <td className="py-2 pr-3 font-medium text-slate-900">
+                          <td className="py-2 pr-3 font-medium text-ink-primary">
                             {f.setting}
                           </td>
-                          <td className="py-2 pr-3 font-mono text-xs text-slate-600">
+                          <td className="py-2 pr-3 font-mono text-xs text-slate-300">
                             {f.current}
                           </td>
-                          <td className="py-2 font-mono text-xs font-semibold text-emerald-700">
+                          <td className="py-2 font-mono text-xs font-semibold text-safe">
                             {f.recommended}
                           </td>
                         </tr>
@@ -1101,9 +1065,9 @@ function InspectPageInner() {
 
               <form
                 onSubmit={handleFeedback}
-                className="border-t border-[#E2E8F0] pt-4"
+                className="border-t border-white/10 pt-4"
               >
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-ink-primary">
                   Was this diagnosis accurate?
                 </h3>
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -1112,8 +1076,8 @@ function InspectPageInner() {
                     onClick={() => setWasAccurate(true)}
                     className={`inline-flex items-center gap-1 rounded-lg border px-3.5 py-1.5 text-xs font-semibold ${
                       wasAccurate === true
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                        : "border-[#CBD5E1] bg-white text-slate-700"
+                        ? "border-emerald-600 bg-emerald-400/10 text-safe"
+                        : "border-slate-700 bg-slate-900 text-slate-200"
                     }`}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />{" "}
@@ -1124,8 +1088,8 @@ function InspectPageInner() {
                     onClick={() => setWasAccurate(false)}
                     className={`inline-flex items-center gap-1 rounded-lg border px-3.5 py-1.5 text-xs font-semibold ${
                       wasAccurate === false
-                        ? "border-red-600 bg-red-50 text-red-800"
-                        : "border-[#CBD5E1] bg-white text-slate-700"
+                        ? "border-red-600 bg-red-400/10 text-danger"
+                        : "border-slate-700 bg-slate-900 text-slate-200"
                     }`}
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" /> No, not
@@ -1134,7 +1098,7 @@ function InspectPageInner() {
                 </div>
                 <label
                   htmlFor="actualOutcome"
-                  className="mt-3 block text-xs font-semibold text-slate-700"
+                  className="mt-3 block text-xs font-semibold text-slate-200"
                 >
                   What actually happened? (optional)
                 </label>
@@ -1145,7 +1109,7 @@ function InspectPageInner() {
                   value={actualOutcome}
                   onChange={(e) => setActualOutcome(e.target.value)}
                   placeholder="e.g. Print failed with warping on layer 12"
-                  className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
                 />
                 <button
                   type="submit"
@@ -1155,7 +1119,7 @@ function InspectPageInner() {
                   {feedbackSaving ? "Saving…" : "Send feedback"}
                 </button>
                 {feedbackMsg && (
-                  <p className="mt-2 text-xs font-semibold text-emerald-700">
+                  <p className="mt-2 text-xs font-semibold text-safe">
                     {feedbackMsg}
                   </p>
                 )}
@@ -1172,13 +1136,13 @@ export default function InspectPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
+        <div className="min-h-screen bg-canvas-base text-ink-primary">
           <Navbar />
-          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-            <div className="h-24 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="h-96 animate-pulse rounded-xl border border-[#E2E8F0] bg-white lg:col-span-5" />
-              <div className="h-[460px] animate-pulse rounded-xl border border-[#E2E8F0] bg-white lg:col-span-7" />
+          <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-6">
+            <div className="h-14 w-1/2 animate-pulse glass-card rounded-2xl" />
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div className="h-96 animate-pulse glass-card rounded-2xl lg:col-span-5" />
+              <div className="h-[460px] animate-pulse glass-card rounded-2xl lg:col-span-7" />
             </div>
           </div>
         </div>

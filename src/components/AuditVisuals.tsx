@@ -6,40 +6,40 @@ export function getTierColorTokens(level: string, score: number) {
   const normalized = level.toLowerCase();
   if (normalized === "critical" || score >= 85) {
     return {
-      stroke: "#DC2626",
-      track: "#FEE2E2",
-      text: "text-red-700",
-      badge: "border-red-200 bg-red-100 text-red-800",
-      fillBg: "bg-red-50/80 border-red-200",
+      stroke: "#F87171",
+      track: "#451E29",
+      text: "text-danger",
+      badge: "border-red-400/25 bg-red-400/10 text-danger",
+      fillBg: "bg-red-400/10 border-red-400/25",
       label: "Critical",
     };
   }
   if (normalized === "high" || score >= 65) {
     return {
-      stroke: "#EA580C",
-      track: "#FFEDD5",
-      text: "text-orange-700",
-      badge: "border-orange-200 bg-orange-100 text-orange-800",
-      fillBg: "bg-orange-50/80 border-orange-200",
+      stroke: "#F97316",
+      track: "#42291E",
+      text: "text-orange-300",
+      badge: "border-orange-400/25 bg-orange-400/10 text-orange-300",
+      fillBg: "bg-orange-400/10 border-orange-400/25",
       label: "High",
     };
   }
   if (normalized === "medium" || score >= 35) {
     return {
-      stroke: "#D97706",
-      track: "#FEF3C7",
-      text: "text-amber-700",
-      badge: "border-amber-200 bg-amber-100 text-amber-800",
-      fillBg: "bg-amber-50/80 border-amber-200",
+      stroke: "#FBBF24",
+      track: "#44351C",
+      text: "text-warn",
+      badge: "border-amber-400/25 bg-amber-400/10 text-warn",
+      fillBg: "bg-amber-400/10 border-amber-400/25",
       label: "Medium",
     };
   }
   return {
-    stroke: "#059669",
-    track: "#D1FAE5",
-    text: "text-emerald-700",
-    badge: "border-emerald-200 bg-emerald-100 text-emerald-800",
-    fillBg: "bg-emerald-50/80 border-emerald-200",
+    stroke: "#34D399",
+    track: "#10342F",
+    text: "text-safe",
+    badge: "border-emerald-400/25 bg-emerald-400/10 text-safe",
+    fillBg: "bg-emerald-400/10 border-emerald-400/25",
     label: "Low",
   };
 }
@@ -115,7 +115,7 @@ export function RiskGaugeSvg({
           {clamped}
         </span>
         {!isCompact && (
-          <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-secondary">
             / 100
           </span>
         )}
@@ -235,25 +235,25 @@ export function ZHeightZoneVisualizer({
   ];
 
   function zoneFill(rank: number, level: string) {
-    if (rank === 0) return { fill: "#ECFDF5", stroke: "#10B981", badge: "Clear", text: "text-emerald-700 bg-emerald-50 border-emerald-200" };
+    if (rank === 0) return { fill: "#10342F", stroke: "#10B981", badge: "Clear", text: "text-safe bg-emerald-400/10 border-emerald-400/25" };
     const tokens = getTierColorTokens(level, rank * 25);
-    if (tokens.label === "Critical") return { fill: "#FEE2E2", stroke: "#DC2626", badge: "Critical", text: tokens.badge };
-    if (tokens.label === "High") return { fill: "#FFEDD5", stroke: "#EA580C", badge: "High", text: tokens.badge };
-    if (tokens.label === "Medium") return { fill: "#FEF3C7", stroke: "#D97706", badge: "Medium", text: tokens.badge };
-    return { fill: "#ECFDF5", stroke: "#059669", badge: "Low", text: tokens.badge };
+    if (tokens.label === "Critical") return { fill: "#451E29", stroke: "#F87171", badge: "Critical", text: tokens.badge };
+    if (tokens.label === "High") return { fill: "#42291E", stroke: "#F97316", badge: "High", text: tokens.badge };
+    if (tokens.label === "Medium") return { fill: "#44351C", stroke: "#FBBF24", badge: "Medium", text: tokens.badge };
+    return { fill: "#10342F", stroke: "#34D399", badge: "Low", text: tokens.badge };
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-5">
+    <div className="min-w-0 border-t border-white/10 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold text-slate-900">Z-height failure zones</h3>
+        <h3 className="text-sm font-bold text-ink-primary">Z-height failure zones</h3>
         {typeof maxZHeightMm === "number" && maxZHeightMm > 0 && (
-          <span className="rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-600">
+          <span className="rounded-md border border-white/10 bg-canvas-raised px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-300">
             Max Z: {maxZHeightMm} mm
           </span>
         )}
       </div>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-ink-secondary">
         Cross-section of print height showing which vertical bands need attention.
       </p>
 
@@ -266,10 +266,10 @@ export function ZHeightZoneVisualizer({
         >
           {/* Vertical Z axis scale */}
           <line x1="16" y1="22" x2="16" y2="206" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="3 3" />
-          <text x="12" y="16" fontSize="9" fontWeight="700" fill="#64748B" textAnchor="middle">
+          <text x="12" y="16" fontSize="9" fontWeight="700" fill="#CBD5E1" textAnchor="middle">
             +Z
           </text>
-          <circle cx="16" cy="22" r="2.5" fill="#EA580C" />
+          <circle cx="16" cy="22" r="2.5" fill="#F97316" />
 
           {zones.map((z) => {
             const st = zoneStatus[z.key];
@@ -292,7 +292,7 @@ export function ZHeightZoneVisualizer({
                   textAnchor="middle"
                   fontSize="10"
                   fontWeight="700"
-                  fill="#0F172A"
+                  fill="#F8FAFC"
                 >
                   {z.key === "first" ? "Layer 0–1" : z.key === "mid" ? "Mid Layers" : "Upper Zones"}
                 </text>
@@ -301,8 +301,8 @@ export function ZHeightZoneVisualizer({
           })}
 
           {/* Heated Print Bed Base */}
-          <rect x="20" y="210" width="108" height="10" rx="3" fill="#0F172A" />
-          <line x1="26" y1="213" x2="122" y2="213" stroke="#EA580C" strokeWidth="1.5" />
+          <rect x="20" y="210" width="108" height="10" rx="3" fill="#475569" />
+          <line x1="26" y1="213" x2="122" y2="213" stroke="#F97316" strokeWidth="1.5" />
         </svg>
 
         <div className="min-w-0 space-y-2.5 overflow-hidden">
@@ -312,18 +312,18 @@ export function ZHeightZoneVisualizer({
             return (
               <div
                 key={z.key}
-                className="min-w-0 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-orange-300/70"
+                className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-800/70 px-3 py-2.5 transition-colors hover:border-orange-400/25"
               >
                 <div className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-xs font-bold text-slate-900">{z.label}</span>
+                  <span className="min-w-0 truncate text-xs font-bold text-ink-primary">{z.label}</span>
                   <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${palette.text}`}>
                     {palette.badge}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-slate-500">{z.range}</p>
+                <p className="mt-0.5 text-[11px] text-ink-secondary">{z.range}</p>
                 {st.modes.length > 0 && (
                   <p
-                    className="mt-1 min-w-0 break-words whitespace-normal line-clamp-2 text-[11px] font-medium leading-snug text-slate-700"
+                    className="mt-1 min-w-0 break-words whitespace-normal line-clamp-2 text-[11px] font-medium leading-snug text-slate-200"
                     title={st.modes.join(", ")}
                   >
                     {st.modes[0]}

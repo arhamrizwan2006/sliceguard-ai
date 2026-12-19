@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import { mapPrinterRow, type PrinterRow } from "@/lib/mappers";
 import { PrinterPatchSchema, UuidSchema } from "@/lib/validators";
@@ -11,10 +11,8 @@ type RouteContext = {
 };
 
 export async function GET(_request: Request, context: RouteContext) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const { id } = await context.params;
   if (!UuidSchema.safeParse(id).success) {
@@ -48,10 +46,8 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const { id } = await context.params;
   if (!UuidSchema.safeParse(id).success) {
@@ -120,10 +116,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const { id } = await context.params;
   if (!UuidSchema.safeParse(id).success) {

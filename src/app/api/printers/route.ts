@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import { mapPrinterRow, type PrinterRow } from "@/lib/mappers";
 import { PrinterInputSchema } from "@/lib/validators";
@@ -7,10 +7,8 @@ import { PrinterInputSchema } from "@/lib/validators";
 export const runtime = "nodejs";
 
 export async function GET() {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   try {
     const result = await pool.query<PrinterRow>(
@@ -35,10 +33,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const body = await request.json().catch(() => null);
   const parsed = PrinterInputSchema.safeParse(body);

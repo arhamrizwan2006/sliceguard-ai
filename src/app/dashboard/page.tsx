@@ -41,17 +41,19 @@ type Stats = {
   totalFeedbackCount: number;
 };
 
+const GRID_STROKE = "rgba(148,163,184,0.10)";
+
 const RISK_COLOR_MAP: Record<string, string> = {
-  low: "#059669",
-  medium: "#D97706",
-  high: "#EA580C",
-  critical: "#DC2626",
+  low: "#34D399",
+  medium: "#FBBF24",
+  high: "#F97316",
+  critical: "#F87171",
 };
 
 function getRiskColor(level: string, index: number): string {
   const normalized = level.toLowerCase();
   if (RISK_COLOR_MAP[normalized]) return RISK_COLOR_MAP[normalized];
-  const fallback = ["#059669", "#D97706", "#EA580C", "#DC2626", "#991B1B"];
+  const fallback = ["#34D399", "#FBBF24", "#F97316", "#F87171", "#FB7185"];
   return fallback[index % fallback.length];
 }
 
@@ -78,10 +80,10 @@ function DashboardTooltip({ active, payload, label }: CustomTooltipProps) {
   const count = item.value ?? item.payload?.count ?? 0;
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs shadow-md">
-      <p className="font-semibold text-zinc-900">{title}</p>
-      <p className="mt-0.5 text-zinc-600">
-        Count: <span className="font-bold text-zinc-900">{count}</span>
+    <div className="glass-card max-w-64 rounded-xl px-3 py-2 text-xs tabular-nums shadow-lg">
+      <p className="font-semibold text-ink-primary">{title}</p>
+      <p className="mt-0.5 text-slate-300">
+        Count: <span className="font-bold text-ink-primary">{count}</span>
       </p>
     </div>
   );
@@ -95,7 +97,7 @@ interface WrappedYAxisTickProps {
 
 function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
   const text = String(payload?.value ?? "");
-  const maxCharsPerLine = 30;
+  const maxCharsPerLine = 26;
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let current = "";
@@ -125,7 +127,7 @@ function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
         x={-6}
         y={0}
         textAnchor="end"
-        fill="#3F3F46"
+        fill="#CBD5E1"
         fontSize={12}
         fontWeight={500}
       >
@@ -140,7 +142,7 @@ function WrappedYAxisTick({ x = 0, y = 0, payload }: WrappedYAxisTickProps) {
 }
 
 const HOVER_CARD_CLASS =
-  "min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors duration-150 hover:border-[#EA580C]/40";
+  "glass-card min-w-0 rounded-2xl p-4 tabular-nums sm:p-5";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -206,22 +208,20 @@ export default function DashboardPage() {
   return (
     <InnerPageShell maxWidthClass="max-w-6xl">
       <PageHeroHeader
-        badge="Thermal Telemetry Analytics"
-        badgeIcon={<Flame className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Dashboard"
-        description="Your inspections, thermal risk distribution, daily quota, and feedback accuracy at a glance."
+        description="Review print risk, audit usage and feedback."
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/inspect?copilot=open"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-canvas-raised px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-primary/50 hover:text-orange-300"
             >
-              <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
               AI Copilot
             </Link>
             <Link
               href="/inspect"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-canvas-base transition-colors hover:bg-primary-hover"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               Inspect G-Code
@@ -233,7 +233,7 @@ export default function DashboardPage() {
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-800"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/25 bg-red-400/10 p-4 text-sm text-danger"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {error}
@@ -245,9 +245,9 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className={`${HOVER_CARD_CLASS} h-32 animate-pulse`}>
-                  <div className="h-4 w-28 rounded bg-slate-200" />
-                  <div className="mt-3 h-8 w-20 rounded bg-slate-200" />
-                  <div className="mt-2 h-3 w-24 rounded bg-slate-100" />
+                  <div className="h-4 w-28 rounded bg-slate-700" />
+                  <div className="mt-3 h-8 w-20 rounded bg-slate-700" />
+                  <div className="mt-2 h-3 w-24 rounded bg-slate-800/70" />
                 </div>
               ))}
             </div>
@@ -260,82 +260,82 @@ export default function DashboardPage() {
         ) : stats ? (
           <>
             <section
-              className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
+              className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
               aria-label="Summary"
             >
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-ink-secondary">
                     Total inspections
                   </p>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-400/10 text-orange-300">
                     <Activity className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-ink-primary sm:text-3xl">
                   {stats.totalAnalyses}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Saved pre-flight audits</p>
               </div>
 
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-ink-secondary">
                     Average risk score
                   </p>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-400/10 text-danger">
                     <Gauge className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-ink-primary sm:text-3xl">
                   {stats.avgRiskScore}
-                  <span className="text-sm font-normal text-slate-400"> / 100</span>
+                  <span className="text-sm font-normal text-ink-secondary"> / 100</span>
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Across all sliced runs</p>
+                <p className="mt-1 text-xs text-ink-secondary">Across all sliced runs</p>
               </div>
 
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-ink-secondary">
                     Daily AI quota
                   </p>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/10 text-warn">
                     <Flame className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-ink-primary sm:text-3xl">
                   {stats.dailyQuotaUsed} / {stats.dailyQuotaLimit}
                 </p>
                 <div
-                  className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-100"
+                  className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-800/70"
                   role="progressbar"
+                  aria-label="Daily AI quota used"
                   aria-valuenow={quotaPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
                 >
                   <div
-                    className="animate-shimmer-bar h-full rounded-full bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#DC2626] transition-all duration-500"
+                    className="h-full rounded-full bg-technical transition-[width] duration-200"
                     style={{ width: `${quotaPct}%` }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-slate-500">{quotaPct}% used today</p>
+                <p className="mt-1 text-xs text-ink-secondary">{quotaPct}% used today</p>
               </div>
 
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-ink-secondary">
                     Feedback accuracy
                   </p>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-safe">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+                <p className="mt-2 text-2xl font-bold text-ink-primary sm:text-3xl">
                   {stats.feedbackAccuracyPct === null
                     ? "—"
                     : `${stats.feedbackAccuracyPct}%`}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-ink-secondary">
                   {stats.totalFeedbackCount} feedback{" "}
                   {stats.totalFeedbackCount === 1 ? "response" : "responses"}
                 </p>
@@ -345,18 +345,18 @@ export default function DashboardPage() {
             <section className="mt-6 grid gap-4 lg:grid-cols-2">
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between">
-                  <h2 className="font-semibold text-zinc-900">
+                  <h2 className="font-semibold text-ink-primary">
                     Risk distribution
                   </h2>
                   <PieChartIcon
-                    className="h-4 w-4 text-orange-600"
+                    className="h-4 w-4 text-orange-300"
                     aria-hidden="true"
                   />
                 </div>
                 {!hasAnyAnalyses ? (
-                  <div className="flex h-72 flex-col items-center justify-center text-center text-sm text-zinc-500">
+                  <div className="flex h-72 flex-col items-center justify-center text-center text-sm text-ink-secondary">
                     <PieChartIcon
-                      className="mb-2 h-8 w-8 text-zinc-300"
+                      className="mb-2 h-8 w-8 text-slate-300"
                       aria-hidden="true"
                     />
                     No data yet. Run an inspection to see risk breakdown.
@@ -375,6 +375,7 @@ export default function DashboardPage() {
                           cy="45%"
                           innerRadius={52}
                           outerRadius={82}
+                          stroke="none"
                           paddingAngle={3}
                         >
                           {pieData.map((entry, i) => (
@@ -384,7 +385,7 @@ export default function DashboardPage() {
                             />
                           ))}
                         </Pie>
-                        <Tooltip content={<DashboardTooltip />} />
+                        <Tooltip cursor={false} content={<DashboardTooltip />} />
                         <Legend
                           verticalAlign="bottom"
                           align="center"
@@ -402,18 +403,18 @@ export default function DashboardPage() {
 
               <div className={HOVER_CARD_CLASS}>
                 <div className="flex items-center justify-between">
-                  <h2 className="font-semibold text-zinc-900">
+                  <h2 className="font-semibold text-ink-primary">
                     Risk distribution (count)
                   </h2>
                   <BarChart3
-                    className="h-4 w-4 text-orange-600"
+                    className="h-4 w-4 text-orange-300"
                     aria-hidden="true"
                   />
                 </div>
                 {!hasAnyAnalyses ? (
-                  <div className="flex h-72 flex-col items-center justify-center text-center text-sm text-zinc-500">
+                  <div className="flex h-72 flex-col items-center justify-center text-center text-sm text-ink-secondary">
                     <BarChart3
-                      className="mb-2 h-8 w-8 text-zinc-300"
+                      className="mb-2 h-8 w-8 text-slate-300"
                       aria-hidden="true"
                     />
                     No data yet. Run an inspection to compare severity counts.
@@ -425,19 +426,23 @@ export default function DashboardPage() {
                         data={stats.riskDistribution}
                         margin={{ top: 16, right: 16, bottom: 12, left: 0 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
+                        <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
                         <XAxis
+                          stroke={GRID_STROKE}
+                          tickLine={false}
                           dataKey="level"
                           interval={0}
                           tickFormatter={formatTierLabel}
-                          tick={{ fill: "#52525B", fontSize: 12 }}
+                          tick={{ fill: "#94A3B8", fontSize: 12 }}
                           tickMargin={8}
                         />
                         <YAxis
+                          stroke={GRID_STROKE}
+                          tickLine={false}
                           allowDecimals={false}
-                          tick={{ fill: "#52525B", fontSize: 12 }}
+                          tick={{ fill: "#94A3B8", fontSize: 12 }}
                         />
-                        <Tooltip content={<DashboardTooltip />} />
+                        <Tooltip cursor={{ fill: GRID_STROKE }} content={<DashboardTooltip />} />
                         <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={56}>
                           {stats.riskDistribution.map((entry, i) => (
                             <Cell
@@ -454,24 +459,24 @@ export default function DashboardPage() {
 
               <div className={`${HOVER_CARD_CLASS} lg:col-span-2`}>
                 <div className="flex items-center justify-between">
-                  <h2 className="font-semibold text-zinc-900">
+                  <h2 className="font-semibold text-ink-primary">
                     Top failure modes
                   </h2>
                   <AlertTriangle
-                    className="h-4 w-4 text-red-600"
+                    className="h-4 w-4 text-danger"
                     aria-hidden="true"
                   />
                 </div>
                 {stats.topFailureModes.length === 0 ? (
-                  <div className="flex h-64 flex-col items-center justify-center text-center text-sm text-zinc-500">
+                  <div className="flex h-64 flex-col items-center justify-center text-center text-sm text-ink-secondary">
                     <AlertTriangle
-                      className="mb-2 h-8 w-8 text-zinc-300"
+                      className="mb-2 h-8 w-8 text-slate-300"
                       aria-hidden="true"
                     />
                     No failure modes recorded yet.
                   </div>
                 ) : (
-                  <div className="mt-2 h-80 w-full">
+                  <div className="mt-2 h-80 w-full overflow-x-auto">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={stats.topFailureModes}
@@ -481,24 +486,28 @@ export default function DashboardPage() {
                         <CartesianGrid
                           strokeDasharray="3 3"
                           horizontal={false}
-                          stroke="#E4E4E7"
+                          stroke={GRID_STROKE}
                         />
                         <XAxis
+                          stroke={GRID_STROKE}
+                          tickLine={false}
                           type="number"
                           allowDecimals={false}
-                          tick={{ fill: "#52525B", fontSize: 12 }}
+                          tick={{ fill: "#94A3B8", fontSize: 12 }}
                         />
                         <YAxis
+                          stroke={GRID_STROKE}
+                          tickLine={false}
                           type="category"
                           dataKey="mode"
-                          width={235}
+                          width={205}
                           interval={0}
                           tick={<WrappedYAxisTick />}
                         />
-                        <Tooltip content={<DashboardTooltip />} />
+                        <Tooltip cursor={{ fill: GRID_STROKE }} content={<DashboardTooltip />} />
                         <Bar
                           dataKey="count"
-                          fill="#DC2626"
+                          fill="#F87171"
                           radius={[0, 6, 6, 0]}
                           barSize={24}
                         />

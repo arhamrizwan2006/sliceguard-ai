@@ -253,25 +253,25 @@ function getRiskStyles(level: string) {
     case "critical":
       return {
         accentBorder: "border-l-4 border-l-red-600",
-        badge: "bg-red-100 text-red-800 border-red-200",
+        badge: "bg-red-400/10 text-danger border-red-400/25",
         label: "Critical",
       };
     case "high":
       return {
         accentBorder: "border-l-4 border-l-orange-600",
-        badge: "bg-orange-100 text-orange-800 border-orange-200",
+        badge: "bg-orange-400/10 text-orange-300 border-orange-400/25",
         label: "High",
       };
     case "medium":
       return {
         accentBorder: "border-l-4 border-l-amber-500",
-        badge: "bg-amber-100 text-amber-800 border-amber-200",
+        badge: "bg-amber-400/10 text-warn border-amber-400/25",
         label: "Medium",
       };
     default:
       return {
         accentBorder: "border-l-4 border-l-emerald-600",
-        badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        badge: "bg-emerald-400/10 text-safe border-emerald-400/25",
         label: "Low",
       };
   }
@@ -286,7 +286,7 @@ const FILTER_PILLS = [
 ] as const;
 
 const HOVER_CARD_CLASS =
-  "rounded-xl border border-[#E2E8F0] bg-white transition-colors duration-150 hover:border-[#EA580C]/40";
+  "glass-card min-w-0 rounded-xl tabular-nums";
 
 export default function HistoryPage() {
   const router = useRouter();
@@ -403,26 +403,20 @@ export default function HistoryPage() {
   return (
     <InnerPageShell maxWidthClass="max-w-5xl">
       <PageHeroHeader
-        badge="Saved pre-flight ledger"
-        badgeIcon={<History className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Inspection history"
-        description={
-          loading
-            ? "Loading saved pre-flight inspections, severity filters, and telemetry…"
-            : `${total} matching inspection${total === 1 ? "" : "s"}. Filter by severity, sort by risk, and inspect saved telemetry.`
-        }
+        description={loading ? "Loading inspections…" : `${total} matching inspection${total === 1 ? "" : "s"}`}
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/inspect?copilot=open"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-canvas-raised px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-primary/50 hover:text-orange-300"
             >
-              <Compass className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
               AI Copilot
             </Link>
             <Link
               href="/inspect"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626] sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-canvas-base transition-colors hover:bg-primary-hover sm:text-sm"
             >
               New inspection
             </Link>
@@ -433,60 +427,60 @@ export default function HistoryPage() {
       {/* Summary Strip */}
       <section
         aria-label="Audit summary"
-        className="animate-fade-slide-up anim-delay-100 mt-6 grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-4"
+        className="glass-card mt-5 grid min-w-0 grid-cols-2 rounded-2xl tabular-nums sm:grid-cols-4"
       >
         {loading && summaryStats === null ? (
           Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={`${HOVER_CARD_CLASS} p-4`}>
-              <div className="h-3.5 w-24 animate-pulse rounded bg-slate-200" />
-              <div className="mt-2.5 h-7 w-16 animate-pulse rounded bg-slate-200" />
+            <div key={i} className="min-w-0 p-4 sm:border-r sm:border-white/10 sm:last:border-0">
+              <div className="h-3.5 w-24 animate-pulse rounded bg-slate-700" />
+              <div className="mt-2.5 h-7 w-16 animate-pulse rounded bg-slate-700" />
             </div>
           ))
         ) : (
           <>
-            <div className={`${HOVER_CARD_CLASS} p-4`}>
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+            <div className="min-w-0 p-4 sm:border-r sm:border-white/10 sm:last:border-0">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
                 <span>Total Audits</span>
-                <Activity className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                <Activity className="h-4 w-4 text-orange-300" aria-hidden="true" />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink-primary">
                 {summaryStats?.totalAudits ?? total}
               </p>
             </div>
 
-            <div className={`${HOVER_CARD_CLASS} p-4`}>
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+            <div className="min-w-0 p-4 sm:border-r sm:border-white/10 sm:last:border-0">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
                 <span>Critical / High Flagged</span>
-                <ShieldAlert className="h-4 w-4 text-red-600" aria-hidden="true" />
+                <ShieldAlert className="h-4 w-4 text-danger" aria-hidden="true" />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-red-700">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-danger">
                 {summaryStats?.flaggedCount ?? 0}
               </p>
             </div>
 
-            <div className={`${HOVER_CARD_CLASS} p-4`}>
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+            <div className="min-w-0 p-4 sm:border-r sm:border-white/10 sm:last:border-0">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
                 <span>Low-Risk Ready</span>
                 <ShieldCheck
-                  className="h-4 w-4 text-emerald-600"
+                  className="h-4 w-4 text-safe"
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-emerald-700">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-safe">
                 {summaryStats?.lowReadyCount ?? 0}
               </p>
             </div>
 
-            <div className={`${HOVER_CARD_CLASS} p-4`}>
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+            <div className="min-w-0 p-4 sm:border-r sm:border-white/10 sm:last:border-0">
+              <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
                 <span>Average Risk Score</span>
-                <Gauge className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                <Gauge className="h-4 w-4 text-orange-300" aria-hidden="true" />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-zinc-900">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink-primary">
                 {(summaryStats?.totalAudits ?? total) > 0 && summaryStats ? (
                   <>
                     {summaryStats.avgRiskScore}
-                    <span className="text-xs font-normal text-zinc-400"> / 100</span>
+                    <span className="text-xs font-normal text-ink-secondary"> / 100</span>
                   </>
                 ) : (
                   "—"
@@ -498,7 +492,7 @@ export default function HistoryPage() {
       </section>
 
         {/* Search, Quick-Filter Pills & Sort */}
-        <section className="mt-5 rounded-xl border border-[#E2E8F0] bg-white p-4">
+        <section className="mt-5 glass-card rounded-2xl p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -509,7 +503,7 @@ export default function HistoryPage() {
           >
             <div className="relative min-w-0 flex-1">
               <Search
-                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary"
                 aria-hidden="true"
               />
               <input
@@ -520,7 +514,7 @@ export default function HistoryPage() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by file name, filament, or diagnosis…"
-                className="w-full rounded-lg border border-zinc-300 py-2 pl-9 pr-3 text-sm focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700 bg-canvas-raised py-2 pl-9 pr-3 text-sm focus:border-primary focus:outline-none"
               />
             </div>
             <select
@@ -532,21 +526,21 @@ export default function HistoryPage() {
                 setPage(1);
               }}
               aria-label="Sort inspections"
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 focus:border-orange-500 focus:outline-none"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-200 focus:border-primary focus:outline-none"
             >
               <option value="newest">Sort: Newest</option>
               <option value="risk_desc">Sort: Highest Risk</option>
             </select>
             <button
               type="submit"
-              className="rounded-lg bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626]"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-canvas-base transition-colors hover:bg-primary-hover"
             >
               Search
             </button>
           </form>
 
           <div
-            className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-3"
+            className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3"
             role="group"
             aria-label="Quick risk level filters"
           >
@@ -555,6 +549,7 @@ export default function HistoryPage() {
               return (
                 <button
                   key={pill.label}
+                  aria-pressed={active}
                   type="button"
                   onClick={() => {
                     setRiskLevel(pill.value);
@@ -562,8 +557,8 @@ export default function HistoryPage() {
                   }}
                   className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 ${
                     active
-                      ? "border-orange-600 bg-orange-600 text-white shadow-sm"
-                      : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-800"
+                      ? "border-primary/60 bg-primary/10 text-orange-200"
+                      : "border-white/10 bg-slate-800/70 text-slate-200 hover:border-orange-400 hover:bg-orange-400/10 hover:text-orange-200"
                   }`}
                 >
                   {pill.label}
@@ -576,7 +571,7 @@ export default function HistoryPage() {
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className="mt-4 flex items-start gap-2 rounded-lg border border-red-400/25 bg-red-400/10 p-4 text-sm text-danger"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {error}
@@ -588,29 +583,29 @@ export default function HistoryPage() {
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-36 animate-pulse rounded-xl border border-[#E2E8F0] bg-white p-5"
+                className="h-36 animate-pulse glass-card rounded-2xl p-5"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-4 w-48 rounded bg-slate-200" />
-                  <div className="h-7 w-24 rounded-full bg-slate-200" />
+                  <div className="h-4 w-48 rounded bg-slate-700" />
+                  <div className="h-7 w-24 rounded-full bg-slate-700" />
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <div className="h-5 w-24 rounded bg-slate-100" />
-                  <div className="h-5 w-24 rounded bg-slate-100" />
-                  <div className="h-5 w-28 rounded bg-slate-100" />
+                  <div className="h-5 w-24 rounded bg-slate-800/70" />
+                  <div className="h-5 w-24 rounded bg-slate-800/70" />
+                  <div className="h-5 w-28 rounded bg-slate-800/70" />
                 </div>
-                <div className="mt-3 h-3 w-3/4 rounded bg-slate-100" />
+                <div className="mt-3 h-3 w-3/4 rounded bg-slate-800/70" />
               </div>
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-8 text-center">
+          <div className="mt-4 glass-card rounded-2xl p-8 text-center">
             <History
-              className="mx-auto mb-2 h-8 w-8 text-zinc-300"
+              className="mx-auto mb-2 h-8 w-8 text-slate-300"
               aria-hidden="true"
             />
-            <p className="font-semibold text-zinc-900">No inspections found</p>
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="font-semibold text-ink-primary">No inspections found</p>
+            <p className="mt-1 text-sm text-slate-300">
               Try clearing your filter pills, or run a new pre-flight audit.
             </p>
           </div>
@@ -645,38 +640,38 @@ export default function HistoryPage() {
                         <button
                           type="button"
                           onClick={() => setSelected(a)}
-                          className="truncate text-left text-base font-bold text-zinc-900 hover:text-orange-700"
+                          className="truncate text-left text-base font-bold text-ink-primary hover:text-orange-300"
                         >
                           {a.fileName}
                         </button>
-                        <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700">
+                        <span className="rounded-md border border-white/10 bg-slate-800/70 px-2 py-0.5 text-xs font-semibold text-slate-200">
                           {a.filamentType}
                         </span>
                         {slicer && (
-                          <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-600">
+                          <span className="rounded-md border border-white/10 bg-slate-800/70 px-2 py-0.5 text-xs font-medium text-slate-300">
                             {slicer}
                           </span>
                         )}
                         {a.printerName && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-800">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-orange-400/25 bg-orange-400/10 px-2 py-0.5 text-xs font-medium text-orange-300">
                             <Printer className="h-3 w-3" aria-hidden="true" />
                             {a.printerName}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-ink-secondary">
                         {a.createdAt
                           ? new Date(a.createdAt).toLocaleString()
                           : "Saved audit"}
                         {a.feedback ? (
-                          <span className="ml-2 inline-flex items-center gap-1 font-medium text-zinc-700">
+                          <span className="ml-2 inline-flex items-center gap-1 font-medium text-slate-200">
                             ·{" "}
                             {a.feedback.wasAccurate ? (
-                              <span className="text-emerald-700">
+                              <span className="text-safe">
                                 Verified accurate
                               </span>
                             ) : (
-                              <span className="text-red-700">
+                              <span className="text-danger">
                                 Marked inaccurate
                               </span>
                             )}
@@ -704,28 +699,28 @@ export default function HistoryPage() {
 
                   {a.telemetry && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-700">
+                      <span className="inline-flex items-center gap-1.5 px-1 py-0.5 text-xs text-slate-300">
                         <Thermometer
                           className="h-3 w-3 text-red-500"
                           aria-hidden="true"
                         />
                         Hotend: <strong>{hotendLabel}</strong>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-700">
+                      <span className="inline-flex items-center gap-1.5 px-1 py-0.5 text-xs text-slate-300">
                         <Thermometer
                           className="h-3 w-3 text-orange-500"
                           aria-hidden="true"
                         />
                         Bed: <strong>{bedLabel}</strong>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-700">
+                      <span className="inline-flex items-center gap-1.5 px-1 py-0.5 text-xs text-slate-300">
                         <Zap
                           className="h-3 w-3 text-amber-500"
                           aria-hidden="true"
                         />
                         Speed: <strong>{speedLabel}</strong>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs text-zinc-700">
+                      <span className="inline-flex items-center gap-1.5 px-1 py-0.5 text-xs text-slate-300">
                         <Wind
                           className="h-3 w-3 text-sky-500"
                           aria-hidden="true"
@@ -736,13 +731,13 @@ export default function HistoryPage() {
                   )}
 
                   {a.diagnosisSummary ? (
-                    <p className="mt-3 line-clamp-2 text-sm text-zinc-600">
+                    <p className="mt-3 line-clamp-2 text-sm text-slate-300">
                       {a.diagnosisSummary}
                     </p>
                   ) : null}
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
-                    <span className="text-xs text-zinc-500">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+                    <span className="text-xs text-ink-secondary">
                       {a.failureModes.length} failure mode
                       {a.failureModes.length === 1 ? "" : "s"} ·{" "}
                       {a.slicerFixes.length} slicer fix
@@ -752,7 +747,7 @@ export default function HistoryPage() {
                       <button
                         type="button"
                         onClick={() => setSelected(a)}
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-orange-400 hover:bg-orange-50 hover:text-orange-800"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-orange-400 hover:bg-orange-400/10 hover:text-orange-200"
                       >
                         View details
                       </button>
@@ -760,7 +755,7 @@ export default function HistoryPage() {
                         type="button"
                         onClick={() => void handleDelete(a.id)}
                         disabled={deletingId === a.id}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-400/25 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-red-400/10 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {deletingId === a.id ? "Deleting…" : "Delete"}
@@ -778,18 +773,18 @@ export default function HistoryPage() {
             type="button"
             disabled={page <= 1 || loading}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold transition-colors hover:border-orange-400 hover:bg-orange-50 disabled:opacity-50"
+            className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold transition-colors hover:border-orange-400 hover:bg-orange-400/10 disabled:opacity-50"
           >
             Previous
           </button>
-          <span className="text-sm text-zinc-600">
+          <span className="text-sm text-slate-300">
             Page {page} of {totalPages}
           </span>
           <button
             type="button"
             disabled={page >= totalPages || loading}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold transition-colors hover:border-orange-400 hover:bg-orange-50 disabled:opacity-50"
+            className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold transition-colors hover:border-orange-400 hover:bg-orange-400/10 disabled:opacity-50"
           >
             Next
           </button>
@@ -802,11 +797,11 @@ export default function HistoryPage() {
           aria-label={`Details for ${selected.fileName}`}
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-t-xl bg-white p-5 shadow-xl sm:rounded-xl sm:p-6">
-            <div className="flex items-start justify-between gap-3 border-b border-zinc-200 pb-4">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-t-xl border border-white/15 bg-canvas-raised p-5 shadow-xl sm:rounded-xl sm:p-6">
+            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-bold text-zinc-900">
+                  <h2 className="text-lg font-bold text-ink-primary">
                     {selected.fileName}
                   </h2>
                   <span
@@ -818,7 +813,7 @@ export default function HistoryPage() {
                     {getRiskStyles(selected.riskLevel).label}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-ink-secondary">
                   Filament: <strong>{selected.filamentType}</strong>
                   {selected.printerName
                     ? ` · Printer: ${selected.printerName}`
@@ -832,24 +827,24 @@ export default function HistoryPage() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close details"
-                className="rounded-lg border border-zinc-200 p-2 text-zinc-600 hover:bg-zinc-100"
+                className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-slate-700"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <section className="mt-4">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-ink-secondary">
                 Diagnosis Summary
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-700">
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
                 {selected.diagnosisSummary || "No summary."}
               </p>
             </section>
 
             {selected.telemetry && (
               <section className="mt-5">
-                <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+                <h3 className="text-sm font-bold uppercase tracking-wide text-ink-secondary">
                   Telemetry Summary
                 </h3>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -907,10 +902,10 @@ export default function HistoryPage() {
                   ].map(([k, v]) => (
                     <div
                       key={k}
-                      className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs"
+                      className="rounded-lg border border-white/10 bg-slate-800/70 px-3 py-2 text-xs"
                     >
-                      <span className="block font-medium text-zinc-500">{k}</span>
-                      <span className="mt-0.5 block font-semibold text-zinc-900">
+                      <span className="block font-medium text-ink-secondary">{k}</span>
+                      <span className="mt-0.5 block font-semibold text-ink-primary">
                         {v}
                       </span>
                     </div>
@@ -920,20 +915,20 @@ export default function HistoryPage() {
             )}
 
             <section className="mt-5">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-ink-secondary">
                 Failure Modes
               </h3>
               {selected.failureModes.length === 0 ? (
-                <p className="mt-1.5 text-sm text-zinc-600">None recorded.</p>
+                <p className="mt-1.5 text-sm text-slate-300">None recorded.</p>
               ) : (
                 <ul className="mt-2 space-y-2 text-sm">
                   {selected.failureModes.map((m, i) => (
                     <li
                       key={`${m.mode}-${i}`}
-                      className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-3"
+                      className="rounded-lg border border-white/10 bg-slate-800/70 p-3"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-zinc-900">
+                        <span className="font-semibold text-ink-primary">
                           {m.mode}
                         </span>
                         <span
@@ -944,13 +939,13 @@ export default function HistoryPage() {
                           {m.severity}
                         </span>
                         {m.zZone ? (
-                          <span className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-xs text-zinc-600">
+                          <span className="rounded-full border border-white/10 bg-slate-900 px-2 py-0.5 text-xs text-slate-300">
                             Z-zone: {m.zZone}
                           </span>
                         ) : null}
                       </div>
                       {m.description ? (
-                        <p className="mt-1 text-xs text-zinc-600">
+                        <p className="mt-1 text-xs text-slate-300">
                           {m.description}
                         </p>
                       ) : null}
@@ -961,16 +956,16 @@ export default function HistoryPage() {
             </section>
 
             <section className="mt-5">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-ink-secondary">
                 Current vs. Recommended Slicer Fixes
               </h3>
               {selected.slicerFixes.length === 0 ? (
-                <p className="mt-1.5 text-sm text-zinc-600">None recorded.</p>
+                <p className="mt-1.5 text-sm text-slate-300">None recorded.</p>
               ) : (
-                <div className="mt-2 overflow-x-auto rounded-lg border border-zinc-200">
+                <div className="mt-2 overflow-x-auto rounded-lg border border-white/10">
                   <table className="w-full min-w-96 text-left text-xs sm:text-sm">
-                    <thead className="bg-zinc-50 text-zinc-600">
-                      <tr className="border-b border-zinc-200">
+                    <thead className="bg-slate-800/70 text-slate-300">
+                      <tr className="border-b border-white/10">
                         <th className="px-3 py-2 font-semibold">Setting</th>
                         <th className="px-3 py-2 font-semibold">Current</th>
                         <th className="px-3 py-2 font-semibold">Recommended</th>
@@ -981,18 +976,18 @@ export default function HistoryPage() {
                       {selected.slicerFixes.map((f, i) => (
                         <tr
                           key={`${f.setting}-${i}`}
-                          className="border-b border-zinc-100 align-top last:border-b-0"
+                          className="border-b border-white/10 align-top last:border-b-0"
                         >
-                          <td className="px-3 py-2 font-semibold text-zinc-900">
+                          <td className="px-3 py-2 font-semibold text-ink-primary">
                             {f.setting}
                           </td>
-                          <td className="px-3 py-2 text-zinc-600">
+                          <td className="px-3 py-2 text-slate-300">
                             {f.current}
                           </td>
-                          <td className="px-3 py-2 font-semibold text-emerald-700">
+                          <td className="px-3 py-2 font-semibold text-safe">
                             {f.recommended}
                           </td>
-                          <td className="px-3 py-2 text-zinc-600">
+                          <td className="px-3 py-2 text-slate-300">
                             {f.reason ?? "—"}
                           </td>
                         </tr>
@@ -1003,8 +998,8 @@ export default function HistoryPage() {
               )}
             </section>
 
-            <section className="mt-5 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-500">
+            <section className="mt-5 rounded-lg border border-white/10 bg-slate-800/70 p-3.5">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-ink-secondary">
                 Feedback Status
               </h3>
               {selected.feedback ? (
@@ -1012,30 +1007,30 @@ export default function HistoryPage() {
                   <CheckCircle2
                     className={`h-4 w-4 ${
                       selected.feedback.wasAccurate
-                        ? "text-emerald-600"
-                        : "text-red-600"
+                        ? "text-safe"
+                        : "text-danger"
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="font-semibold text-zinc-900">
+                  <span className="font-semibold text-ink-primary">
                     {selected.feedback.wasAccurate
                       ? "Marked as accurate"
                       : "Marked as inaccurate"}
                   </span>
                   {selected.feedback.actualOutcome ? (
-                    <span className="text-zinc-600">
+                    <span className="text-slate-300">
                       — {selected.feedback.actualOutcome}
                     </span>
                   ) : null}
                 </div>
               ) : (
-                <p className="mt-1 text-xs text-zinc-600">
+                <p className="mt-1 text-xs text-slate-300">
                   No user feedback submitted for this inspection yet.
                 </p>
               )}
             </section>
 
-            <div className="mt-5 flex items-center justify-between gap-3 border-t border-zinc-200 pt-4">
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
               <button
                 type="button"
                 onClick={() => void handleDelete(selected.id)}
@@ -1050,7 +1045,7 @@ export default function HistoryPage() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-100"
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-700"
               >
                 Close
               </button>

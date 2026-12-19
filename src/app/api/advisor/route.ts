@@ -3,7 +3,7 @@ import {
   runProjectDesignAdvisor,
   type PrinterProfileContext,
 } from "@/lib/ai";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import {
   DAILY_QUOTA_LIMIT,
@@ -14,10 +14,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const body = await request.json().catch(() => null);
   const parsed = ProjectAdvisorInputSchema.safeParse(body);

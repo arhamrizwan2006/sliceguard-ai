@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -7,7 +8,6 @@ import {
   CheckCircle2,
   Flame,
   Gauge,
-  Sliders,
   User as UserIcon,
 } from "lucide-react";
 import { InnerPageShell, PageHeroHeader } from "@/components/InnerPageShell";
@@ -99,52 +99,50 @@ export default function SettingsPage() {
   return (
     <InnerPageShell maxWidthClass="max-w-3xl">
       <PageHeroHeader
-        badge="Workspace defaults"
-        badgeIcon={<Sliders className="h-3.5 w-3.5" aria-hidden="true" />}
         title="Settings"
-        description="Your account profile and your default pre-flight filament and feedrate preferences."
+        description="Choose the default material and speed units for inspections."
       />
 
       <section
-        className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5"
+        className="glass-card mt-5 rounded-2xl p-5 tabular-nums"
         aria-label="Account"
       >
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-400/10 text-orange-300">
             <UserIcon className="h-4 w-4" aria-hidden="true" />
           </span>
-          <h2 className="font-semibold text-slate-900">Account</h2>
+          <h2 className="font-semibold text-ink-primary">Account</h2>
         </div>
         {isPending ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-3" aria-label="Loading account session">
+          <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1.6fr_1fr]" aria-label="Loading account session">
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-16 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]"
+                className="h-16 animate-pulse rounded-xl border border-white/10 bg-canvas-raised"
               />
             ))}
           </div>
         ) : user ? (
           <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-sm">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Name</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{user.name || "—"}</dd>
+            <div className="min-w-0 break-words text-sm">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Name</dt>
+              <dd className="mt-0.5 font-semibold text-ink-primary">{user.name || "—"}</dd>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-sm">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt>
-              <dd className="mt-0.5 truncate font-semibold text-slate-900" title={user.email}>{user.email}</dd>
+            <div className="min-w-0 break-words text-sm">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Email</dt>
+              <dd className="mt-0.5 truncate font-semibold text-ink-primary" title={user.email}>{user.email}</dd>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-sm">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Email verified</dt>
-              <dd className="mt-0.5 font-semibold text-emerald-700">{user.emailVerified ? "Verified" : "Pending"}</dd>
+            <div className="min-w-0 break-words text-sm">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Email verified</dt>
+              <dd className={user.emailVerified ? "mt-0.5 font-semibold text-safe" : "mt-0.5 font-semibold text-warn"}>{user.emailVerified ? "Verified" : "Pending"}</dd>
             </div>
           </dl>
         ) : (
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-sm text-slate-300">
             You are not signed in.{" "}
-            <a href="/auth" className="font-semibold text-orange-700 underline">
+            <Link href="/auth" className="font-semibold text-orange-300 underline">
               Sign in
-            </a>{" "}
+            </Link>{" "}
             to see your account.
           </p>
         )}
@@ -152,32 +150,32 @@ export default function SettingsPage() {
 
       <form
         onSubmit={handleSave}
-        className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5"
+        className="glass-card mt-5 rounded-2xl p-5 tabular-nums"
       >
-        <h2 className="font-semibold text-slate-900">Default preferences</h2>
+        <h2 className="font-semibold text-ink-primary">Default preferences</h2>
         {loadingPrefs ? (
           <div className="mt-4 space-y-5" aria-label="Loading preferences">
             <div className="grid gap-2.5 sm:grid-cols-3">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-24 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]"
+                  className="h-24 animate-pulse rounded-xl border border-white/10 bg-canvas-raised"
                 />
               ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="h-20 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]" />
-              <div className="h-20 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FAFAFA]" />
+              <div className="h-20 animate-pulse rounded-xl border border-white/10 bg-canvas-raised" />
+              <div className="h-20 animate-pulse rounded-xl border border-white/10 bg-canvas-raised" />
             </div>
           </div>
         ) : (
           <div className="mt-4 space-y-6">
             <div>
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <Flame className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
+                <Flame className="h-4 w-4 text-orange-300" aria-hidden="true" />
                 Default filament
               </span>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-secondary">
                 Select the material pre-loaded when starting a new inspection.
               </p>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Default filament">
@@ -193,20 +191,20 @@ export default function SettingsPage() {
                       onClick={() => setDefaultFilament(f)}
                       className={`rounded-xl border p-3 text-left transition-all duration-150 ${
                         active
-                          ? "border-[#EA580C] bg-orange-50/80 ring-2 ring-orange-500/20 shadow-sm"
-                          : "border-slate-200 bg-white hover:-translate-y-0.5 hover:border-orange-300 hover:bg-orange-50/40"
+                          ? "border-primary bg-orange-400/10 ring-2 ring-orange-500/20 shadow-sm"
+                          : "border-white/10 bg-slate-900 hover:border-orange-400/25 hover:bg-orange-400/10"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-slate-900">{f}</span>
-                        {active && <CheckCircle2 className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />}
+                        <span className="text-sm font-bold text-ink-primary">{f}</span>
+                        {active && <CheckCircle2 className="h-4 w-4 text-orange-300" aria-hidden="true" />}
                       </div>
-                      <p className="mt-0.5 text-[11px] font-medium text-slate-500">{meta.subtitle}</p>
+                      <p className="mt-0.5 text-[11px] font-medium text-ink-secondary">{meta.subtitle}</p>
                       <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-                        <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-semibold text-slate-700">
+                        <span className="font-mono tabular-nums text-slate-300">
                           Nozzle {meta.nozzle}
                         </span>
-                        <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-semibold text-slate-700">
+                        <span className="font-mono tabular-nums text-slate-300">
                           Bed {meta.bed}
                         </span>
                       </div>
@@ -217,11 +215,11 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <Gauge className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
+                <Gauge className="h-4 w-4 text-orange-300" aria-hidden="true" />
                 Speed unit
               </span>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-secondary">
                 G-code F-parameters store mm/min natively; choose your preferred display emphasis.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Speed unit">
@@ -236,15 +234,15 @@ export default function SettingsPage() {
                       onClick={() => setSpeedUnit(unit)}
                       className={`rounded-xl border p-3.5 text-left transition-all duration-150 ${
                         active
-                          ? "border-[#EA580C] bg-orange-50/80 ring-2 ring-orange-500/20 shadow-sm"
-                          : "border-slate-200 bg-white hover:-translate-y-0.5 hover:border-orange-300 hover:bg-orange-50/40"
+                          ? "border-primary bg-orange-400/10 ring-2 ring-orange-500/20 shadow-sm"
+                          : "border-white/10 bg-slate-900 hover:border-orange-400/25 hover:bg-orange-400/10"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-slate-900">{unit}</span>
-                        {active && <CheckCircle2 className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />}
+                        <span className="text-sm font-bold text-ink-primary">{unit}</span>
+                        {active && <CheckCircle2 className="h-4 w-4 text-orange-300" aria-hidden="true" />}
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-slate-300">
                         {unit === "mm/s"
                           ? "Slicer-friendly per-second feedrate (e.g. Cura, OrcaSlicer, PrusaSlicer)"
                           : "Native firmware G-code F-value in millimeters per minute"}
@@ -254,8 +252,8 @@ export default function SettingsPage() {
                 })}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-700">
-                <ArrowRightLeft className="h-3.5 w-3.5 text-[#EA580C]" aria-hidden="true" />
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-slate-800/70 px-3.5 py-2.5 text-xs text-slate-200">
+                <ArrowRightLeft className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
                 <span className="font-semibold">Live conversion preview:</span>
                 <span>
                   {speedUnit === "mm/s"
@@ -268,13 +266,13 @@ export default function SettingsPage() {
         )}
 
         {error && (
-          <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 p-3 text-sm text-red-800">
+          <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/25 bg-red-400/10 p-3 text-sm text-danger">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {error}
           </div>
         )}
         {savedMsg && (
-          <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-emerald-700">
+          <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-safe">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             {savedMsg}
           </p>
@@ -283,7 +281,7 @@ export default function SettingsPage() {
         <button
           type="submit"
           disabled={saving}
-          className="mt-5 rounded-lg bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#DC2626] disabled:opacity-50"
+          className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-canvas-base shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save preferences"}
         </button>

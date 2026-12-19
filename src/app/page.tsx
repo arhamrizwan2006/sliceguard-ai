@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
-  Activity,
-  AlertOctagon,
   ArrowRight,
-  BarChart3,
   Box,
   Camera,
   CheckCircle2,
@@ -18,14 +15,13 @@ import {
   Layers,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Thermometer,
   Wind,
   X,
   Zap,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
-import { authClient } from "@/lib/auth-client";
+import { useAccount } from "@/components/AccountShell";
 
 const LandingScrollScene = dynamic(
   () => import("@/components/LandingScrollScene"),
@@ -183,69 +179,77 @@ const FILAMENT_SPECS: Record<FilamentKey, FilamentSpec> = {
 
 const FILAMENT_ORDER: FilamentKey[] = ["PLA", "PETG", "ABS", "ASA", "TPU"];
 
-interface HeroScenario {
-  id: "safe" | "critical";
-  tabLabel: string;
-  fileName: string;
-  printerLabel: string;
-  filament: FilamentKey;
-  riskScore: number;
-  riskLevel: "low" | "critical";
-  hotendC: number;
-  hotendMaxC: number;
-  bedC: number;
-  bedMaxC: number;
-  fanPct: number;
-  speedMmMin: number;
-  hasG29: boolean;
-  guardrailTriggered: boolean;
-  guardrailText: string;
-  fixTitle: string;
-  fixChange: string;
-}
-
-const HERO_SCENARIOS: Record<"safe" | "critical", HeroScenario> = {
+const HERO_SCENARIOS = {
   safe: {
-    id: "safe",
-    tabLabel: "Safe PLA • Risk 8 / Low",
-    fileName: "3dbenchy_pla_0.2mm.gcode",
-    printerLabel: "Ender-3 V2 • 260 °C Hotend / 100 °C Bed Max",
-    filament: "PLA",
-    riskScore: 8,
-    riskLevel: "low",
-    hotendC: 210,
-    hotendMaxC: 260,
-    bedC: 60,
-    bedMaxC: 100,
-    fanPct: 100,
-    speedMmMin: 3600,
-    hasG29: true,
-    guardrailTriggered: false,
-    guardrailText: "Guardrail Clear • Within Hardware Thermal Limits",
-    fixTitle: "Optimal Pre-Flight Envelope",
-    fixChange: "All temps, 100% fan, and G29 probing match PLA baseline.",
+    label: "Safe PLA", risk: 8, hotend: 210, bed: 60,
+    fan: 100, probing: true, speed: 60,
   },
   critical: {
-    id: "critical",
-    tabLabel: "280°C ABS • Risk 94",
-    fileName: "voron_bracket_abs_draft.gcode",
-    printerLabel: "Ender-3 V2 • 260 °C Hotend / 100 °C Bed Max",
-    filament: "ABS",
-    riskScore: 94,
-    riskLevel: "critical",
-    hotendC: 280,
-    hotendMaxC: 260,
-    bedC: 105,
-    bedMaxC: 100,
-    fanPct: 100,
-    speedMmMin: 4800,
-    hasG29: false,
-    guardrailTriggered: true,
-    guardrailText: "Guardrail Fired • 280 °C > 260 °C Max (Critical Override)",
-    fixTitle: "PTFE Thermal Breach + 100% Fan on ABS",
-    fixChange: "Hotend 280 °C → <=255 °C · Bed 105 °C → 100 °C · Fan 100% → 10%",
+    label: "High-Risk ABS", risk: 94, hotend: 280, bed: 105,
+    fan: 100, probing: false, speed: 80,
   },
-};
+} as const;
+
+function AuditPreview() {
+  const [mode, setMode] = useState<keyof typeof HERO_SCENARIOS>("safe");
+  const sample = HERO_SCENARIOS[mode];
+  const critical = mode === "critical";
+  const status = critical ? "text-danger" : "text-safe";
+  return (
+    <aside aria-label="Live pre-flight audit preview"
+      className="glass-card min-w-0 rounded-2xl p-4 tabular-nums sm:p-6 lg:col-span-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold text-ink-primary">Live audit preview</h2>
+          <p className="mt-1 text-xs text-ink-secondary">Ender-3 V2</p>
+        </div>
+        <div role="group" aria-label="Audit preview scenarios"
+          className="inline-flex max-w-full flex-wrap rounded-xl border border-white/10 bg-black/30 p-1">
+          {(["safe", "critical"] as const).map(key => (
+            <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}
+              className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:text-white aria-pressed:bg-slate-700 aria-pressed:text-white">
+              {HERO_SCENARIOS[key].label}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div aria-live="polite" aria-atomic="true" className="mt-6 space-y-5">
+        {[{ label: "Hotend", value: sample.hotend, limit: 260 },
+          { label: "Bed", value: sample.bed, limit: 100 }].map(({ label, value, limit }) => (
+          <div key={label} className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-sm">
+            <span className="w-fit rounded-md bg-white/5 px-2 py-1 text-xs font-medium">{label}</span>
+            <span className="whitespace-nowrap text-right font-mono text-xs tabular-nums sm:text-sm">
+              <strong className={value > limit ? "text-danger" : "text-ink-primary"}>{value} °C</strong>
+              <span className="text-ink-secondary"> / {limit} °C</span>
+            </span>
+            <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
+              <div className={value > limit ? "h-full bg-danger" : "h-full bg-technical"}
+                style={{ width: Math.min(100, value / limit * 100) + "%" }} />
+            </div>
+          </div>
+        ))}
+        <div className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-4">
+          <span className="w-fit rounded-md bg-white/5 px-2 py-1 text-xs font-medium">Risk</span>
+          <span className="text-right font-mono text-sm tabular-nums">
+            <strong className={status}>{sample.risk}</strong><span className="text-ink-secondary"> / 100</span>
+          </span>
+        </div>
+        <p className={status + " flex items-center gap-2 text-sm font-semibold"}>
+          {critical ? <ShieldAlert size={17} /> : <CheckCircle2 size={17} />}
+          {critical ? "Critical — both temperatures exceed printer limits" : "Within printer thermal limits"}
+        </p>
+      </div>
+      <details className="mt-5 border-t border-white/10 pt-4 text-sm">
+        <summary className="cursor-pointer text-slate-300 hover:text-white">Full telemetry</summary>
+        <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-xs">
+          <div><dt className="text-ink-secondary">Fan</dt><dd>{sample.fan}%</dd></div>
+          <div><dt className="text-ink-secondary">G29</dt><dd>{sample.probing ? "Yes" : "No"}</dd></div>
+          <div><dt className="text-ink-secondary">Speed</dt><dd>{sample.speed} mm/s · {sample.speed * 60} mm/min</dd></div>
+        </dl>
+      </details>
+    </aside>
+  );
+}
 
 const STEPS = [
   {
@@ -265,18 +269,15 @@ const STEPS = [
   },
 ] as const;
 
-const CARD_SURFACE =
-  "rounded-2xl border border-white/10 bg-slate-950/50 backdrop-blur-md transition-colors duration-150 hover:border-cyan-400/40";
+const CARD_SURFACE = "glass-card rounded-2xl";
 
 export default function HomePage() {
-  const { data: session, isPending: sessionPending } = authClient.useSession();
-  const [scenarioKey, setScenarioKey] = useState<"safe" | "critical">("safe");
+  const admin = useAccount()?.role === "admin";
+  const [stage, setStage] = useState(0);
   const [activeFilament, setActiveFilament] = useState<FilamentKey | null>(
     null
   );
 
-  const user = session?.user ?? null;
-  const scenario = HERO_SCENARIOS[scenarioKey];
   const selectedSpec = activeFilament ? FILAMENT_SPECS[activeFilament] : null;
 
   useEffect(() => {
@@ -290,379 +291,64 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeFilament]);
 
-  const hotendFillPct = Math.min(
-    100,
-    Math.round((scenario.hotendC / scenario.hotendMaxC) * 100)
-  );
-  const bedFillPct = Math.min(
-    100,
-    Math.round((scenario.bedC / scenario.bedMaxC) * 100)
-  );
-
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-transparent text-slate-100">
-      <LandingScrollScene />
+    <div className="relative min-h-screen overflow-x-clip text-slate-100">
+      <LandingScrollScene onStage={setStage} />
+      <Navbar stage={stage} />
 
-      <div className="relative z-10 pointer-events-auto">
-        <Navbar />
-      </div>
-
-      <main className="relative z-10 pointer-events-auto mx-auto max-w-7xl px-4 sm:px-6">
-        {/* Hero Section */}
-        <section className="py-10 sm:py-16">
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Left Column */}
-            <div className="min-w-0 lg:col-span-6 xl:col-span-6">
-              <p className="animate-fade-slide-up inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-slate-950/50 px-3.5 py-1 text-xs font-semibold text-orange-300 backdrop-blur-md shadow-sm">
-                <ShieldCheck className="h-4 w-4 text-orange-400" aria-hidden="true" />
-                Pre-flight FDM G-code failure inspection
+      <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        <section className="grid items-center gap-10 py-14 sm:py-20 lg:min-h-[76svh] lg:grid-cols-12 lg:gap-12">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
+              <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              FDM pre-flight inspection
+            </p>
+            <h1 className="mt-5 text-balance font-headline text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-[3.5rem]">
+              Catch the failed print <span className="text-primary">before</span> you print it.
+            </h1>
+            <div className="relative mt-5 flex max-w-lg items-start gap-2">
+              <p className="text-base leading-relaxed text-slate-200 sm:text-lg">
+                Check your G-code against printer limits and spot risky slicer settings before you start.
               </p>
-
-              <h1
-                aria-label="Catch the failed print before you print it."
-                className="animate-fade-slide-up anim-delay-100 mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-5xl"
-              >
-                Catch the failed print{" "}
-                <span className="bg-gradient-to-r from-[#FB923C] to-[#F87171] bg-clip-text text-transparent">
-                  {" "}before{" "}
-                </span>
-                you print it.
-              </h1>
-
-              <div
-                className={`animate-fade-slide-up anim-delay-200 mt-5 ${CARD_SURFACE} p-5`}
-              >
-                <p className="text-base leading-relaxed text-slate-200 sm:text-lg">
-                  SliceGuard AI inspects your sliced <code className="text-cyan-300">.gcode</code> in
-                  seconds—pairing browser-extracted telemetry, saved printer
-                  thermal ceilings, and dual-engine AI diagnostics (Gemini 3.5 Flash-Lite + NVIDIA Nemotron 3 Super) so bad slicer
-                  carry-overs never waste filament or melt a PTFE hotend.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {[
-                    "Zero Raw G-Code Upload",
-                    "5 Filament Envelopes",
-                    "Deterministic Thermal Guardrail",
-                  ].map((chip) => (
-                    <span
-                      key={chip}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-900/60 px-3 py-1 text-xs font-semibold text-slate-200"
-                    >
-                      <Sparkles
-                        className="h-3 w-3 text-[#FB923C]"
-                        aria-hidden="true"
-                      />
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-3 text-xs text-slate-300">
-                  Note: Raw <code className="font-mono text-slate-200">.gcode</code> toolpaths stay in your browser; only extracted numeric telemetry and any optional attached photo are sent to the AI.
-                </p>
-              </div>
-
-              {/* Session-Aware CTA Row: Open Transparent Flow Above Live 3D Backdrop */}
-              <div className="animate-fade-slide-up anim-delay-300 mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link
-                  href="/inspect"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-950/40 transition-colors hover:bg-[#DC2626]"
-                >
-                  Inspect a G-Code File
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-
-                <Link
-                  href="/inspect?sample=benchy"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
-                >
-                  Try 3DBenchy Sample
-                </Link>
-
-                <Link
-                  href="/inspect?copilot=open"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
-                >
-                  <Compass className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
-                  AI Copilot
-                </Link>
-
-                {!sessionPending && user ? (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
-                    >
-                      <BarChart3 className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
-                      Open Dashboard
-                    </Link>
-                    <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-sm">
-                      <CheckCircle2
-                        className="h-3.5 w-3.5 text-emerald-400"
-                        aria-hidden="true"
-                      />
-                      Signed in as {user.name || user.email}
-                    </span>
-                  </>
-                ) : (
-                  <Link
-                    href="/auth"
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-slate-100 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-cyan-300 hover:decoration-cyan-400"
-                  >
-                    Sign in / Create account
-                  </Link>
-                )}
-              </div>
-              <p className="animate-fade-slide-up anim-delay-400 mt-3 text-xs text-slate-300 sm:text-sm">
-                Works with Cura, PrusaSlicer, OrcaSlicer, Bambu Studio, and
-                Simplify3D G-code.
-              </p>
+              <button type="button" aria-label="G-code privacy" aria-describedby="privacy-tip"
+                className="peer btn-ghost mt-0.5 rounded-full p-1.5">
+                <Info size={17} />
+              </button>
+              <span id="privacy-tip" role="tooltip"
+                className="invisible absolute bottom-full right-0 z-10 mb-1 w-72 max-w-full rounded-xl border border-white/15 bg-canvas-raised p-3 text-sm text-slate-200 shadow-xl peer-hover:visible peer-focus:visible">
+                Raw G-code stays in your browser. AI audits use extracted telemetry and any photo you attach.
+              </span>
             </div>
-
-            {/* Right Column: Interactive Live Pre-Flight Audit Preview */}
-            <div className="min-w-0 lg:col-span-6 xl:col-span-6">
-              <aside
-                aria-label="Live pre-flight audit preview"
-                className="rounded-2xl border border-white/10 bg-slate-950/50 p-5 backdrop-blur-md transition-colors hover:border-cyan-400/40"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-white">
-                      <Activity className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Live Pre-Flight Audit Preview
-                      </p>
-                      <p className="text-xs font-medium text-slate-200">
-                        {scenario.printerLabel}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Scenario Toggle */}
-                <div
-                  role="tablist"
-                  aria-label="Audit preview scenarios"
-                  className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-1.5 sm:grid-cols-2"
-                >
-                  {(["safe", "critical"] as const).map((key) => {
-                    const item = HERO_SCENARIOS[key];
-                    const active = scenarioKey === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setScenarioKey(key)}
-                        className={`rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition-all ${
-                          active
-                            ? key === "critical"
-                              ? "bg-red-600 text-white shadow-sm"
-                              : "bg-slate-800 text-cyan-300 shadow-sm"
-                            : "text-slate-400 hover:text-white"
-                        }`}
-                      >
-                        {item.tabLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* File & Risk Score */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-mono text-xs font-semibold text-slate-100">
-                      {scenario.fileName}
-                    </p>
-                    <p className="text-xs text-slate-400">
-                      Filament: <strong className="text-slate-200">{scenario.filament}</strong>
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
-                      scenario.riskLevel === "critical"
-                        ? "border-red-500/40 bg-red-500/15 text-red-300"
-                        : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                    }`}
-                  >
-                    {scenario.riskLevel === "critical" ? (
-                      <AlertOctagon className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    Risk {scenario.riskScore} / 100 ·{" "}
-                    {scenario.riskLevel === "critical" ? "Critical" : "Low"}
-                  </span>
-                </div>
-
-                {/* Animated Temperature Bars */}
-                <div className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-slate-900/75 p-3.5">
-                  <div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-300">
-                        Hotend Commanded vs. Printer Limit
-                      </span>
-                      <span
-                        className={`font-mono font-bold ${
-                          scenario.hotendC > scenario.hotendMaxC
-                            ? "text-red-400"
-                            : "text-emerald-400"
-                        }`}
-                      >
-                        {scenario.hotendC} °C / {scenario.hotendMaxC} °C max
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          scenario.hotendC > scenario.hotendMaxC
-                            ? "bg-gradient-to-r from-[#EA580C] to-[#DC2626]"
-                            : "bg-emerald-500"
-                        }`}
-                        style={{ width: `${hotendFillPct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-300">
-                        Bed Commanded vs. Printer Limit
-                      </span>
-                      <span
-                        className={`font-mono font-bold ${
-                          scenario.bedC > scenario.bedMaxC
-                            ? "text-red-400"
-                            : "text-emerald-400"
-                        }`}
-                      >
-                        {scenario.bedC} °C / {scenario.bedMaxC} °C max
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          scenario.bedC > scenario.bedMaxC
-                            ? "bg-gradient-to-r from-[#EA580C] to-[#DC2626]"
-                            : "bg-emerald-500"
-                        }`}
-                        style={{ width: `${bedFillPct}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Telemetry Pills */}
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {[
-                    ["Hotend", `${scenario.hotendC} °C`],
-                    ["Bed", `${scenario.bedC} °C`],
-                    ["Fan", `${scenario.fanPct}%`],
-                    ["G29", scenario.hasG29 ? "Yes" : "Missing"],
-                    [
-                      "Speed",
-                      `${scenario.speedMmMin} mm/min (${Math.round(
-                        scenario.speedMmMin / 60
-                      )} mm/s)`,
-                    ],
-                  ].map(([k, v]) => (
-                    <span
-                      key={k}
-                      className="rounded-full border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-slate-200"
-                    >
-                      <span className="font-semibold text-slate-400">{k}:</span>{" "}
-                      {v}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Guardrail Status Badge */}
-                <div
-                  className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-                    scenario.guardrailTriggered
-                      ? "border-red-500/40 bg-red-950/60 text-red-200"
-                      : "border-emerald-500/40 bg-emerald-950/50 text-emerald-200"
-                  }`}
-                >
-                  {scenario.guardrailTriggered ? (
-                    <ShieldAlert
-                      className="h-4 w-4 shrink-0 animate-pulse text-red-400"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ShieldCheck
-                      className="h-4 w-4 shrink-0 text-emerald-400"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{scenario.guardrailText}</span>
-                </div>
-
-                <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-xs">
-                  <p className="font-semibold text-slate-100">
-                    {scenario.fixTitle}
-                  </p>
-                  <p className="mt-0.5 text-slate-400">{scenario.fixChange}</p>
-                </div>
-              </aside>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {admin ? (
+                <Link href="/admin" className="btn-primary">Open Admin Console <ArrowRight size={16} /></Link>
+              ) : (
+                <>
+                  <Link href="/inspect" className="btn-primary">Inspect a G-Code File <ArrowRight size={16} /></Link>
+                  <Link href="/inspect?sample=benchy" className="btn-secondary">Try 3DBenchy Sample</Link>
+                </>
+              )}
             </div>
           </div>
+          <AuditPreview />
         </section>
 
-        {/* Two Core Engineering Pillars */}
-        <section aria-label="Core workflows" className="py-6 sm:py-8">
-          <div className="grid gap-4 md:grid-cols-2">
-            <article className={`${CARD_SURFACE} flex flex-col justify-between p-6`}>
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/40 bg-orange-500/15 px-2.5 py-0.5 text-xs font-semibold text-orange-300">
-                  <Box className="h-3.5 w-3.5" aria-hidden="true" />
-                  Post-Slice Verification
-                </span>
-                <h2 className="mt-3 text-lg font-bold text-white">
-                  3D G-Code Pre-Flight Inspector
+        {!admin && (
+          <section aria-label="Core workflows" className="grid gap-4 py-6 md:grid-cols-2">
+            {[
+              { title: "3D Inspector", icon: Box, href: "/inspect", copy: "Explore toolpaths layer by layer and review safe fixes." },
+              { title: "AI Copilot", icon: Compass, href: "/inspect?copilot=open", copy: "Choose a filament and tune settings for your printer." },
+            ].map(({ title, icon: Icon, href, copy }) => (
+              <Link key={title} href={href} className="glass-card group rounded-2xl p-6">
+                <h2 className="flex items-center gap-3 text-lg font-semibold">
+                  <Icon className="text-technical" size={20} />{title}
+                  <ArrowRight className="ml-auto text-slate-400 group-hover:text-white" size={18} />
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                  Preview extruded vs. travel toolpaths in interactive 3D, inspect print weight &amp; volumetric flow physics, enforce deterministic thermal guardrails, and download a safe patched <span className="font-mono text-cyan-300">.gcode</span> file.
-                </p>
-              </div>
-              <div className="mt-4 pt-2">
-                <Link
-                  href="/inspect"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-400 hover:underline"
-                >
-                  Open 3D G-Code Inspector
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-
-            <article className={`${CARD_SURFACE} flex flex-col justify-between p-6`}>
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
-                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                  AI Chat &amp; DfAM Planner
-                </span>
-                <h2 className="mt-3 text-lg font-bold text-white">
-                  AI Copilot
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                  Use the built-in AI Chat and DfAM Planner to match polymers (PLA, PETG, ABS, ASA, TPU) and saved printer hardware to outdoor UV, heat, or load constraints using Gemini 3.5 Flash-Lite or NVIDIA Nemotron 3 Super.
-                </p>
-              </div>
-              <div className="mt-4 pt-2">
-                <Link
-                  href="/inspect?copilot=open"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 hover:underline"
-                >
-                  Open AI Copilot
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          </div>
-        </section>
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">{copy}</p>
+              </Link>
+            ))}
+          </section>
+        )}
 
         {/* How It Works */}
         <section aria-label="How it works" className="py-10 sm:py-12">
@@ -677,7 +363,7 @@ export default function HomePage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {STEPS.map((s) => (
               <article key={s.n} className={`${CARD_SURFACE} p-5`}>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#EA580C] to-[#DC2626] text-sm font-bold text-white shadow-sm">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-white shadow-sm">
                   {s.n}
                 </span>
                 <h3 className="mt-3 font-semibold text-white">{s.title}</h3>
@@ -795,7 +481,7 @@ export default function HomePage() {
               })}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
+            {!admin && <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
               <p className="flex items-center gap-2 text-sm text-slate-300">
                 <FileUp
                   className="h-4 w-4 shrink-0 text-orange-400"
@@ -806,12 +492,12 @@ export default function HomePage() {
               </p>
               <Link
                 href="/inspect"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#DC2626] hover:shadow-md"
+                className="btn-primary"
               >
                 Start an inspection
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            </div>
+            </div>}
           </div>
         </section>
       </main>
@@ -836,7 +522,7 @@ export default function HomePage() {
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-gradient-to-br from-[#EA580C] to-[#DC2626] px-2.5 py-1 text-sm font-extrabold text-white">
+                  <span className="rounded-lg bg-slate-700 px-2.5 py-1 text-sm font-extrabold text-white">
                     {selectedSpec.code}
                   </span>
                   <span className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
@@ -952,12 +638,12 @@ export default function HomePage() {
               >
                 Close
               </button>
-              <Link
+              {!admin && <Link
                 href={`/inspect?filament=${selectedSpec.code}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#DC2626] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-95"
+                className="btn-primary"
               >
                 Inspect a {selectedSpec.code} G-code file →
-              </Link>
+              </Link>}
             </div>
           </div>
         </div>

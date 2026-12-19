@@ -28,7 +28,6 @@ import {
   type FilamentType,
   type ProjectAdvisorOutput,
 } from "@/lib/validators";
-import { authClient } from "@/lib/auth-client";
 
 type CopilotMode = "chat" | "dfam";
 
@@ -67,13 +66,13 @@ function fitStatusBadge(
 ) {
   switch (status) {
     case "fits":
-      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+      return "border-emerald-400/25 bg-emerald-400/10 text-safe";
     case "tight":
-      return "border-amber-200 bg-amber-50 text-amber-800";
+      return "border-amber-400/25 bg-amber-400/10 text-warn";
     case "exceeds":
-      return "border-red-200 bg-red-50 text-red-800";
+      return "border-red-400/25 bg-red-400/10 text-danger";
     default:
-      return "border-slate-200 bg-slate-50 text-slate-700";
+      return "border-white/10 bg-slate-800/70 text-slate-200";
   }
 }
 
@@ -136,7 +135,7 @@ function FormattedMarkdown({ content }: { content: string }) {
     return parts.map((part, idx) => {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
-          <strong key={idx} className="font-semibold text-slate-900">
+          <strong key={idx} className="font-semibold text-ink-primary">
             {part.slice(2, -2)}
           </strong>
         );
@@ -145,7 +144,7 @@ function FormattedMarkdown({ content }: { content: string }) {
         return (
           <code
             key={idx}
-            className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-800"
+            className="rounded bg-slate-800/70 px-1 py-0.5 font-mono text-[11px] text-slate-100"
           >
             {part.slice(1, -1)}
           </code>
@@ -180,10 +179,10 @@ function FormattedMarkdown({ content }: { content: string }) {
       blocks.push(
         <div
           key={`tbl-${i}`}
-          className="my-2 overflow-x-auto rounded-lg border border-[#E2E8F0] bg-[#FAFAFA]"
+          className="my-2 overflow-x-auto rounded-lg border border-white/10 bg-canvas-raised"
         >
           <table className="w-full border-collapse text-left text-[11px]">
-            <thead className="border-b border-[#E2E8F0] bg-slate-100/80 text-slate-700">
+            <thead className="border-b border-white/10 bg-slate-800/70 text-slate-200">
               <tr>
                 {headers.map((h, hIdx) => (
                   <th key={hIdx} className="px-2.5 py-1.5 font-semibold">
@@ -192,11 +191,11 @@ function FormattedMarkdown({ content }: { content: string }) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] bg-white">
+            <tbody className="divide-y divide-white/10 bg-slate-900">
               {rows.map((row, rIdx) => (
                 <tr key={rIdx} className="align-top">
                   {headers.map((_, cIdx) => (
-                    <td key={cIdx} className="px-2.5 py-1.5 text-slate-700">
+                    <td key={cIdx} className="px-2.5 py-1.5 text-slate-200">
                       {renderInline(row[cIdx] ?? "")}
                     </td>
                   ))}
@@ -212,7 +211,7 @@ function FormattedMarkdown({ content }: { content: string }) {
 
     // Horizontal Rule
     if (/^([-*_])(?:\s*\1){2,}$/.test(trimmed)) {
-      blocks.push(<hr key={`hr-${i}`} className="my-2 border-[#E2E8F0]" />);
+      blocks.push(<hr key={`hr-${i}`} className="my-2 border-white/10" />);
       i += 1;
       continue;
     }
@@ -222,13 +221,13 @@ function FormattedMarkdown({ content }: { content: string }) {
     if (taskMatch) {
       const checked = taskMatch[1].toLowerCase() === "x";
       blocks.push(
-        <div key={`task-${i}`} className="flex items-start gap-2 pl-1 text-xs text-slate-700">
+        <div key={`task-${i}`} className="flex items-start gap-2 pl-1 text-xs text-slate-200">
           <span
             aria-hidden="true"
             className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] font-bold ${
               checked
-                ? "border-[#EA580C] bg-[#EA580C] text-white"
-                : "border-slate-300 bg-white"
+                ? "border-primary bg-primary text-canvas-base"
+                : "border-slate-700 bg-slate-900"
             }`}
           >
             {checked ? "✓" : ""}
@@ -243,7 +242,7 @@ function FormattedMarkdown({ content }: { content: string }) {
     // Headings
     if (/^#{1,3}\s+/.test(trimmed)) {
       blocks.push(
-        <p key={`h-${i}`} className="pt-1 text-xs font-bold text-slate-900">
+        <p key={`h-${i}`} className="pt-1 text-xs font-bold text-ink-primary">
           {renderInline(trimmed.replace(/^#{1,3}\s+/, ""))}
         </p>
       );
@@ -254,7 +253,7 @@ function FormattedMarkdown({ content }: { content: string }) {
     // Standard bullet / numbered lists
     if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
       blocks.push(
-        <p key={`li-${i}`} className="pl-2.5 text-xs text-slate-700">
+        <p key={`li-${i}`} className="pl-2.5 text-xs text-slate-200">
           {renderInline(trimmed)}
         </p>
       );
@@ -266,7 +265,7 @@ function FormattedMarkdown({ content }: { content: string }) {
     i += 1;
   }
 
-  return <div className="space-y-1.5 text-xs leading-relaxed text-slate-700">{blocks}</div>;
+  return <div className="space-y-1.5 text-xs leading-relaxed text-slate-200">{blocks}</div>;
 }
 
 function CopilotUrlSync({
@@ -280,6 +279,7 @@ function CopilotUrlSync({
   }) => void;
 }) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
 
   useEffect(() => {
     const copilotParam = searchParams.get("copilot");
@@ -298,34 +298,49 @@ function CopilotUrlSync({
         printerId,
         filament,
       });
+    } else {
+      onOpenFromUrl({ open: false });
     }
-  }, [searchParams, onOpenFromUrl]);
+  }, [pathname, searchParams, onOpenFromUrl]);
 
   return null;
 }
 
-const WORKBENCH_ROUTES = ["/inspect", "/printers", "/history", "/dashboard"];
-
-function isWorkbenchPath(pathname: string | null): boolean {
-  if (!pathname) return false;
-  return WORKBENCH_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`)
-  );
-}
-
-export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
+// AccountShell remounts this component on account changes. Chat, printer data
+// and planner inputs live only in React state, never in browser storage.
+export function AiCopilotLayoutShell({
+  accountId,
+  children,
+}: {
+  accountId?: string;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
-  const isAuthRoute =
-    pathname === "/auth" || pathname?.startsWith("/auth/") === true;
-  const isAdminRoute =
-    pathname === "/admin" || pathname?.startsWith("/admin/") === true;
-  const hideCopilotChrome = isAuthRoute || isAdminRoute;
-  const { data: session, isPending: sessionPending } = authClient.useSession();
-  const isSignedIn = Boolean(session?.user);
-
+  const isSignedIn = Boolean(accountId);
+  const preference = "sliceguard:copilot:open:" + (accountId ?? "guest");
   const [isOpen, setIsOpen] = useState(false);
-  const userToggledRef = useRef<boolean | null>(null);
-  const urlForcedOpenRef = useRef(false);
+  const [linked, setLinked] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const minimize = useRef<HTMLButtonElement>(null);
+
+  function toggleDrawer(open: boolean) {
+    setIsOpen(open);
+    try {
+      localStorage.setItem(preference, String(open));
+    } catch {
+      // The drawer still works when the browser blocks local storage.
+    }
+    if (!open && linked) {
+      setLinked(false);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("copilot");
+      url.searchParams.delete("copilotMode");
+      window.history.replaceState(null, "", url);
+    }
+    const focusTarget = open ? minimize : launcher;
+    requestAnimationFrame(() => focusTarget.current?.focus({ preventScroll: true }));
+  }
+
   const [mode, setMode] = useState<CopilotMode>("chat");
   const [useOpenRouter, setUseOpenRouter] = useState(false);
   const [printers, setPrinters] = useState<PrinterOption[]>([]);
@@ -376,37 +391,24 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [dfamResult]);
 
-  // Auto-open ONLY on workbench routes when viewport >= 1280px (never on '/')
   useEffect(() => {
-    if (hideCopilotChrome) {
-      setIsOpen(false);
-      return;
-    }
-    if (urlForcedOpenRef.current) {
-      urlForcedOpenRef.current = false;
-      return;
-    }
-    if (pathname === "/") {
-      setIsOpen(false);
-      return;
-    }
-    if (
-      isWorkbenchPath(pathname) &&
-      typeof window !== "undefined" &&
-      window.innerWidth >= 1280 &&
-      userToggledRef.current !== false
-    ) {
+    // A deep link takes precedence over a saved closed preference.
+    if (linked) {
       setIsOpen(true);
+      return;
     }
-  }, [pathname, hideCopilotChrome]);
+    try {
+      setIsOpen(pathname !== "/" && localStorage.getItem(preference) === "true");
+    } catch {
+      if (pathname === "/") setIsOpen(false);
+    }
+  }, [pathname, preference, linked]);
 
   useEffect(() => {
-    if (hideCopilotChrome || sessionPending || !isSignedIn) {
-      setPrinters([]);
-      setRemainingQuota(null);
-      return;
-    }
-    fetch("/api/printers")
+    if (!isOpen || !isSignedIn) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch("/api/printers", { signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && Array.isArray(d.printers)) {
@@ -415,7 +417,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       })
       .catch(() => undefined);
 
-    fetch("/api/stats")
+    fetch("/api/stats", { signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (
@@ -427,7 +429,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
         }
       })
       .catch(() => undefined);
-  }, [isAuthRoute, isSignedIn, pathname]);
+    return () => controller.abort();
+  }, [isOpen, isSignedIn, pathname]);
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -440,11 +443,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       printerId?: string | null;
       filament?: FilamentType | null;
     }) => {
-      if (opts.open) {
-        urlForcedOpenRef.current = true;
-        userToggledRef.current = true;
-        setIsOpen(true);
-      }
+      setLinked(opts.open);
       if (opts.mode) setMode(opts.mode);
       if (opts.printerId) setSelectedPrinterId(opts.printerId);
       if (opts.filament) setSelectedFilament(opts.filament);
@@ -668,16 +667,12 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       }`
     : "/inspect";
 
-  if (hideCopilotChrome) {
-    return <>{children}</>;
-  }
-
   return (
     <div
       className={
         isOpen
-          ? "min-w-0 overflow-x-clip transition-[padding] duration-200 xl:pr-[420px]"
-          : "min-w-0 overflow-x-clip transition-[padding] duration-200"
+          ? "min-w-0 overflow-x-clip transition-[padding] duration-200 motion-reduce:transition-none xl:pr-[420px]"
+          : "min-w-0 overflow-x-clip transition-[padding] duration-200 motion-reduce:transition-none"
       }
     >
       <Suspense fallback={null}>
@@ -690,16 +685,14 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       {!isOpen && (
         <button
           type="button"
-          onClick={() => {
-            userToggledRef.current = true;
-            setIsOpen(true);
-          }}
+          ref={launcher}
+          onClick={() => toggleDrawer(true)}
           aria-label="Open AI Copilot"
-          className="group fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg transition-all hover:scale-105 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+          className="group fixed bottom-6 right-2 z-50 flex h-11 w-11 min-[1400px]:right-6 items-center justify-center rounded-full border border-orange-400/25 bg-primary text-canvas-base shadow-lg transition-colors hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
         >
           <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           <Sparkles
-            className="absolute right-2.5 top-2.5 h-3 w-3 text-amber-200"
+            className="absolute right-2.5 top-2.5 h-3 w-3 text-canvas-base"
             aria-hidden="true"
           />
           <span className="pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
@@ -711,36 +704,37 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
       {/* Docked Right-Side Engineering Copilot Drawer */}
       {isOpen && (
         <aside
+          onKeyDown={event => {
+            if (event.key === "Escape") toggleDrawer(false);
+          }}
           aria-label="AI Copilot"
-          className="fixed bottom-0 right-0 top-14 z-40 flex w-full flex-col border-l border-slate-200 bg-white shadow-xl sm:w-[420px]"
+          className="fixed bottom-0 right-0 top-14 z-40 flex w-full xl:top-0 flex-col border-l border-white/10 bg-canvas-raised text-ink-primary shadow-2xl sm:w-[420px]"
         >
           {/* Drawer Header */}
-          <div className="border-b border-[#E2E8F0] px-4 py-3">
+          <div className="border-b border-white/10 px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EA580C] text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-canvas-base">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-ink-primary">
                     AI Copilot
                   </h2>
-                  <p className="truncate text-[11px] text-slate-500">
+                  <p className="truncate text-[11px] text-ink-secondary">
                     {isSignedIn
                       ? "Grounded in your saved printers and recent audits"
-                      : "Sign in to ground answers in your saved printers and audit history"}
+                      : "Sign in to use saved printers and audits"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  userToggledRef.current = false;
-                  setIsOpen(false);
-                }}
+                ref={minimize}
+                onClick={() => toggleDrawer(false)}
                 aria-label="Minimize AI Copilot"
                 title="Minimize AI Copilot"
-                className="shrink-0 rounded-md border border-[#E2E8F0] p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                className="shrink-0 rounded-md border border-white/10 p-1.5 text-ink-secondary transition-colors hover:bg-slate-700 hover:text-white"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -751,7 +745,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
               <div
                 role="tablist"
                 aria-label="Copilot sub-mode"
-                className="grid grid-cols-2 rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-0.5 text-xs"
+                className="grid grid-cols-2 rounded-lg border border-white/10 bg-canvas-raised p-0.5 text-xs"
               >
                 <button
                   type="button"
@@ -760,8 +754,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   onClick={() => setMode("chat")}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition-colors ${
                     mode === "chat"
-                      ? "bg-white text-[#EA580C] shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-slate-700 text-orange-200 shadow-sm"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
                   <MessageSquare className="h-3 w-3" aria-hidden="true" />
@@ -774,8 +768,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   onClick={() => setMode("dfam")}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition-colors ${
                     mode === "dfam"
-                      ? "bg-white text-[#EA580C] shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-slate-700 text-orange-200 shadow-sm"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
                   <Compass className="h-3 w-3" aria-hidden="true" />
@@ -786,7 +780,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
               <div
                 role="radiogroup"
                 aria-label="AI Engine"
-                className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-0.5 text-[11px]"
+                className="inline-flex rounded-lg border border-white/10 bg-canvas-raised p-0.5 text-[11px]"
               >
                 <button
                   type="button"
@@ -795,8 +789,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   onClick={() => setUseOpenRouter(false)}
                   className={`rounded-md px-2 py-1 font-semibold transition-colors ${
                     !useOpenRouter
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-slate-700 text-ink-primary shadow-sm"
+                      : "text-ink-secondary hover:text-slate-100"
                   }`}
                 >
                   Gemini 3.5
@@ -808,8 +802,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   onClick={() => setUseOpenRouter(true)}
                   className={`rounded-md px-2 py-1 font-semibold transition-colors ${
                     useOpenRouter
-                      ? "bg-white text-[#EA580C] shadow-xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-slate-700 text-orange-200 shadow-sm"
+                      : "text-ink-secondary hover:text-slate-100"
                   }`}
                 >
                   Nemotron 3
@@ -824,11 +818,11 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
               {/* Messages List */}
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {messages.length === 0 ? (
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-4">
-                    <p className="text-xs font-bold text-slate-900">
+                  <div className="rounded-xl border border-white/10 bg-canvas-raised p-4">
+                    <p className="text-xs font-bold text-ink-primary">
                       Ask anything about FDM printing, CAD tolerances, or slicer tuning
                     </p>
-                    <p className="mt-1 text-xs text-slate-600">
+                    <p className="mt-1 text-xs text-slate-300">
                       {isSignedIn
                         ? "Grounded in your saved printers and recent audits. Try a starter:"
                         : "Sign in to ground answers in your saved printers and audit history. Try a starter:"}
@@ -839,7 +833,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                           key={starter}
                           type="button"
                           onClick={() => void sendChatPrompt(starter)}
-                          className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                          className="rounded-md border border-white/10 bg-slate-900 px-2.5 py-1.5 text-left text-xs font-medium text-slate-200 transition-colors hover:border-primary/50 hover:text-orange-200"
                         >
                           {starter}
                         </button>
@@ -852,7 +846,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         onClick={handleDownloadChat}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                        className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-canvas-raised px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:border-primary/50 hover:text-orange-200"
                       >
                         <Download className="h-3 w-3" aria-hidden="true" />
                         Download Chat / Report (.md)
@@ -863,11 +857,11 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                         key={m.id}
                         className={`rounded-xl border p-3 ${
                           m.role === "user"
-                            ? "ml-6 border-orange-200 bg-orange-50/70"
-                            : "mr-3 border-[#E2E8F0] bg-white"
+                            ? "ml-6 border-orange-400/25 bg-orange-400/10"
+                            : "mr-3 border-white/10 bg-slate-900"
                         }`}
                       >
-                        <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-ink-secondary">
                           <span>
                             {m.role === "user" ? "You" : "SliceGuard Copilot"}
                           </span>
@@ -878,7 +872,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                           )}
                         </div>
                         {m.role === "user" ? (
-                          <p className="text-xs leading-relaxed text-slate-800">
+                          <p className="text-xs leading-relaxed text-slate-100">
                             {m.content}
                           </p>
                         ) : (
@@ -890,9 +884,9 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 )}
 
                 {chatLoading && (
-                  <div className="mr-3 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3 text-xs text-slate-600">
+                  <div className="mr-3 flex items-center gap-2 rounded-xl border border-white/10 bg-canvas-raised p-3 text-xs text-slate-300">
                     <Loader2
-                      className="h-3.5 w-3.5 animate-spin text-[#EA580C]"
+                      className="h-3.5 w-3.5 animate-spin text-orange-300"
                       aria-hidden="true"
                     />
                     Thinking with{" "}
@@ -903,7 +897,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 {chatError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800"
+                    className="flex items-start gap-2 rounded-lg border border-red-400/25 bg-red-400/10 p-2.5 text-xs text-danger"
                   >
                     <AlertTriangle
                       className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -921,7 +915,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   e.preventDefault();
                   void sendChatPrompt();
                 }}
-                className="border-t border-[#E2E8F0] bg-[#FAFAFA] p-3"
+                className="border-t border-white/10 bg-canvas-raised p-3"
               >
                 <label htmlFor="copilot-chat-input" className="sr-only">
                   Ask AI Copilot
@@ -940,10 +934,10 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                     }
                   }}
                   placeholder="Ask about warping, nozzle temps, tolerances, infill strength… (Enter to send)"
-                  className="w-full resize-none rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#EA580C] focus:outline-none"
+                  className="w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-ink-primary focus:border-primary focus:outline-none"
                 />
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-ink-secondary">
                     {useOpenRouter
                       ? "NVIDIA Nemotron 3 Super"
                       : "Gemini 3.5 Flash-Lite"}
@@ -951,7 +945,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   <button
                     type="submit"
                     disabled={chatLoading || !chatInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-canvas-base transition-colors hover:bg-primary-hover disabled:opacity-50"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     Send
@@ -966,7 +960,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 <div>
                   <label
                     htmlFor="copilot-goal"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-slate-600"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
                   >
                     Project Goal
                   </label>
@@ -979,12 +973,12 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                     onChange={(e) => setProjectGoal(e.target.value)}
                     placeholder="e.g. Outdoor UV-exposed drone battery bracket with M4 press-fit inserts"
                     required
-                    className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs focus:border-[#EA580C] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs focus:border-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
                     Operating Environment Tags (12)
                   </span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -998,8 +992,8 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                           aria-pressed={active}
                           className={`rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
                             active
-                              ? "border-[#EA580C] bg-orange-50 text-[#EA580C]"
-                              : "border-[#E2E8F0] bg-[#FAFAFA] text-slate-700 hover:border-[#EA580C]/40"
+                              ? "border-primary bg-orange-400/10 text-orange-300"
+                              : "border-white/10 bg-canvas-raised text-slate-200 hover:border-primary/40"
                           }`}
                         >
                           {tag}
@@ -1010,7 +1004,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
                     Dimensions mm (optional)
                   </span>
                   <div className="mt-1 grid grid-cols-3 gap-1.5">
@@ -1024,7 +1018,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       onChange={(e) => setDimX(e.target.value)}
                       placeholder="X (mm)"
                       aria-label="Part width X in mm"
-                      className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs tabular-nums focus:border-[#EA580C] focus:outline-none"
+                      className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs tabular-nums focus:border-primary focus:outline-none"
                     />
                     <input
                       id="copilot-dim-y"
@@ -1036,7 +1030,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       onChange={(e) => setDimY(e.target.value)}
                       placeholder="Y (mm)"
                       aria-label="Part depth Y in mm"
-                      className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs tabular-nums focus:border-[#EA580C] focus:outline-none"
+                      className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs tabular-nums focus:border-primary focus:outline-none"
                     />
                     <input
                       id="copilot-dim-z"
@@ -1048,7 +1042,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       onChange={(e) => setDimZ(e.target.value)}
                       placeholder="Z (mm)"
                       aria-label="Part height Z in mm"
-                      className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs tabular-nums focus:border-[#EA580C] focus:outline-none"
+                      className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs tabular-nums focus:border-primary focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1057,7 +1051,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   <div>
                     <label
                       htmlFor="copilot-fil"
-                      className="block text-[11px] font-bold uppercase tracking-wider text-slate-600"
+                      className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
                     >
                       Filament
                     </label>
@@ -1066,7 +1060,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       name="selectedFilament"
                       value={selectedFilament}
                       onChange={(e) => setSelectedFilament(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs focus:border-[#EA580C] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none"
                     >
                       <option value="">Auto-pick</option>
                       {FILAMENT_TYPES.map((f) => (
@@ -1079,7 +1073,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   <div>
                     <label
                       htmlFor="copilot-prn"
-                      className="block text-[11px] font-bold uppercase tracking-wider text-slate-600"
+                      className="block text-[11px] font-bold uppercase tracking-wider text-slate-300"
                     >
                       Saved Printer
                     </label>
@@ -1088,7 +1082,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       name="selectedPrinterId"
                       value={selectedPrinterId}
                       onChange={(e) => setSelectedPrinterId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs focus:border-[#EA580C] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none"
                     >
                       <option value="">Auto-match fleet</option>
                       {printers.map((p) => (
@@ -1103,7 +1097,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 {dfamError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800"
+                    className="flex items-start gap-2 rounded-lg border border-red-400/25 bg-red-400/10 p-2.5 text-xs text-danger"
                   >
                     <AlertTriangle
                       className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -1116,7 +1110,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                 <button
                   type="submit"
                   disabled={dfamLoading}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626] disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-canvas-base transition-colors hover:bg-primary-hover disabled:opacity-50"
                 >
                   {dfamLoading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -1130,15 +1124,15 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
               </form>
 
               {dfamResult && (
-                <div ref={dfamReportRef} className="space-y-3 border-t border-[#E2E8F0] pt-4">
+                <div ref={dfamReportRef} className="space-y-3 border-t border-white/10 pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900">
+                    <span className="text-xs font-bold text-ink-primary">
                       Engineering Report
                     </span>
                     <button
                       type="button"
                       onClick={handleDownloadDfamReport}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#FAFAFA] px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-canvas-raised px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-primary/50 hover:text-orange-200"
                     >
                       <Download className="h-3 w-3" aria-hidden="true" />
                       Download Full Report (.md)
@@ -1146,23 +1140,23 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   </div>
 
                   {/* Filament Card */}
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+                  <div className="rounded-xl border border-white/10 bg-canvas-raised p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        <Layers className="h-3 w-3 text-[#EA580C]" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
+                        <Layers className="h-3 w-3 text-orange-300" />
                         Recommended Filament
                       </span>
-                      <span className="rounded bg-[#EA580C] px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="rounded bg-primary px-2 py-0.5 text-xs font-bold text-canvas-base">
                         {dfamResult.recommendedFilament.primary}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="mt-1 text-[11px] text-ink-secondary">
                       Runner-up:{" "}
-                      <strong className="text-slate-800">
+                      <strong className="text-slate-100">
                         {dfamResult.recommendedFilament.runnerUp}
                       </strong>
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
                       {dfamResult.recommendedFilament.reasoning}
                     </p>
                   </div>
@@ -1170,9 +1164,9 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   {dfamResult.recommendedFilament.mismatchWarning && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+                      className="flex items-start gap-2 rounded-xl border border-red-400/25 bg-red-400/10 p-3 text-xs text-danger"
                     >
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
                       <div>
                         <p className="font-bold">Filament Mismatch</p>
                         <p className="mt-0.5">
@@ -1183,10 +1177,10 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                   )}
 
                   {/* Fleet Match Card */}
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+                  <div className="rounded-xl border border-white/10 bg-canvas-raised p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        <PrinterIcon className="h-3 w-3 text-[#EA580C]" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
+                        <PrinterIcon className="h-3 w-3 text-orange-300" />
                         Fleet Match
                       </span>
                       <span
@@ -1197,28 +1191,28 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                         {dfamResult.recommendedPrinter.fitStatus}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs font-bold text-slate-900">
+                    <p className="mt-1 text-xs font-bold text-ink-primary">
                       {dfamResult.recommendedPrinter.printerName}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-200">
                       {dfamResult.recommendedPrinter.reasoning}
                     </p>
                   </div>
 
                   {/* Slicer Baseline Table */}
-                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                  <div className="glass-card rounded-2xl p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-bold text-ink-primary">
                         Slicer Baseline Table
                       </span>
                       <button
                         type="button"
                         onClick={() => void handleCopySlicerPreset()}
-                        className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#FAFAFA] px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                        className="inline-flex items-center gap-1 rounded border border-white/10 bg-canvas-raised px-2 py-1 text-[11px] font-semibold text-slate-200 hover:border-primary/50 hover:text-orange-200"
                       >
                         {copiedPreset ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-600" />
+                            <Check className="h-3 w-3 text-safe" />
                             Copied!
                           </>
                         ) : (
@@ -1241,10 +1235,10 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
                       ].map(([k, v]) => (
                         <div
                           key={k}
-                          className="rounded border border-[#E2E8F0] bg-[#FAFAFA] px-2 py-1"
+                          className="rounded border border-white/10 bg-canvas-raised px-2 py-1"
                         >
-                          <span className="text-slate-500">{k}: </span>
-                          <span className="font-mono font-semibold tabular-nums text-slate-900">
+                          <span className="text-ink-secondary">{k}: </span>
+                          <span className="font-mono font-semibold tabular-nums text-ink-primary">
                             {v}
                           </span>
                         </div>
@@ -1254,22 +1248,22 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
 
                   {/* 4-Category CAD/DfAM Rules */}
                   <div className="space-y-2">
-                    <p className="flex items-center gap-1 text-xs font-bold text-slate-900">
-                      <Wrench className="h-3.5 w-3.5 text-[#EA580C]" />
+                    <p className="flex items-center gap-1 text-xs font-bold text-ink-primary">
+                      <Wrench className="h-3.5 w-3.5 text-orange-300" />
                       CAD &amp; DfAM Rules
                     </p>
                     {dfamResult.designRecommendations.map((r, i) => (
                       <div
                         key={`${r.category}-${i}`}
-                        className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-2.5 text-xs"
+                        className="rounded-lg border border-white/10 bg-canvas-raised p-2.5 text-xs"
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#EA580C]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
                           {r.category}
                         </p>
-                        <p className="mt-0.5 font-semibold text-slate-900">
+                        <p className="mt-0.5 font-semibold text-ink-primary">
                           {r.guidance}
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-300">
                           {r.rationale}
                         </p>
                       </div>
@@ -1278,7 +1272,7 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
 
                   <Link
                     href={applyToInspectHref}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-canvas-base transition-colors hover:bg-primary-hover"
                   >
                     Apply to Inspect
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1290,9 +1284,9 @@ export function AiCopilotLayoutShell({ children }: { children: ReactNode }) {
 
           {/* Drawer Quota Footer */}
           {remainingQuota !== null && (
-            <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#FAFAFA] px-4 py-2 text-[11px] tabular-nums text-slate-500">
+            <div className="flex items-center justify-between border-t border-white/10 bg-canvas-raised px-4 py-2 text-[11px] tabular-nums text-ink-secondary">
               <span>Daily AI quota remaining</span>
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-100">
                 {remainingQuota} / {DAILY_QUOTA_LIMIT}
               </span>
             </div>

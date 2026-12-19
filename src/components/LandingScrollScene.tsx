@@ -1,14 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
-
-const STAGES = [
-  { id: 0, label: "01 HERO" },
-  { id: 1, label: "02 TOOLPATH" },
-  { id: 2, label: "03 THERMAL" },
-  { id: 3, label: "04 BLUEPRINT" },
-] as const;
 
 function getStageIndex(p: number): number {
   if (p < 0.25) return 0;
@@ -47,9 +40,8 @@ function createSoftParticleTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
-export default function LandingScrollScene() {
+export default function LandingScrollScene({ onStage }: { onStage: (stage: number) => void }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [activeStage, setActiveStage] = useState<number>(0);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -57,8 +49,8 @@ export default function LandingScrollScene() {
 
     const prevHtmlBg = document.documentElement.style.backgroundColor;
     const prevBodyBg = document.body.style.backgroundColor;
-    document.documentElement.style.backgroundColor = "#070b14";
-    document.body.style.backgroundColor = "#070b14";
+    document.documentElement.style.backgroundColor = "#05080D";
+    document.body.style.backgroundColor = "#05080D";
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
@@ -483,7 +475,7 @@ export default function LandingScrollScene() {
     let targetP = computeScrollProgress();
     let currentP = targetP;
     let lastReportedStage = getStageIndex(targetP);
-    setActiveStage(lastReportedStage);
+    onStage(lastReportedStage);
 
     const onScroll = () => {
       targetP = computeScrollProgress();
@@ -626,7 +618,7 @@ export default function LandingScrollScene() {
         const nextStage = getStageIndex(currentP);
         if (nextStage !== lastReportedStage) {
           lastReportedStage = nextStage;
-          setActiveStage(nextStage);
+          onStage(nextStage);
         }
 
         const elapsedSec = (now - startTime) * 0.001;
@@ -652,40 +644,17 @@ export default function LandingScrollScene() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [onStage]);
 
   return (
     <>
       <div
         ref={containerRef}
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none bg-[#070b14] opacity-100"
+        className="fixed inset-0 z-0 pointer-events-none bg-[#05080D] opacity-100"
       />
 
-      {/* Scroll Stage Indicator Pill (xl screens) */}
-      <aside
-        aria-label="3D scene scroll stage indicator"
-        className="pointer-events-none fixed right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-1.5 rounded-2xl border border-white/15 bg-slate-950/60 px-3 py-3 backdrop-blur-md shadow-xl xl:flex"
-      >
-        {STAGES.map((stage) => {
-          const active = activeStage === stage.id;
-          return (
-            <div
-              key={stage.id}
-              className={`flex items-center gap-2 rounded-lg px-2 py-1 font-mono text-[10px] font-semibold tracking-wider transition-all ${
-                active ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                  active ? "bg-cyan-400" : "bg-slate-600"
-                }`}
-              />
-              <span>{stage.label}</span>
-            </div>
-          );
-        })}
-      </aside>
+      <div className="scene-scrim" aria-hidden="true" />
     </>
   );
 }

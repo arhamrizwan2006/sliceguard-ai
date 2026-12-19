@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import {
   DAILY_QUOTA_LIMIT,
@@ -10,10 +10,8 @@ import {
 export const runtime = "nodejs";
 
 export async function GET() {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   try {
     const [summaryRes, usageRes, distRes, modesRes, feedbackRes] =

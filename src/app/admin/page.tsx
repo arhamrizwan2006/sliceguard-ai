@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Area,
@@ -17,7 +16,6 @@ import {
 } from "recharts";
 import {
   Activity,
-  ArrowLeft,
   BarChart3,
   CheckCircle2,
   Cpu,
@@ -37,6 +35,7 @@ import {
   ThumbsUp,
   Users,
 } from "lucide-react";
+import { AdminAmbientBackground } from "@/components/AdminAmbientBackground";
 import { authClient } from "@/lib/auth-client";
 
 type RiskLevel = "low" | "medium" | "high" | "critical";
@@ -122,24 +121,24 @@ const ADMIN_NAV_ITEMS: Array<{
 ];
 
 const RISK_COLORS: Record<RiskLevel, string> = {
-  low: "#059669",
-  medium: "#D97706",
-  high: "#EA580C",
-  critical: "#DC2626",
+  low: "#64748B",
+  medium: "#94A3B8",
+  high: "#CBD5E1",
+  critical: "#F8FAFC",
 };
 
 const FILAMENT_COLORS: Record<string, string> = {
-  PLA: "#EA580C",
-  PETG: "#0284C7",
-  ABS: "#DC2626",
-  ASA: "#D97706",
-  TPU: "#059669",
+  PLA: "#CBD5E1",
+  PETG: "#7B8B9F",
+  ABS: "#F8FAFC",
+  ASA: "#94A3B8",
+  TPU: "#64748B",
 };
 
 const USERS_PAGE_SIZE = 8;
 
 const CARD_CLASS =
-  "min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-5 transition-colors duration-150 hover:border-[#EA580C]/40";
+  "min-w-0 rounded-2xl border border-slate-700/80 bg-slate-900/95 p-5";
 
 function formatShortDate(iso: string): string {
   const date = new Date(iso);
@@ -165,13 +164,13 @@ function formatDateTime(iso: string): string {
 function riskBadgeClass(level: RiskLevel): string {
   switch (level) {
     case "critical":
-      return "border-red-200 bg-red-100 text-red-800";
+      return "border-slate-100 bg-slate-100 text-slate-950";
     case "high":
-      return "border-orange-200 bg-orange-100 text-orange-800";
+      return "border-slate-400 bg-slate-600 text-white";
     case "medium":
-      return "border-amber-200 bg-amber-100 text-amber-800";
+      return "border-slate-500 bg-slate-800 text-slate-100";
     default:
-      return "border-emerald-200 bg-emerald-100 text-emerald-800";
+      return "border-slate-700 bg-transparent text-slate-300";
   }
 }
 
@@ -184,16 +183,16 @@ interface ChartTooltipProps {
   label?: string;
 }
 
-function LightChartTooltip({ active, payload, label }: ChartTooltipProps) {
+function AdminChartTooltip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   const item = payload[0];
   const title = item.payload?.label ?? item.payload?.filament ?? label ?? "";
   const count = item.value ?? item.payload?.count ?? 0;
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 shadow-md">
-      <p className="font-semibold text-[#EA580C]">{title}</p>
-      <p className="mt-0.5 text-slate-600">
-        Audits: <span className="font-mono font-bold text-slate-900">{count}</span>
+    <div className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 shadow-md">
+      <p className="font-semibold text-slate-100">{title}</p>
+      <p className="mt-0.5 text-slate-300">
+        Audits: <span className="font-mono font-bold text-slate-100">{count}</span>
       </p>
     </div>
   );
@@ -287,8 +286,7 @@ export default function AdminPage() {
     setSigningOut(true);
     try {
       await authClient.signOut();
-      router.push("/");
-      router.refresh();
+      window.location.replace("/auth");
     } finally {
       setSigningOut(false);
     }
@@ -413,70 +411,29 @@ export default function AdminPage() {
 
   if (!sessionPending && forbidden) {
     return (
-      <div className="min-h-screen overflow-x-clip bg-[#FAFAFA] text-slate-900">
-        <header className="border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2 font-bold text-slate-900"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EA580C] text-white">
-                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>SliceGuard AI</span>
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back to User App
-            </Link>
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-xl px-4 py-16">
-          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600">
-              <ShieldAlert className="h-7 w-7" aria-hidden="true" />
-            </span>
-            <p className="mt-4 font-mono text-xs font-bold uppercase tracking-widest text-red-700">
-              HTTP 403 • RBAC PROTECTED
-            </p>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900">
-              403 — Administrator Access Required
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Your authenticated account does not have administrator privileges
-              to inspect platform-wide telemetry or modify user quotas.
-            </p>
-            <Link
-              href="/dashboard"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626]"
-            >
-              Return to Dashboard
-            </Link>
-          </div>
-        </main>
-      </div>
+      <main className="grid min-h-screen place-content-center gap-4 bg-canvas-raised text-slate-100">
+        <h1>403 — Administrator access required</h1>
+        <button type="button" className="btn-secondary" onClick={handleSignOut}>Sign Out</button>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FAFAFA] text-slate-900">
+    <div className="relative isolate min-h-screen overflow-x-clip bg-canvas-raised text-slate-100 tabular-nums">
+      <AdminAmbientBackground />
       {/* Dedicated Admin Console Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-700 bg-slate-900/95 backdrop-blur-md">
         <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EA580C] text-white shadow-xs">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-600 text-white shadow-xs">
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+                <span className="text-sm font-bold tracking-tight text-slate-100 sm:text-base">
                   SliceGuard AI
                 </span>
-                <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#EA580C]">
+                <span className="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-100">
                   Admin Console
                 </span>
               </div>
@@ -484,24 +441,11 @@ export default function AdminPage() {
           </div>
 
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-800 md:inline-flex">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              SYSTEM OPERATIONAL • RBAC SECURED
-            </span>
-
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              ← Back to User App
-            </Link>
-
             <button
               type="button"
               onClick={() => void loadOverview(true)}
               disabled={refreshing || loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-white disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -514,11 +458,11 @@ export default function AdminPage() {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-100 transition-colors hover:bg-slate-700 disabled:opacity-50"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {signingOut ? "Signing out…" : "Sign out"}
+              <span>
+                {signingOut ? "Signing out…" : "Sign Out"}
               </span>
             </button>
           </div>
@@ -531,7 +475,7 @@ export default function AdminPage() {
           aria-label="Admin sections"
           className="w-full shrink-0 lg:sticky lg:top-20 lg:w-64"
         >
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3">
+          <div className="rounded-2xl border border-slate-700 bg-slate-900 p-3">
             <p className="hidden px-2.5 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 lg:block">
               Console Sections
             </p>
@@ -549,13 +493,13 @@ export default function AdminPage() {
                     onClick={() => setActiveSection(id)}
                     className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                       active
-                        ? "border border-orange-200 bg-orange-50 text-[#EA580C]"
-                        : "border border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        ? "border border-slate-700 bg-slate-800 text-slate-100"
+                        : "border border-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100"
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        active ? "text-[#EA580C]" : "text-slate-400"
+                        active ? "text-slate-100" : "text-slate-400"
                       }`}
                       aria-hidden="true"
                     />
@@ -563,7 +507,7 @@ export default function AdminPage() {
                       <p className="text-xs font-semibold sm:text-sm">
                         {label}
                       </p>
-                      <p className="hidden text-[11px] text-slate-500 lg:block">
+                      <p className="hidden text-[11px] text-slate-400 lg:block">
                         {description}
                       </p>
                     </div>
@@ -573,14 +517,14 @@ export default function AdminPage() {
             </nav>
 
             {session?.user && (
-              <div className="mt-4 hidden border-t border-[#E2E8F0] pt-3 px-2 lg:block">
+              <div className="mt-4 hidden border-t border-slate-700 pt-3 px-2 lg:block">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Signed-In Admin
                 </p>
-                <p className="mt-1 truncate text-xs font-semibold text-slate-900">
+                <p className="mt-1 truncate text-xs font-semibold text-slate-100">
                   {session.user.name || "Administrator"}
                 </p>
-                <p className="truncate text-[11px] text-slate-500">
+                <p className="truncate text-[11px] text-slate-400">
                   {session.user.email}
                 </p>
               </div>
@@ -591,37 +535,23 @@ export default function AdminPage() {
         {/* Main Admin Content Area */}
         <main className="min-w-0 flex-1 space-y-5">
           {/* Active Section Header Banner */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 sm:px-6">
+          <div className="pt-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                <h1 className="text-xl font-bold tracking-tight text-slate-100 sm:text-2xl">
                   Admin Command Center
                 </h1>
-                <p className="mt-0.5 text-sm text-slate-600">
+                <p className="mt-0.5 text-sm text-slate-300">
                   {activeSection === "overview" &&
-                    "Headline KPIs, platform telemetry health, and deterministic thermal guardrail readiness."}
+                    "Platform activity and thermal guardrails."}
                   {activeSection === "analytics" &&
-                    "14-day audit volume trends, polymer distribution, and severity tier telemetry."}
+                    "Audit volume over 14 days, materials and risk levels."}
                   {activeSection === "users" &&
-                    "Search registered accounts, monitor daily AI quotas, reset limits, and manage RBAC roles."}
+                    "Manage account roles and daily audit quotas."}
                   {activeSection === "audits" &&
-                    "Inspect global pre-flight diagnoses and hardware thermal guardrail trigger events."}
+                    "Review audits and thermal guardrail events."}
                 </p>
               </div>
-              {activeSection === "overview" && (
-                <button
-                  type="button"
-                  onClick={() => void loadOverview(true)}
-                  disabled={refreshing || loading}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#FAFAFA] px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[#EA580C]/50 hover:text-[#EA580C] disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                    aria-hidden="true"
-                  />
-                  Quick Refresh
-                </button>
-              )}
             </div>
           </div>
 
@@ -631,19 +561,19 @@ export default function AdminPage() {
               role="status"
               className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
                 toast.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                  : "border-red-200 bg-red-50 text-red-900"
+                  ? "border-slate-700 bg-slate-800 text-slate-100"
+                  : "border-slate-700 bg-slate-800 text-slate-100"
               }`}
             >
               <div className="flex items-center gap-2">
                 {toast.type === "success" ? (
                   <CheckCircle2
-                    className="h-4 w-4 text-emerald-600"
+                    className="h-4 w-4 text-slate-100"
                     aria-hidden="true"
                   />
                 ) : (
                   <ShieldAlert
-                    className="h-4 w-4 text-red-600"
+                    className="h-4 w-4 text-slate-100"
                     aria-hidden="true"
                   />
                 )}
@@ -652,7 +582,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setToast(null)}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900"
+                className="text-xs font-semibold text-slate-300 hover:text-slate-100"
               >
                 Dismiss
               </button>
@@ -662,7 +592,7 @@ export default function AdminPage() {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-slate-100"
             >
               {error}
             </div>
@@ -675,14 +605,14 @@ export default function AdminPage() {
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-28 animate-pulse rounded-2xl border border-[#E2E8F0] bg-white p-4"
+                    className="h-28 animate-pulse rounded-2xl border border-slate-700 bg-slate-900 p-4"
                   >
-                    <div className="h-3.5 w-24 rounded bg-slate-200" />
-                    <div className="mt-3 h-7 w-16 rounded bg-slate-200" />
+                    <div className="h-3.5 w-24 rounded bg-slate-600" />
+                    <div className="mt-3 h-7 w-16 rounded bg-slate-600" />
                   </div>
                 ))}
               </div>
-              <div className="h-64 animate-pulse rounded-2xl border border-[#E2E8F0] bg-white" />
+              <div className="h-64 animate-pulse rounded-2xl border border-slate-700 bg-slate-900" />
             </div>
           ) : null}
 
@@ -694,99 +624,99 @@ export default function AdminPage() {
                 className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
               >
                 <div className={CARD_CLASS}>
-                  <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                     <span>Total Users</span>
-                    <Users className="h-4 w-4 text-[#EA580C]" aria-hidden="true" />
+                    <Users className="h-4 w-4 text-slate-100" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-100">
                     {data.kpis.totalUsers}
                   </p>
-                  <p className="mt-1 text-xs font-medium text-emerald-700">
+                  <p className="mt-1 text-xs font-medium text-slate-100">
                     {data.kpis.verifiedUsers} verified accounts
                   </p>
                 </div>
 
                 <div className={CARD_CLASS}>
-                  <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                     <span>Registered Printers</span>
-                    <Printer className="h-4 w-4 text-sky-600" aria-hidden="true" />
+                    <Printer className="h-4 w-4 text-slate-100" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-100">
                     {data.kpis.totalPrinters}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     Saved hardware profiles
                   </p>
                 </div>
 
                 <div className={CARD_CLASS}>
-                  <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                     <span>Total Audits</span>
                     <Activity
-                      className="h-4 w-4 text-[#EA580C]"
+                      className="h-4 w-4 text-slate-100"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-100">
                     {data.kpis.totalAnalyses}
                   </p>
-                  <p className="mt-1 text-xs font-medium text-[#EA580C]">
+                  <p className="mt-1 text-xs font-medium text-slate-100">
                     {data.kpis.todayRequests} AI calls today
                   </p>
                 </div>
 
                 <div className={CARD_CLASS}>
-                  <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                     <span>Critical Guardrail Catches</span>
-                    <Flame className="h-4 w-4 text-red-600" aria-hidden="true" />
+                    <Flame className="h-4 w-4 text-slate-100" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-red-700">
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-100">
                     {data.kpis.criticalCatches}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     Critical thermal/risk flags
                   </p>
                 </div>
 
                 <div className={CARD_CLASS}>
-                  <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                     <span>Avg Risk Score</span>
                     <Gauge
-                      className="h-4 w-4 text-amber-600"
+                      className="h-4 w-4 text-slate-100"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-100">
                     {data.kpis.totalAnalyses > 0 ? data.kpis.avgRiskScore : "—"}
                     <span className="text-sm font-normal text-slate-400">
                       {" "}
                       / 100
                     </span>
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     Across all inspections
                   </p>
                 </div>
 
                 <div className={CARD_CLASS}>
-                  <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                     <span>Feedback Accuracy</span>
                     <ShieldCheck
-                      className="h-4 w-4 text-emerald-600"
+                      className="h-4 w-4 text-slate-100"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                  <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-100">
                     {data.kpis.feedbackAccuracyPct !== null
                       ? `${data.kpis.feedbackAccuracyPct}%`
                       : "—"}
                   </p>
-                  <p className="mt-1 flex items-center gap-3 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                  <p className="mt-1 flex items-center gap-3 text-xs text-slate-400">
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-100">
                       <ThumbsUp className="h-3 w-3" aria-hidden="true" />
                       {data.kpis.feedbackAccurateCount}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-red-700">
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-100">
                       <ThumbsDown className="h-3 w-3" aria-hidden="true" />
                       {data.kpis.feedbackInaccurateCount}
                     </span>
@@ -799,85 +729,81 @@ export default function AdminPage() {
                 aria-label="System Health and Guardrail Summary"
                 className={CARD_CLASS}
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3.5">
                   <div>
-                    <h2 className="text-base font-semibold text-slate-900">
+                    <h2 className="text-base font-semibold text-slate-100">
                       System Health &amp; Guardrail Summary
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       Live infrastructure connectivity and safety guardrail
                       telemetry.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-800">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    ALL SUBSYSTEMS NOMINAL
-                  </span>
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-3.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <div className="rounded-xl border border-slate-700 bg-canvas-raised p-3.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                       <Database
-                        className="h-4 w-4 text-emerald-600"
+                        className="h-4 w-4 text-slate-100"
                         aria-hidden="true"
                       />
                       Neon PostgreSQL
                     </div>
-                    <p className="mt-1.5 text-sm font-bold text-emerald-700">
+                    <p className="mt-1.5 text-sm font-bold text-slate-100">
                       Connected
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-400">
                       Pooled RBAC + quota transactions
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-3.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <div className="rounded-xl border border-slate-700 bg-canvas-raised p-3.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                       <Cpu
-                        className="h-4 w-4 text-[#EA580C]"
+                        className="h-4 w-4 text-slate-100"
                         aria-hidden="true"
                       />
                       Dual-Engine AI
                     </div>
-                    <p className="mt-1.5 text-sm font-bold text-slate-900">
+                    <p className="mt-1.5 text-sm font-bold text-slate-100">
                       Active
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-400">
                       Gemini 3.5 + Nemotron 120B MoE
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-3.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <div className="rounded-xl border border-slate-700 bg-canvas-raised p-3.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                       <Flame
-                        className="h-4 w-4 text-red-600"
+                        className="h-4 w-4 text-slate-100"
                         aria-hidden="true"
                       />
                       Critical Catch Rate
                     </div>
-                    <p className="mt-1.5 font-mono text-sm font-bold text-slate-900">
+                    <p className="mt-1.5 font-mono text-sm font-bold text-slate-100">
                       {criticalCatchPct}% ({data.kpis.criticalCatches} /{" "}
                       {data.kpis.totalAnalyses})
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-400">
                       Deterministic + AI critical flags
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-3.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <div className="rounded-xl border border-slate-700 bg-canvas-raised p-3.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                       <ShieldCheck
-                        className="h-4 w-4 text-sky-600"
+                        className="h-4 w-4 text-slate-100"
                         aria-hidden="true"
                       />
                       Verified User Ratio
                     </div>
-                    <p className="mt-1.5 font-mono text-sm font-bold text-slate-900">
+                    <p className="mt-1.5 font-mono text-sm font-bold text-slate-100">
                       {verifiedRatioPct}% ({data.kpis.verifiedUsers} /{" "}
                       {data.kpis.totalUsers})
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-400">
                       6-digit email OTP verified
                     </p>
                   </div>
@@ -896,14 +822,14 @@ export default function AdminPage() {
               <div className={`${CARD_CLASS} lg:col-span-7`}>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-semibold text-slate-900">
+                    <h2 className="text-base font-semibold text-slate-100">
                       14-Day Chronological Audit Volume
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       Daily pre-flight inspections executed across all accounts
                     </p>
                   </div>
-                  <span className="rounded-md border border-orange-200 bg-orange-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#EA580C]">
+                  <span className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-100">
                     LAST 14 DAYS
                   </span>
                 </div>
@@ -915,7 +841,7 @@ export default function AdminPage() {
                     >
                       <defs>
                         <linearGradient
-                          id="adminOrangeArea"
+                          id="adminSteelArea"
                           x1="0"
                           y1="0"
                           x2="0"
@@ -923,36 +849,36 @@ export default function AdminPage() {
                         >
                           <stop
                             offset="5%"
-                            stopColor="#EA580C"
+                            stopColor="#CBD5E1"
                             stopOpacity={0.32}
                           />
                           <stop
                             offset="95%"
-                            stopColor="#EA580C"
+                            stopColor="#CBD5E1"
                             stopOpacity={0.02}
                           />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fill: "#64748B", fontSize: 11 }}
+                        tick={{ fill: "#94A3B8", fontSize: 11 }}
                         stroke="#CBD5E1"
                         interval="preserveStartEnd"
                       />
                       <YAxis
                         allowDecimals={false}
-                        tick={{ fill: "#64748B", fontSize: 11 }}
+                        tick={{ fill: "#94A3B8", fontSize: 11 }}
                         stroke="#CBD5E1"
                       />
-                      <Tooltip content={<LightChartTooltip />} />
+                      <Tooltip cursor={{ stroke: "#94A3B8" }} content={<AdminChartTooltip />} />
                       <Area
                         type="monotone"
                         dataKey="count"
-                        stroke="#EA580C"
+                        stroke="#CBD5E1"
                         strokeWidth={2.2}
                         fillOpacity={1}
-                        fill="url(#adminOrangeArea)"
+                        fill="url(#adminSteelArea)"
                         isAnimationActive={false}
                       />
                     </AreaChart>
@@ -962,10 +888,10 @@ export default function AdminPage() {
 
               {/* Filament & Risk Breakdown */}
               <div className={`${CARD_CLASS} lg:col-span-5`}>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-100">
                   Filament &amp; Risk Tier Breakdown
                 </h2>
-                <p className="mb-3 text-xs text-slate-500">
+                <p className="mb-3 text-xs text-slate-400">
                   Audits by polymer family alongside platform severity spread
                 </p>
                 <div className="h-[280px] w-full min-w-0">
@@ -974,18 +900,18 @@ export default function AdminPage() {
                       data={data.charts.filamentDistribution}
                       margin={{ top: 10, right: 10, left: -18, bottom: 4 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                       <XAxis
                         dataKey="filament"
-                        tick={{ fill: "#475569", fontSize: 11 }}
+                        tick={{ fill: "#CBD5E1", fontSize: 11 }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         allowDecimals={false}
-                        tick={{ fill: "#64748B", fontSize: 11 }}
+                        tick={{ fill: "#94A3B8", fontSize: 11 }}
                         stroke="#CBD5E1"
                       />
-                      <Tooltip content={<LightChartTooltip />} />
+                      <Tooltip cursor={{ fill: "rgba(148,163,184,0.09)" }} content={<AdminChartTooltip />} />
                       <Bar
                         dataKey="count"
                         radius={[5, 5, 0, 0]}
@@ -994,7 +920,7 @@ export default function AdminPage() {
                         {data.charts.filamentDistribution.map((entry) => (
                           <Cell
                             key={entry.filament}
-                            fill={FILAMENT_COLORS[entry.filament] ?? "#EA580C"}
+                            fill={FILAMENT_COLORS[entry.filament] ?? "#CBD5E1"}
                           />
                         ))}
                       </Bar>
@@ -1007,22 +933,22 @@ export default function AdminPage() {
                   {data.charts.riskDistribution.map((tier) => (
                     <div
                       key={tier.level}
-                      className="rounded-xl border border-slate-200 bg-[#FAFAFA] px-2.5 py-2"
+                      className="rounded-xl border border-slate-700 bg-canvas-raised px-2.5 py-2"
                     >
                       <div className="flex items-center justify-between text-[11px] font-semibold">
                         <span style={{ color: RISK_COLORS[tier.level] }}>
                           {tier.label}
                         </span>
-                        <span className="font-mono text-slate-900">
+                        <span className="font-mono text-slate-100">
                           {tier.count}
                         </span>
                       </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-800">
                         <div
                           className="h-full rounded-full"
                           style={{
                             width: `${
-                              data.kpis.totalAnalyses > 0
+                              data.kpis.totalAnalyses > 0 && tier.count > 0
                                 ? Math.max(
                                     6,
                                     Math.round(
@@ -1051,10 +977,10 @@ export default function AdminPage() {
             >
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-base font-semibold text-slate-100">
                     Platform Users &amp; Quota Management
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     Manage daily 20-request AI quotas and administrator access
                     across {data.users.length} accounts.
                   </p>
@@ -1063,7 +989,7 @@ export default function AdminPage() {
                 <div className="w-full sm:w-72">
                   <label
                     htmlFor="admin-user-search"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-semibold text-slate-200"
                   >
                     Search Users
                   </label>
@@ -1083,15 +1009,15 @@ export default function AdminPage() {
                         setUserPage(1);
                       }}
                       placeholder="Filter by name or email…"
-                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#EA580C] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 overflow-x-auto rounded-xl border border-[#E2E8F0]">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead className="border-b border-[#E2E8F0] bg-[#FAFAFA] text-[11px] uppercase tracking-wider text-slate-500">
+              <div className="mt-4 max-h-[55vh] overflow-auto rounded-xl border border-slate-700">
+                <table className="w-full border-separate border-spacing-0 text-left text-xs tabular-nums">
+                  <thead className="sticky top-0 z-10 bg-slate-800 text-[11px] uppercase tracking-wider text-slate-300 shadow-sm">
                     <tr>
                       <th className="px-3.5 py-2.5 font-semibold">User</th>
                       <th className="px-3.5 py-2.5 font-semibold">Joined</th>
@@ -1106,12 +1032,12 @@ export default function AdminPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                  <tbody className="bg-slate-900 [&_td]:border-t [&_td]:border-slate-800">
                     {pagedUsers.length === 0 ? (
                       <tr>
                         <td
                           colSpan={7}
-                          className="px-4 py-6 text-center text-slate-500"
+                          className="px-4 py-6 text-center text-slate-400"
                         >
                           No matching users found.
                         </td>
@@ -1129,52 +1055,59 @@ export default function AdminPage() {
                         return (
                           <tr
                             key={u.id}
-                            className="transition-colors hover:bg-slate-50"
+                            className="transition-colors hover:bg-slate-800"
                           >
                             <td className="px-3.5 py-3">
-                              <div className="font-semibold text-slate-900">
+                              <div className="font-semibold text-slate-100">
                                 {u.name}
                                 {isSelf && (
-                                  <span className="ml-1.5 rounded bg-orange-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#EA580C]">
+                                  <span className="ml-1.5 rounded bg-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-100">
                                     YOU
                                   </span>
                                 )}
                               </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
                                 <span>{u.email}</span>
                                 <span
                                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
                                     u.emailVerified
-                                      ? "bg-emerald-100 text-emerald-800"
-                                      : "bg-slate-100 text-slate-600"
+                                      ? "bg-slate-700 text-slate-100"
+                                      : "bg-slate-700 text-slate-300"
                                   }`}
                                 >
                                   {u.emailVerified ? "Verified" : "Pending"}
                                 </span>
                               </div>
                             </td>
-                            <td className="whitespace-nowrap px-3.5 py-3 text-slate-600">
+                            <td className="whitespace-nowrap px-3.5 py-3 text-slate-300">
                               {formatShortDate(u.createdAt)}
                             </td>
-                            <td className="px-3.5 py-3 font-mono tabular-nums text-slate-800">
+                            <td className="px-3.5 py-3 font-mono tabular-nums text-slate-200">
                               {u.printerCount}
                             </td>
-                            <td className="px-3.5 py-3 font-mono tabular-nums text-slate-800">
+                            <td className="px-3.5 py-3 font-mono tabular-nums text-slate-200">
                               {u.auditCount}
                             </td>
                             <td className="px-3.5 py-3">
-                              <div className="flex items-center gap-2">
-                                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
+                              <div className="flex flex-col items-start gap-1.5">
+                                <div
+                                  role="progressbar"
+                                  aria-label="Daily audit quota used"
+                                  aria-valuemin={0}
+                                  aria-valuemax={100}
+                                  aria-valuenow={quotaPct}
+                                  aria-valuetext={`${u.dailyQuotaUsed} of ${u.dailyQuotaLimit} audits`}
+                                  className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-slate-700">
                                   <div
                                     className={`h-full rounded-full ${
                                       u.dailyQuotaUsed >= u.dailyQuotaLimit
-                                        ? "bg-red-600"
-                                        : "bg-[#EA580C]"
+                                        ? "bg-white"
+                                        : "bg-slate-300"
                                     }`}
                                     style={{ width: `${quotaPct}%` }}
                                   />
                                 </div>
-                                <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-slate-700">
+                                <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-slate-200">
                                   {u.dailyQuotaUsed} / {u.dailyQuotaLimit}
                                 </span>
                               </div>
@@ -1193,8 +1126,8 @@ export default function AdminPage() {
                                 }
                                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                                   u.role === "admin"
-                                    ? "border-orange-300 bg-orange-50 text-[#EA580C] hover:bg-orange-100"
-                                    : "border-slate-300 bg-slate-50 text-slate-700 hover:border-[#EA580C]/50 hover:text-[#EA580C]"
+                                    ? "border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                                    : "border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-400/50 hover:text-slate-100"
                                 }`}
                               >
                                 <ShieldCheck
@@ -1211,7 +1144,7 @@ export default function AdminPage() {
                                 onClick={() =>
                                   void handleResetQuota(u.id, u.email)
                                 }
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 transition-colors hover:border-[#EA580C]/50 hover:text-[#EA580C] disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:border-slate-400/50 hover:text-slate-100 disabled:opacity-50"
                               >
                                 <RotateCcw
                                   className="h-3 w-3"
@@ -1229,7 +1162,7 @@ export default function AdminPage() {
               </div>
 
               {filteredUsers.length > USERS_PAGE_SIZE && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                   <span>
                     Showing {(safeUserPage - 1) * USERS_PAGE_SIZE + 1}–
                     {Math.min(
@@ -1243,11 +1176,11 @@ export default function AdminPage() {
                       type="button"
                       disabled={safeUserPage <= 1}
                       onClick={() => setUserPage((p) => Math.max(1, p - 1))}
-                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                      className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-40"
                     >
                       Previous
                     </button>
-                    <span className="font-mono text-slate-700">
+                    <span className="font-mono text-slate-200">
                       Page {safeUserPage} / {totalUserPages}
                     </span>
                     <button
@@ -1256,7 +1189,7 @@ export default function AdminPage() {
                       onClick={() =>
                         setUserPage((p) => Math.min(totalUserPages, p + 1))
                       }
-                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                      className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-40"
                     >
                       Next
                     </button>
@@ -1274,10 +1207,10 @@ export default function AdminPage() {
             >
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-base font-semibold text-slate-100">
                     Global Pre-Flight Audit &amp; Guardrail Log
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     Last 30 platform inspections with deterministic hardware
                     thermal ceiling verification.
                   </p>
@@ -1298,8 +1231,8 @@ export default function AdminPage() {
                         onClick={() => setAuditRiskFilter(tier)}
                         className={`rounded-lg border px-2.5 py-1 text-xs font-semibold capitalize transition-colors ${
                           auditRiskFilter === tier
-                            ? "border-[#EA580C] bg-orange-50 text-[#EA580C]"
-                            : "border-slate-300 bg-white text-slate-600 hover:text-slate-900"
+                            ? "border-slate-400 bg-slate-800 text-slate-100"
+                            : "border-slate-700 bg-slate-900 text-slate-300 hover:text-slate-100"
                         }`}
                       >
                         {tier}
@@ -1310,7 +1243,7 @@ export default function AdminPage() {
                   <div className="w-full sm:w-64">
                     <label
                       htmlFor="admin-audit-search"
-                      className="mb-1 block text-xs font-semibold text-slate-700"
+                      className="mb-1 block text-xs font-semibold text-slate-200"
                     >
                       Search Audit Files
                     </label>
@@ -1327,16 +1260,16 @@ export default function AdminPage() {
                         value={auditSearch}
                         onChange={(e) => setAuditSearch(e.target.value)}
                         placeholder="File name or user email…"
-                        className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#EA580C] focus:outline-none"
+                        className="w-full rounded-lg border border-slate-700 bg-slate-900 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 overflow-x-auto rounded-xl border border-[#E2E8F0]">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead className="border-b border-[#E2E8F0] bg-[#FAFAFA] text-[11px] uppercase tracking-wider text-slate-500">
+              <div className="mt-4 max-h-[55vh] overflow-auto rounded-xl border border-slate-700">
+                <table className="w-full border-separate border-spacing-0 text-left text-xs tabular-nums">
+                  <thead className="sticky top-0 z-10 bg-slate-800 text-[11px] uppercase tracking-wider text-slate-300 shadow-sm">
                     <tr>
                       <th className="px-3.5 py-2.5 font-semibold">User</th>
                       <th className="px-3.5 py-2.5 font-semibold">Timestamp</th>
@@ -1346,12 +1279,12 @@ export default function AdminPage() {
                       <th className="px-3.5 py-2.5 font-semibold">Guardrail</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                  <tbody className="bg-slate-900 [&_td]:border-t [&_td]:border-slate-800">
                     {filteredAudits.length === 0 ? (
                       <tr>
                         <td
                           colSpan={6}
-                          className="px-4 py-6 text-center text-slate-500"
+                          className="px-4 py-6 text-center text-slate-400"
                         >
                           No matching audits found.
                         </td>
@@ -1360,26 +1293,26 @@ export default function AdminPage() {
                       filteredAudits.map((a) => (
                         <tr
                           key={a.id}
-                          className="transition-colors hover:bg-slate-50"
+                          className="transition-colors hover:bg-slate-800"
                         >
                           <td className="px-3.5 py-2.5">
-                            <p className="font-medium text-slate-900">
+                            <p className="font-medium text-slate-100">
                               {a.userEmail}
                             </p>
                             {a.printerName && (
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-[11px] text-slate-400">
                                 {a.printerName}
                               </p>
                             )}
                           </td>
-                          <td className="whitespace-nowrap px-3.5 py-2.5 text-slate-500">
+                          <td className="whitespace-nowrap px-3.5 py-2.5 text-slate-400">
                             {formatDateTime(a.createdAt)}
                           </td>
-                          <td className="max-w-56 truncate px-3.5 py-2.5 font-mono text-slate-900">
+                          <td className="max-w-56 truncate px-3.5 py-2.5 font-mono text-slate-100">
                             {a.fileName}
                           </td>
                           <td className="px-3.5 py-2.5">
-                            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
+                            <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
                               {a.filamentType}
                             </span>
                           </td>
@@ -1397,7 +1330,7 @@ export default function AdminPage() {
                           </td>
                           <td className="whitespace-nowrap px-3.5 py-2.5">
                             {a.thermalGuardrailTriggered ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-800">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-700 px-2.5 py-0.5 text-[11px] font-semibold text-slate-100">
                                 <ShieldAlert
                                   className="h-3 w-3"
                                   aria-hidden="true"
@@ -1405,7 +1338,7 @@ export default function AdminPage() {
                                 Triggered
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-700 px-2.5 py-0.5 text-[11px] font-medium text-slate-100">
                                 <ShieldCheck
                                   className="h-3 w-3"
                                   aria-hidden="true"

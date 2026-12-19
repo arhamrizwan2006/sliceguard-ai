@@ -9,9 +9,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        canvas: { base: "#05080D", raised: "#0B1220" },
+        ink: { primary: "#F8FAFC", secondary: "#94A3B8", tertiary: "#64748B" },
+        technical: "#38BDF8",
+        safe: "#34D399",
+        warn: "#FBBF24",
+        danger: "#F87171",
         primary: "#F97316",
-        "primary-hover": "#EA580C",
-        "on-primary": "#FFFFFF",
+        "primary-hover": "#FB8A3C",
+        "on-primary": "#05080D",
         "primary-container": "#F97316",
         "on-primary-container": "#FFFFFF",
         secondary: "#4B5563",

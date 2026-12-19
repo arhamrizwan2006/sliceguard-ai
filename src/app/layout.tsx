@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk, Commissioner } from "next/font/google";
-import { AiCopilotLayoutShell } from "@/components/AiCopilotDrawer";
+import { AccountShell } from "@/components/AccountShell";
+import { currentAccess } from "@/lib/route-access";
 import "./globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
@@ -39,18 +40,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const access = await currentAccess();
+  const account = access ? {
+    id: access.user.id,
+    name: access.user.name || access.user.email,
+    role: access.role,
+  } : null;
   return (
     <html
       lang="en"
       className={`${schibstedGrotesk.variable} ${commissioner.variable}`}
     >
-      <body className="bg-[#FAFAFA] text-[#0F172A] font-body antialiased min-h-screen">
-        <AiCopilotLayoutShell>{children}</AiCopilotLayoutShell>
+      <body className="bg-canvas-base text-ink-primary font-body antialiased min-h-screen">
+        <AccountShell account={account}>{children}</AccountShell>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { normalizeUserRole } from "@/lib/admin";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import {
   FILAMENT_TYPES,
@@ -25,10 +25,8 @@ function normalizeSpeedUnit(value: string | null | undefined): SpeedUnit {
 }
 
 export async function GET() {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   try {
     const result = await pool.query<{
@@ -64,10 +62,8 @@ export async function GET() {
 }
 
 async function handleUpdatePreferences(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const body = await request.json().catch(() => null);
   const parsed = PreferencesPatchSchema.safeParse(body);

@@ -1,3 +1,4 @@
+import { guardWorkspace } from "@/lib/route-access";
 import { redirect } from "next/navigation";
 
 export default async function AdvisorPage({
@@ -5,6 +6,7 @@ export default async function AdvisorPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await guardWorkspace();
   const sp = await searchParams;
   const params = new URLSearchParams();
   params.set("copilot", "open");

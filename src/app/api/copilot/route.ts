@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { runCopilotChat, type PrinterProfileContext } from "@/lib/ai";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { requireWorkspaceUser } from "@/lib/route-access";
 import { pool } from "@/lib/db";
 import {
   CopilotChatInputSchema,
@@ -11,10 +11,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { user, response: denial } = await requireWorkspaceUser();
+  if (denial) return denial;
 
   const body = await request.json().catch(() => null);
   const parsed = CopilotChatInputSchema.safeParse(body);

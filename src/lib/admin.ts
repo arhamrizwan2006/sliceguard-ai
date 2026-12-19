@@ -34,11 +34,11 @@ export async function getUserRole(userId: string): Promise<UserRole> {
     [userId]
   );
 
-  if (result.rowCount === 0) {
-    return "user";
+  const role = result.rows[0]?.role;
+  if (role !== "admin" && role !== "user") {
+    throw new Error("Account role unavailable");
   }
-
-  return normalizeUserRole(result.rows[0]?.role);
+  return role;
 }
 
 export async function requireAdmin(): Promise<AdminGateResult> {

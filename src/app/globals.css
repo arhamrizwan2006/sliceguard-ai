@@ -8,13 +8,55 @@
   }
 
   html {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   body {
-    background-color: #FAFAFA;
-    color: #0F172A;
+    @apply bg-canvas-base text-ink-primary;
+    font-variant-numeric: tabular-nums;
   }
+
+  :is(table, dl, output, .font-mono) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    transition: background-color 180ms, border-color 180ms;
+  }
+
+  .glass-card:hover {
+    background-color: rgba(15, 23, 42, 0.76);
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+
+  .scene-scrim {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 68% 42%, transparent, rgba(5, 8, 13, .68) 90%),
+      linear-gradient(180deg, rgba(5, 8, 13, .24), rgba(5, 8, 13, .38) 62%, #05080D);
+  }
+
+  .btn-primary, .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition-colors;
+  }
+  .btn-primary { @apply border-transparent bg-primary text-on-primary; }
+  .btn-primary:hover { @apply bg-primary-hover; }
+  .btn-secondary { @apply border-white/15 bg-white/5 text-ink-primary backdrop-blur-md; }
+  .btn-secondary:hover, .btn-ghost:hover { @apply bg-white/10 text-white; }
+  .btn-ghost { @apply text-slate-300 transition-colors; }
+  .btn-primary:disabled, .btn-secondary:disabled, .btn-ghost:disabled { @apply opacity-50; }
 }
 
 @keyframes fadeSlideUp {
@@ -81,9 +123,9 @@
 
 .bg-engineering-grid {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,4 +134,42 @@
   .animate-nozzle-travel {
     animation: none;
   }
+}
+
+/* Size the account chip against the navbar after the drawer docks. */
+.site-navbar { container-type: inline-size; }
+@container (max-width: 65rem) {
+  .account-name { display: none; }
+}
+
+/* Allow the target printer to use a full row when Copilot narrows setup. */
+@container (min-width: 24rem) {
+  .print-setup-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+
+select option {
+  @apply bg-canvas-raised text-ink-primary;
+}
+
+.admin-ambient {
+  background: radial-gradient(ellipse at 15% 10%, rgba(100, 116, 139, .16), transparent 70%);
+}
+
+.admin-ambient::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, .065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, .065) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .35));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-ambient::before { animation: telemetry-drift 52s linear infinite; }
+}
+
+@keyframes telemetry-drift {
+  to { transform: translate(48px, 48px); }
 }

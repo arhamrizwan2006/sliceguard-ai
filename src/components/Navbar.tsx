@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   History,
-  Home,
   LogIn,
   LogOut,
   Menu,
   Printer,
   Search,
   Settings,
-  ShieldAlert,
   ShieldCheck,
   X,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+
+import { useAccount } from "./AccountShell";
 
 const LINKS = [
   { href: "/inspect", label: "Inspect", icon: Search },
@@ -27,223 +27,76 @@ const LINKS = [
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-export function Navbar() {
+export function Navbar({ stage }: { stage?: number }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const account = useAccount();
+  const isAdmin = account?.role === "admin";
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [userRole, setUserRole] = useState<"user" | "admin">("user");
-
-  const user = session?.user ?? null;
-  const userId = user?.id ?? null;
-  const isDarkSurface = pathname === "/";
-
-  useEffect(() => {
-    if (isPending || !userId) {
-      setUserRole("user");
-      return;
-    }
-
-    let cancelled = false;
-    fetch("/api/user/preferences")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data && data.role === "admin") {
-          setUserRole("admin");
-        } else if (!cancelled) {
-          setUserRole("user");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setUserRole("user");
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isPending, userId]);
+  const initials = account?.name.trim().split(/\s+/).slice(0, 2)
+    .map(part => part[0]).join("").toUpperCase();
 
   async function handleSignOut() {
     setSigningOut(true);
     try {
       await authClient.signOut();
-      setUserRole("user");
-      router.push("/");
-      router.refresh();
+      window.location.replace("/");
     } finally {
       setSigningOut(false);
     }
   }
 
-  function linkClass(href: string, isAdminLink = false) {
-    const active = pathname === href || pathname?.startsWith(`${href}/`);
-    if (isDarkSurface) {
-      if (isAdminLink) {
-        return `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-          active
-            ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-            : "text-cyan-300/90 border border-cyan-500/25 bg-cyan-950/40 hover:bg-cyan-500/15 hover:text-cyan-200"
-        }`;
-      }
-      return `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-        active
-          ? "bg-slate-800 text-orange-400 font-semibold"
-          : "text-slate-300 hover:text-white hover:bg-slate-800/70"
-      }`;
-    }
-
-    if (isAdminLink) {
-      return `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-        active
-          ? "bg-slate-900 text-cyan-300 border border-cyan-500/40"
-          : "border border-cyan-200 bg-cyan-50 text-cyan-900 hover:bg-cyan-100"
-      }`;
-    }
-
-    return `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-      active
-        ? "bg-orange-50 text-[#EA580C] font-semibold"
-        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-    }`;
-  }
+  const links = LINKS.map(({ href, label, icon: Icon }) => (
+    <Link key={href} href={href} onClick={() => setOpen(false)}
+      aria-current={pathname === href ? "page" : undefined}
+      className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-orange-300">
+      <Icon className="h-4 w-4" aria-hidden="true" />{label}
+    </Link>
+  ));
 
   return (
-    <header
-      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-        isDarkSurface
-          ? "border-white/10 bg-slate-950/60 text-slate-100"
-          : "border-[#E2E8F0] bg-white/95 text-slate-900"
-      }`}
-    >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2"
-          aria-label="SliceGuard AI home"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EA580C] text-white">
+    <header className="site-navbar sticky top-0 z-40 border-b border-white/10 bg-[#05080D]/90 text-slate-100 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-bold tracking-tight" aria-label="SliceGuard AI home">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary text-canvas-base">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span
-            className={`text-base font-bold tracking-tight ${
-              isDarkSurface ? "text-white" : "text-slate-900"
-            }`}
-          >
-            SliceGuard AI
-          </span>
+          SliceGuard AI
         </Link>
-
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-          {LINKS.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className={linkClass(href)}>
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
-          {user && userRole === "admin" && (
-            <Link href="/admin" className={linkClass("/admin", true)}>
-              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-              Admin
-            </Link>
-          )}
-        </nav>
-
+        {!isAdmin && <nav className="hidden shrink-0 items-center gap-1 lg:flex" aria-label="Primary">{links}</nav>}
         <div className="flex items-center gap-2">
-          {user ? (
-            <>
-              <span
-                className={`hidden max-w-36 truncate rounded-md border px-2.5 py-1 text-xs font-medium lg:inline-flex ${
-                  isDarkSurface
-                    ? "border-slate-800 bg-slate-900/90 text-slate-200"
-                    : "border-[#E2E8F0] bg-[#FAFAFA] text-slate-700"
-                }`}
-              >
-                {user.name || user.email}
-              </span>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
-                  isDarkSurface
-                    ? "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
-                    : "border-[#E2E8F0] bg-white text-slate-800 hover:bg-slate-50"
-                }`}
-              >
+          {account ? (
+            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1 text-xs">
+              <span title={account.name} className="grid h-7 w-7 place-items-center rounded-full bg-slate-700 font-bold">{initials}</span>
+              <span className="account-name hidden max-w-28 truncate lg:block">{account.name}</span>
+              <button type="button" onClick={handleSignOut} disabled={signingOut} aria-label="Sign Out"
+                className="btn-ghost flex items-center gap-1.5 rounded-full px-2 py-1.5">
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">
-                  {signingOut ? "Signing out…" : "Sign out"}
-                </span>
+                <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign Out"}</span>
               </button>
-            </>
+            </div>
           ) : (
-            <Link
-              href="/auth"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#DC2626]"
-            >
-              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign in
+            <Link href="/auth" className="btn-secondary px-3 py-1.5 text-xs">
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> Sign in
             </Link>
           )}
-
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu"}
-            className={`inline-flex items-center justify-center rounded-lg border p-2 md:hidden ${
-              isDarkSurface
-                ? "border-slate-800 bg-slate-900/90 text-slate-200 hover:bg-slate-800"
-                : "border-slate-200/90 bg-white/80 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {!isAdmin && (
+            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
+              aria-label={open ? "Close menu" : "Open menu"} className="btn-ghost rounded-lg p-2 lg:hidden">
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          )}
         </div>
       </div>
-
-      {open && (
-        <nav
-          className={`border-t px-4 py-3 backdrop-blur-md md:hidden ${
-            isDarkSurface
-              ? "border-slate-800 bg-slate-950/95"
-              : "border-slate-200/70 bg-white/90"
-          }`}
-          aria-label="Mobile"
-        >
-          <Link
-            href="/"
-            onClick={() => setOpen(false)}
-            className={linkClass("/")}
-          >
-            <Home className="h-4 w-4" aria-hidden="true" />
-            Home
-          </Link>
-          <div className="mt-1 flex flex-col gap-1">
-            {LINKS.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className={linkClass(href)}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {label}
-              </Link>
-            ))}
-            {user && userRole === "admin" && (
-              <Link
-                href="/admin"
-                onClick={() => setOpen(false)}
-                className={linkClass("/admin", true)}
-              >
-                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                Admin
-              </Link>
-            )}
-          </div>
-        </nav>
+      {open && !isAdmin && <nav aria-label="Mobile" className="border-t border-white/10 p-3 lg:hidden">{links}</nav>}
+      {stage !== undefined && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 grid h-0.5 grid-cols-4 gap-1"
+          role="progressbar" aria-label="Printer scene" aria-valuemin={1} aria-valuemax={4}
+          aria-valuenow={stage + 1} aria-valuetext={["Hero", "Toolpath", "Thermal", "Blueprint"][stage]}>
+          {[0, 1, 2, 3].map(i => (
+            <span key={i} className={i === stage ? "bg-technical transition-colors" : "bg-slate-700 transition-colors"} />
+          ))}
+        </div>
       )}
     </header>
   );

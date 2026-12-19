@@ -7,19 +7,18 @@ interface InnerPageShellProps {
   backgroundLayer?: ReactNode;
 }
 
-/** Shared precision-engineering workbench canvas (#FAFAFA) for inner pages. */
 export function InnerPageShell({
   children,
   maxWidthClass = "max-w-6xl",
   backgroundLayer,
 }: InnerPageShellProps) {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#FAFAFA] text-slate-900">
+    <div className="relative min-h-screen overflow-x-clip bg-canvas-base bg-engineering-grid text-ink-primary tabular-nums">
       {backgroundLayer}
       <div className="relative z-10">
         <Navbar />
         <main
-          className={`mx-auto min-w-0 ${maxWidthClass} px-4 py-6 sm:px-6 sm:py-8`}
+          className={`mx-auto min-w-0 ${maxWidthClass} px-4 pb-20 pt-5 sm:px-6 sm:pt-6`}
         >
           {children}
         </main>
@@ -31,44 +30,17 @@ export function InnerPageShell({
 interface PageHeroHeaderProps {
   title: string;
   description: string;
-  badge?: string;
-  badgeIcon?: ReactNode;
   rightSlot?: ReactNode;
-  surfaceClassName?: string;
 }
 
-/** Clean 1px-bordered white workbench header card with restrained #EA580C accents. */
-export function PageHeroHeader({
-  title,
-  description,
-  badge,
-  badgeIcon,
-  rightSlot,
-  surfaceClassName = "bg-white",
-}: PageHeroHeaderProps) {
+export function PageHeroHeader({ title, description, rightSlot }: PageHeroHeaderProps) {
   return (
-    <header
-      className={`rounded-xl border border-[#E2E8F0] px-5 py-4 sm:px-6 ${surfaceClassName}`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          {badge && (
-            <span className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
-              {badgeIcon}
-              {badge}
-            </span>
-          )}
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            {title}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">{description}</p>
-        </div>
-        {rightSlot ? (
-          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-            {rightSlot}
-          </div>
-        ) : null}
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="font-headline text-2xl font-bold tracking-tight">{title}</h1>
+        <p className="mt-1 text-sm text-ink-secondary">{description}</p>
       </div>
+      {rightSlot}
     </header>
   );
 }
