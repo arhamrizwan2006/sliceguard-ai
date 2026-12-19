@@ -45,7 +45,7 @@ const DAMP_END = 1 - Math.exp(-5);
 const distant = { pos: new THREE.Vector3(28, 20, 42), look: new THREE.Vector3(0, 8, 0), opacity: .20 };
 const views: Record<string, typeof distant> = {
   "/inspect": { pos: new THREE.Vector3(10, 15, 14), look: new THREE.Vector3(0, 1, 1), opacity: .38 },
-  "/printers": { pos: new THREE.Vector3(5, 9, 9), look: new THREE.Vector3(-1, 7.8, 0), opacity: .5 },
+  "/printers": { pos: new THREE.Vector3(8, 12, 16), look: new THREE.Vector3(-4, 9, 0), opacity: .28 },
   "/history": { pos: new THREE.Vector3(4, 38, 11), look: new THREE.Vector3(0, 2, 0), opacity: .26 },
   "/dashboard": { pos: new THREE.Vector3(-20, 18, 32), look: new THREE.Vector3(0, 7, 0), opacity: .24 },
   "/settings": distant,

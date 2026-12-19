@@ -688,7 +688,7 @@ export function AiCopilotLayoutShell({
           ref={launcher}
           onClick={() => toggleDrawer(true)}
           aria-label="Open AI Copilot"
-          className="group fixed bottom-6 right-2 z-50 flex h-11 w-11 min-[1400px]:right-6 items-center justify-center rounded-full border border-orange-400/25 bg-primary text-canvas-base shadow-lg transition-colors hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+          className="group fixed bottom-20 right-2 z-50 flex h-11 w-11 min-[1400px]:right-6 items-center justify-center rounded-full border border-orange-400/25 bg-primary text-canvas-base shadow-lg transition-colors hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
         >
           <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           <Sparkles
