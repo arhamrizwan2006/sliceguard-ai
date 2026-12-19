@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { InnerPageShell, PageHeroHeader } from "@/components/InnerPageShell";
-import InspectAmbientScene from "@/components/InspectAmbientScene";
+import { ViewerInteractionBoundary } from "@/components/PersistentScene";
 import {
   RiskGaugeSvg,
   ZHeightZoneVisualizer,
@@ -516,10 +516,7 @@ function InspectPageInner() {
       : [];
 
   return (
-    <InnerPageShell
-      maxWidthClass="max-w-7xl"
-      backgroundLayer={<InspectAmbientScene />}
-    >
+    <InnerPageShell maxWidthClass="max-w-7xl">
       <PageHeroHeader
         title="Inspect a print"
         description="Preview toolpaths locally and check temperatures against your printer limits."
@@ -877,19 +874,21 @@ function InspectPageInner() {
             </div>
 
             {rawGcode ? (
-              <Gcode3DViewer
-                gcodeText={rawGcode}
-                buildVolumeMm={
-                  selectedPrinter
-                    ? {
-                        x: selectedPrinter.build_x_mm,
-                        y: selectedPrinter.build_y_mm,
-                        z: selectedPrinter.build_z_mm,
-                      }
-                    : undefined
-                }
-                dimensionsMm={telemetry?.partDimensionsMm ?? null}
-              />
+              <ViewerInteractionBoundary>
+                <Gcode3DViewer
+                  gcodeText={rawGcode}
+                  buildVolumeMm={
+                    selectedPrinter
+                      ? {
+                          x: selectedPrinter.build_x_mm,
+                          y: selectedPrinter.build_y_mm,
+                          z: selectedPrinter.build_z_mm,
+                        }
+                      : undefined
+                  }
+                  dimensionsMm={telemetry?.partDimensionsMm ?? null}
+                />
+              </ViewerInteractionBoundary>
             ) : (
               <div className="flex h-[420px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-canvas-raised px-4 text-center">
                 <Box className="h-9 w-9 text-slate-300" aria-hidden="true" />
@@ -1136,7 +1135,7 @@ export default function InspectPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-canvas-base text-ink-primary">
+        <div className="min-h-screen text-ink-primary">
           <Navbar />
           <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-6">
             <div className="h-14 w-1/2 animate-pulse glass-card rounded-2xl" />

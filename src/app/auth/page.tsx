@@ -428,7 +428,7 @@ function AuthFormInner() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-canvas-base bg-engineering-grid px-4 py-8">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8">
       <div className="w-full max-w-md flex flex-col gap-6">
         <Link
           href="/"
@@ -442,7 +442,7 @@ function AuthFormInner() {
           </span>
         </Link>
 
-        <main className="glass-card rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm transition-all duration-200 hover:shadow-md">
+        <main className="route-content glass-card rounded-xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm transition-all duration-200 hover:shadow-md">
           {step === "verify-otp" ? (
             <>
               <header className="flex flex-col gap-1 text-center items-center">
@@ -940,7 +940,7 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-canvas-base bg-engineering-grid text-slate-300 font-body text-body-md">
+        <div className="min-h-screen flex items-center justify-center text-slate-300 font-body text-body-md">
           Loading...
         </div>
       }

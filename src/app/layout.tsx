@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk, Commissioner } from "next/font/google";
+import { PersistentScene } from "@/components/PersistentScene";
 import { AccountShell } from "@/components/AccountShell";
 import { currentAccess } from "@/lib/route-access";
 import "./globals.css";
@@ -56,8 +57,10 @@ export default async function RootLayout({
       lang="en"
       className={`${schibstedGrotesk.variable} ${commissioner.variable}`}
     >
-      <body className="bg-canvas-base text-ink-primary font-body antialiased min-h-screen">
-        <AccountShell account={account}>{children}</AccountShell>
+      <body className="isolate bg-canvas-base text-ink-primary font-body antialiased min-h-screen">
+        <PersistentScene>
+          <AccountShell account={account}>{children}</AccountShell>
+        </PersistentScene>
       </body>
     </html>
   );

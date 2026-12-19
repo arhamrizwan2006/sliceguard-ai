@@ -121,14 +121,37 @@
   animation: nozzleTravel 1.8s ease-in-out infinite;
 }
 
-.bg-engineering-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-  background-size: 40px 40px;
+.scene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #05080D;
+}
+
+.printer-scene {
+  position: absolute;
+  inset: 0;
+  transition: opacity 740ms ease-in-out;
+}
+
+.printer-scene[data-locked="true"] {
+  transition-duration: 150ms;
+}
+
+.printer-scene canvas:not([hidden]) { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-content { animation: route-enter 180ms ease-out; }
+}
+
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .printer-scene { transition: none; }
   .animate-fade-slide-up,
   .animate-shimmer-bar,
   .animate-nozzle-travel {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
+import { useScene } from "@/components/PersistentScene";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,11 +22,6 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { useAccount } from "@/components/AccountShell";
-
-const LandingScrollScene = dynamic(
-  () => import("@/components/LandingScrollScene"),
-  { ssr: false }
-);
 
 type FilamentKey = "PLA" | "PETG" | "ABS" | "ASA" | "TPU";
 
@@ -273,7 +268,7 @@ const CARD_SURFACE = "glass-card rounded-2xl";
 
 export default function HomePage() {
   const admin = useAccount()?.role === "admin";
-  const [stage, setStage] = useState(0);
+  const { stage } = useScene();
   const [activeFilament, setActiveFilament] = useState<FilamentKey | null>(
     null
   );
@@ -293,7 +288,6 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip text-slate-100">
-      <LandingScrollScene onStage={setStage} />
       <Navbar stage={stage} />
 
       <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">

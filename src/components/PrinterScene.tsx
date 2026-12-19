@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 
 function getStageIndex(p: number): number {
@@ -40,28 +40,46 @@ function createSoftParticleTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
-export default function LandingScrollScene({ onStage }: { onStage: (stage: number) => void }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+const GLIDE_SECONDS = 0.74;
+const DAMP_END = 1 - Math.exp(-5);
+const distant = { pos: new THREE.Vector3(28, 20, 42), look: new THREE.Vector3(0, 8, 0), opacity: .20 };
+const views: Record<string, typeof distant> = {
+  "/inspect": { pos: new THREE.Vector3(10, 15, 14), look: new THREE.Vector3(0, 1, 1), opacity: .38 },
+  "/printers": { pos: new THREE.Vector3(5, 9, 9), look: new THREE.Vector3(-1, 7.8, 0), opacity: .5 },
+  "/history": { pos: new THREE.Vector3(4, 38, 11), look: new THREE.Vector3(0, 2, 0), opacity: .26 },
+  "/dashboard": { pos: new THREE.Vector3(-20, 18, 32), look: new THREE.Vector3(0, 7, 0), opacity: .24 },
+  "/settings": distant,
+  "/auth": { pos: new THREE.Vector3(22, 23, 44), look: new THREE.Vector3(-3, 7, 0), opacity: .18 },
+};
+
+type SceneProps = {
+  pathname: string;
+  interactionLock: boolean;
+  onStage: (stage: number) => void;
+};
+
+export default function PrinterScene({ pathname, interactionLock, onStage }: SceneProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const input = useRef({ pathname, interactionLock });
+  const sync = useRef<(() => void) | null>(null);
+
+  // Route updates only change the destination and scheduling of the existing scene.
+  useLayoutEffect(() => {
+    input.current = { pathname, interactionLock };
+    sync.current?.();
+  }, [pathname, interactionLock]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
-    const prevHtmlBg = document.documentElement.style.backgroundColor;
-    const prevBodyBg = document.body.style.backgroundColor;
-    document.documentElement.style.backgroundColor = "#05080D";
-    document.body.style.backgroundColor = "#05080D";
-
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: false,
-        powerPreference: "high-performance",
+        powerPreference: "low-power",
       });
     } catch {
       return;
@@ -70,15 +88,14 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
     const width = Math.max(1, container.clientWidth || window.innerWidth);
     const height = Math.max(1, container.clientHeight || window.innerHeight);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
-    renderer.setClearColor(0x070b14, 1);
-    container.innerHTML = "";
+    renderer.setClearColor(0x05080d, 1);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070b14);
-    scene.fog = new THREE.FogExp2(0x070b14, 0.0085);
+    scene.background = new THREE.Color(0x05080d);
+    scene.fog = new THREE.FogExp2(0x05080d, 0.0085);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 260);
     camera.position.set(14.5, 13.5, 24.5);
@@ -168,6 +185,16 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
     });
     trackGeo(grid.geometry);
     bedGroup.add(grid);
+
+    // A narrow emission band sweeps the bed during the inspection approach.
+    const scanMaterial = trackMat(new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }));
+    const scan = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(21.8, .08)), scanMaterial);
+    scan.rotation.x = -Math.PI / 2;
+    scan.position.y = .06;
+    bedGroup.add(scan);
 
     // Glowing orange origin corner coordinate axes
     const originPoints = [
@@ -472,14 +499,10 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
       return clamp01(window.scrollY / maxScroll);
     };
 
-    let targetP = computeScrollProgress();
+    let route = input.current.pathname;
+    let targetP = route === "/" ? computeScrollProgress() : 0;
     let currentP = targetP;
-    let lastReportedStage = getStageIndex(targetP);
-    onStage(lastReportedStage);
-
-    const onScroll = () => {
-      targetP = computeScrollProgress();
-    };
+    let lastReportedStage = -1;
 
     const getWaypoints = () => {
       // On desktop (>=1024px), shift lookAt.x slightly left so the printer frames prominently on the right half
@@ -511,24 +534,19 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
 
     let stageWaypoints = getWaypoints();
 
-    const onResize = () => {
-      if (!container) return;
-      const w = Math.max(1, container.clientWidth || window.innerWidth);
-      const h = Math.max(1, container.clientHeight || window.innerHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      stageWaypoints = getWaypoints();
-      if (prefersReducedMotion) {
-        renderer.render(scene, camera);
-      }
-    };
-
+    const fromPos = new THREE.Vector3();
+    const fromLook = new THREE.Vector3();
+    const currentLook = new THREE.Vector3();
+    let glide = GLIDE_SECONDS;
+    let fromScan = 0;
+    let fromHead = 0;
+    let fromBeam = 9.35;
+    const fromColor = new THREE.Color();
     const desiredPos = new THREE.Vector3();
     const desiredLook = new THREE.Vector3();
     const nozzleWorldPos = new THREE.Vector3();
 
-    const updateSceneAt = (p: number, elapsedSec: number) => {
+    const landingPose = (p: number, elapsedSec: number) => {
       let sIdx = 0;
       let localT = 0;
       if (p < 0.25) {
@@ -554,27 +572,10 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
 
       // Gentle breathing sway in Stage 1
       const swayWeight = clamp01(1 - p / 0.35);
-      if (swayWeight > 0 && !prefersReducedMotion) {
+      if (swayWeight > 0 && !motion.matches) {
         desiredPos.x += Math.sin(elapsedSec * 0.5) * 1.2 * swayWeight;
         desiredPos.y += Math.cos(elapsedSec * 0.38) * 0.55 * swayWeight;
       }
-
-      camera.position.copy(desiredPos);
-      camera.lookAt(desiredLook);
-
-      // Extruder carriage scan across calibration top layers
-      const scanX = prefersReducedMotion
-        ? 0
-        : Math.sin(elapsedSec * 1.15) * 1.45;
-      toolheadGroup.position.x = scanX;
-      xBeamGroup.position.y = lerp(9.35, 9.65, clamp01(p * 1.2));
-
-      nozzleMesh.getWorldPosition(nozzleWorldPos);
-      nozzlePointLight.position.set(
-        nozzleWorldPos.x,
-        nozzleWorldPos.y - 0.35,
-        nozzleWorldPos.z + 0.35
-      );
 
       // Stage 3 Thermal Sweep: cyan -> warning orange/red -> safe emerald
       if (p < 0.56) {
@@ -591,50 +592,175 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
           .lerp(colCyan, clamp01((p - 0.83) / 0.17) * 0.35);
       }
 
+    };
+
+    function updatePose(elapsed: number) {
+      // Normalize the damped curve so the last frame reaches the exact pose.
+      const t = glide / GLIDE_SECONDS;
+      const mix = THREE.MathUtils.damp(0, 1, 5, t * t) / DAMP_END;
+      const landing = route === "/";
+      if (landing) {
+        landingPose(motion.matches ? 0 : currentP, elapsed);
+        const stage = getStageIndex(currentP);
+        if (stage !== lastReportedStage) {
+          lastReportedStage = stage;
+          onStage(stage);
+        }
+      } else {
+        const view = views[route] ?? distant;
+        desiredPos.copy(view.pos);
+        desiredLook.copy(view.look);
+        workingColor.copy(route === "/printers" ? colOrange : colCyan);
+      }
+
+      camera.position.lerpVectors(fromPos, desiredPos, mix);
+      currentLook.lerpVectors(fromLook, desiredLook, mix);
+      camera.lookAt(currentLook);
+      const headX = landing && !motion.matches ? Math.sin(elapsed * 1.15) * 1.45 : 0;
+      toolheadGroup.position.x = lerp(fromHead, headX, mix);
+      xBeamGroup.position.y = lerp(fromBeam, landing ? lerp(9.35, 9.65, clamp01(currentP * 1.2)) : 9.5, mix);
+      nozzleMesh.getWorldPosition(nozzleWorldPos);
+      nozzlePointLight.position.copy(nozzleWorldPos);
+      nozzlePointLight.position.y -= .35;
+      nozzlePointLight.position.z += .35;
+      workingColor.lerp(fromColor, 1 - mix);
       brassNozzleMat.emissive.copy(workingColor);
       activeThermalMat.color.copy(workingColor);
       nozzlePointLight.color.copy(workingColor);
-      particles.rotation.y = elapsedSec * 0.045;
-    };
+      particles.rotation.y = elapsed * .045;
 
-    window.addEventListener("resize", onResize, { passive: true });
-
-    let rafId = 0;
-    if (prefersReducedMotion) {
-      updateSceneAt(0, 0);
-      renderer.render(scene, camera);
-    } else {
-      window.addEventListener("scroll", onScroll, { passive: true });
-      const startTime = performance.now();
-      let prevTime = startTime;
-
-      const animate = (now: number) => {
-        rafId = requestAnimationFrame(animate);
-        const dt = Math.min(0.1, Math.max(0.001, (now - prevTime) * 0.001));
-        prevTime = now;
-        const alpha = 1 - Math.exp(-dt * 4.2);
-        currentP += (targetP - currentP) * alpha;
-
-        const nextStage = getStageIndex(currentP);
-        if (nextStage !== lastReportedStage) {
-          lastReportedStage = nextStage;
-          onStage(nextStage);
-        }
-
-        const elapsedSec = (now - startTime) * 0.001;
-        updateSceneAt(currentP, elapsedSec);
-        renderer.render(scene, camera);
-      };
-
-      rafId = requestAnimationFrame(animate);
+      if (route === "/inspect") scan.position.z = lerp(-9, 6, mix);
+      scanMaterial.opacity = lerp(fromScan, route === "/inspect" ? .8 : 0, mix);
+      scan.visible = scanMaterial.opacity > 0;
     }
 
+    let frame: number | null = null;
+    let previous = 0;
+    let elapsed = 0;
+    let drawn = false;
+    let resizePending = false;
+    let lost = false;
+
+    function paused() {
+      return route.startsWith("/admin") || input.current.interactionLock ||
+        document.visibilityState === "hidden" || lost;
+    }
+
+    function stop() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      previous = 0;
+    }
+
+    function requestDraw() {
+      if (paused()) {
+        stop();
+      } else if (frame === null) {
+        frame = requestAnimationFrame(draw);
+      }
+    }
+
+    function draw(now: number) {
+      frame = null;
+      if (paused()) return;
+      // A settled inner route has no scheduled frames. Cap the ongoing
+      // landing animation at 30 fps and allow full-rate camera transitions.
+      if (previous && glide >= GLIDE_SECONDS && route === "/" &&
+          !resizePending && !motion.matches && now - previous < 32) {
+        requestDraw();
+        return;
+      }
+      const dt = previous ? Math.max(0, (now - previous) / 1000) : 0;
+      previous = now;
+      if (resizePending) {
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+        renderer.setSize(w, h);
+        stageWaypoints = getWaypoints();
+        resizePending = false;
+      }
+      if (!motion.matches) elapsed += Math.min(dt, .1);
+      glide = motion.matches ? GLIDE_SECONDS : Math.min(GLIDE_SECONDS, glide + dt);
+      if (route === "/") {
+        currentP = motion.matches ? targetP : THREE.MathUtils.damp(currentP, targetP, 4.2, dt);
+      }
+      updatePose(elapsed);
+      try {
+        renderer.render(scene, camera);
+        if (renderer.domElement.hidden) renderer.domElement.hidden = false;
+        drawn = true;
+      } catch {
+        onLost();
+        return;
+      }
+      if (!motion.matches && (route === "/" || glide < GLIDE_SECONDS)) requestDraw();
+      else previous = 0;
+    }
+
+    function syncRoute() {
+      const next = input.current.pathname;
+      if (next !== route) {
+        stop();
+        route = next;
+        if (route === "/") currentP = targetP = computeScrollProgress();
+        fromPos.copy(camera.position);
+        fromLook.copy(currentLook);
+        fromColor.copy(workingColor);
+        fromHead = toolheadGroup.position.x;
+        fromBeam = xBeamGroup.position.y;
+        fromScan = scanMaterial.opacity;
+        glide = drawn ? 0 : GLIDE_SECONDS;
+      }
+      requestDraw();
+    }
+
+    function onScroll() {
+      if (route !== "/") return;
+      targetP = computeScrollProgress();
+      if (motion.matches && !paused()) {
+        const stage = getStageIndex(targetP);
+        if (stage !== lastReportedStage) {
+          lastReportedStage = stage;
+          onStage(stage);
+        }
+      }
+    }
+    function onResize() {
+      resizePending = true;
+      onScroll();
+      requestDraw();
+    }
+    function onLost() {
+      lost = true;
+      renderer.domElement.hidden = true;
+      stop();
+    }
+    function onRestored() {
+      lost = false;
+      onResize();
+    }
+
+    sync.current = syncRoute;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", requestDraw);
+    motion.addEventListener("change", requestDraw);
+    renderer.domElement.addEventListener("webglcontextlost", onLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onRestored);
+    requestDraw();
+
     return () => {
-      document.documentElement.style.backgroundColor = prevHtmlBg;
-      document.body.style.backgroundColor = prevBodyBg;
-      if (rafId) cancelAnimationFrame(rafId);
+      sync.current = null;
+      stop();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", requestDraw);
+      motion.removeEventListener("change", requestDraw);
+      renderer.domElement.removeEventListener("webglcontextlost", onLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onRestored);
 
       disposables.geometries.forEach((g) => g.dispose());
       disposables.materials.forEach((m) => m.dispose());
@@ -646,15 +772,13 @@ export default function LandingScrollScene({ onStage }: { onStage: (stage: numbe
     };
   }, [onStage]);
 
+  const opacity = pathname === "/" ? 1 : (views[pathname] ?? distant).opacity;
   return (
-    <>
-      <div
-        ref={containerRef}
-        aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none bg-[#05080D] opacity-100"
-      />
-
-      <div className="scene-scrim" aria-hidden="true" />
-    </>
+    <div
+      ref={containerRef}
+      className="printer-scene"
+      data-locked={interactionLock}
+      style={{ opacity: interactionLock ? .15 : opacity }}
+    />
   );
 }
